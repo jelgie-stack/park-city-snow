@@ -182,6 +182,15 @@ h3.h3:first-child{margin-top:4px}
 /* desktop day chart */
 .dchart{display:none}
 .dcols{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.dcols.n15{grid-template-columns:repeat(10,1fr) 14px repeat(5,1fr);gap:6px}
+.dcols .xsep{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--muted);text-align:center;border-left:1px dashed var(--line)}
+.dcol.ext,.days li.ext{opacity:.78}
+.days li.xsep{padding:8px 0 4px;font-size:13px;font-weight:600;color:var(--warm);border-top:1px solid var(--line)}
+.extcap{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;font-size:13px;color:var(--muted)}
+.extcap b{color:var(--text2);font-size:13px}
+.days5{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;opacity:.8}
+.days5 .sc{grid-column:span 2}
+.tot .t15{font-size:13px;color:var(--text2);margin-top:2px}
 .dcol{border:0;background:transparent;border-radius:12px;padding:8px 4px 10px;cursor:pointer;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center}
 .dcol:hover{background:var(--track)}
 .dcol.storm{background:var(--accent-soft)}
@@ -709,6 +718,7 @@ function renderGlance(f){
     var k=el('div','tk');k.appendChild(el('span',null,s==='summit'?'Summit':'Town'));k.appendChild(el('em',null,s==='summit'?'9,715 ft':'7,000 ft'));d.appendChild(k);
     d.appendChild(el('div','tv',t.p50+'″'));
     d.appendChild(el('div','tr','likely '+t.p10+'–'+t.p90+'″'));
+    var t15=D.forecast[s].total15;if(t15)d.appendChild(el('div','t15','15 days: ~'+t15.p50+'″'));
     var tr=D.forecast[s].trend;
     if(tr){var dd=Math.round((tr.total_now-tr.total_then)*10)/10;
       d.appendChild(el('div','tt '+tr.dir,(tr.dir==='up'?'↑ wetter':tr.dir==='down'?'↓ drier':'→ steady')+(tr.dir==='steady'?'':' '+(dd>0?'+':'')+dd+'″')+' vs '+sinceAgo(tr)));}
@@ -737,6 +747,16 @@ function renderGlance(f){
     g.appendChild(c);
   });
   box.appendChild(g);
+  var xb=$('strip15');if(!xb){xb=el('div');xb.id='strip15';box.parentNode.insertBefore(xb,box.nextSibling)}
+  clear(xb);
+  if(f.ext&&f.ext.length){
+    var cap=el('div','extcap');cap.appendChild(el('b',null,'Days 11–15'));cap.appendChild(el('span',null,'low confidence'));xb.appendChild(cap);
+    var g5=el('div','days5');
+    f.ext.forEach(function(d){var c=el('div','sc');c.appendChild(el('span','dw',d.dow));c.appendChild(el('span','dd',String(d.dom)));
+      var bx=el('div','bx v'+chanceLevel(d.p['1']),String(d.p['1']));bx.appendChild(el('span','pc','%'));c.appendChild(bx);
+      c.appendChild(el('span','am',d.p50>=0.5?inchN(d.p50):'\u00a0'));g5.appendChild(c)});
+    xb.appendChild(g5);
+  }
   var tn=$('stripTrend');if(!tn){tn=el('p','trendnote');tn.id='stripTrend';box.parentNode.appendChild(tn)}
   tn.textContent=f.trend?('↑↓ = chance moved 10+ points since '+sinceShort(f.trend)+'.'):'';
   if(st.inWindow){var br=el('div','brk'),sp=el('span',null,st.kind==='a storm'?'storm':'snow');sp.style.gridColumn=(st.a+1)+' / '+(st.b+2);br.appendChild(sp);box.appendChild(br)}
@@ -770,13 +790,14 @@ function renderDays(f){
     ob.appendChild(r);
   });
   $('oddsNote').textContent='Most likely '+t.p50+'″. A 1-in-10 chance of less than '+t.p10+'″, and a 1-in-10 chance of more than '+t.p90+'″.';
-  var missing=false;
-  f.days.forEach(function(d,i){
-    var li=el('li');if(i===st.si)li.className='storm';
+  var missing=false,all=f.days.concat(f.ext||[]),nModels=4;
+  all.forEach(function(d,i){
+    if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15 · low confidence'))}
+    var li=el('li');if(i===st.si)li.className='storm';if(i>=f.days.length)li.className='ext';
     var b=el('button','dayrow');b.type='button';b.setAttribute('aria-expanded','false');
     var r=el('div','r');
     var nm=el('div','dname');nm.appendChild(document.createTextNode(d.dow));
-    var noG=d.models.indexOf('GFS ensemble')<0;if(noG){missing=true;nm.appendChild(el('sup',null,'†'))}
+    var noG=d.models.length<nModels;if(noG){missing=true;nm.appendChild(el('sup',null,'†'))}
     nm.appendChild(el('small',null,d.label.split(' ').slice(1).join(' ')));
     if(i===st.si)nm.appendChild(el('span','tag',st.inWindow?'PEAK':'BEST'));
     var pw=el('div','pwrap'),pb=el('div','pbar');
@@ -794,12 +815,13 @@ function renderDays(f){
     b.addEventListener('click',function(){b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true')});
     li.appendChild(b);ul.appendChild(li);
   });
-  var dc=$('dcols');clear(dc);
-  f.days.forEach(function(d,i){
-    var c=el('button','dcol'+(i===st.si?' storm':''));c.type='button';
+  var dc=$('dcols');clear(dc);dc.classList.toggle('n15',all.length>10);
+  all.forEach(function(d,i){
+    if(i===f.days.length)dc.appendChild(el('div','xsep','days 11–15'));
+    var c=el('button','dcol'+(i===st.si?' storm':'')+(i>=f.days.length?' ext':''));c.type='button';
     c.appendChild(el('div','ptop'+(d.p['1']<15?' low':''),d.p['1']+'%'));
     var vb=el('div','vbar');['1','3','6'].forEach(function(k){var x=el('i','b'+k);x.style.height=d.p[k]+'%';vb.appendChild(x)});c.appendChild(vb);
-    var dd=el('div','dd');dd.appendChild(document.createTextNode(d.dow+(d.models.indexOf('GFS ensemble')<0?'†':'')));dd.appendChild(el('small',null,d.label.split(' ').slice(1).join(' ')));c.appendChild(dd);
+    var dd=el('div','dd');dd.appendChild(document.createTextNode(d.dow+(d.models.length<nModels?'†':'')));dd.appendChild(el('small',null,d.label.split(' ').slice(1).join(' ')));c.appendChild(dd);
     var dv=el('div','dv'),ty=typ(d);
     dv.appendChild(el('b',ty.z?'z':null,ty.b));dv.appendChild(el('div',null,ty.s));
     c.appendChild(dv);
@@ -809,7 +831,7 @@ function renderDays(f){
     dc.appendChild(c);
   });
   var foot='Typical = middle forecast; “up to” = 1-in-10 high end. Tap a day for more odds.';
-  if(missing){var md=f.days.filter(function(d){return d.models.indexOf('GFS ensemble')<0})[0];foot+=' † GFS ensemble doesn’t reach this far, so this day uses '+md.models.length+' models ('+membersFor(md.models)+' forecasts).'}
+  if(missing){var md=all.filter(function(d){return d.models.length<nModels})[0];foot+=' † Not every model reaches this far, so this day uses '+md.models.join(' and ')+' only ('+membersFor(md.models)+' forecasts).'}
   $('dFoot').textContent=foot;
 }
 

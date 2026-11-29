@@ -15,7 +15,7 @@ SITES = {
     'town': dict(label='Town (near resort base)', elev_ft=7000, lat=40.654, lon=-111.513, elev_m=2134),
 }
 MODELS = {'ecmwf_ifs025_ensemble': 'ECMWF', 'ecmwf_aifs025_ensemble': 'ECMWF AI', 'ncep_gefs025': 'GFS ensemble', 'gem_global_ensemble': 'Canada GEM'}
-API_MODELS = 'ecmwf_ifs025,ecmwf_aifs025,gfs025,gem_global'
+API_MODELS = 'ecmwf_ifs025,ecmwf_aifs025,gfs025,gfs05,gem_global'  # gfs05 extends the GFS ensemble past day 10
 # Water bias correction for the summit, from the 2025-26 backtest at Thaynes Canyon SNOTEL (forecast/observed ratio)
 BIAS = {'summit': {'ecmwf_ifs025_ensemble': 1 / 0.76, 'ecmwf_aifs025_ensemble': 1 / 0.79, 'ncep_gefs025': 1 / 0.91, 'gem_global_ensemble': 1.25},
         'town': {m: 1.0 for m in MODELS}}
@@ -55,19 +55,25 @@ def forecast(site, today):
     c = SITES[site]
     h = get('https://ensemble-api.open-meteo.com/v1/ensemble', params=dict(
         latitude=c['lat'], longitude=c['lon'], elevation=c['elev_m'], hourly='precipitation,temperature_2m',
-        models=API_MODELS, forecast_days=12, timezone=TZ)).json()['hourly']
+        models=API_MODELS, forecast_days=17, timezone=TZ)).json()['hourly']
     t = pd.to_datetime(h['time'])
     snow, water, temp = {}, {}, {}
+
+    def frame(var, m):
+        cols = sorted(k for k in h if re.fullmatch(rf'{var}(_member\d+)?_{m}', k))
+        df = pd.DataFrame({re.sub(rf'^{var}|_{m}$', '', k) or 'ctl': h[k] for k in cols}, index=t).astype(float)
+        if m == 'ncep_gefs025':  # continue the 0.25-degree GFS ensemble with its 0.5-degree run past day 10
+            ext = frame(var, 'ncep_gefs05')
+            df = df.combine_first(ext) if len(ext.columns) else df
+        return df
+
     for m in MODELS:
-        pc = sorted(k for k in h if re.fullmatch(rf'precipitation(_member\d+)?_{m}', k))
-        tc = sorted(k for k in h if re.fullmatch(rf'temperature_2m(_member\d+)?_{m}', k))
-        p = pd.DataFrame({k: h[k] for k in pc}, index=t).astype(float) / 25.4
-        T = pd.DataFrame({k: h[k] for k in tc}, index=t).astype(float)
-        T.columns = p.columns
+        p = frame('precipitation', m) / 25.4
+        T = frame('temperature_2m', m).reindex(columns=p.columns)
         water[m], temp[m] = p, T
         pb = p * BIAS[site][m]
         snow[m] = pd.DataFrame(pb.values * slr(T.values), index=t, columns=p.columns).where(pb.notna())
-    days = pd.date_range(today + dt.timedelta(days=1), periods=10)
+    days = pd.date_range(today + dt.timedelta(days=1), periods=15)
     out = dict(site=site, label=c['label'], elev_ft=c['elev_ft'], days=[])
     for day in days:
         sl = slice(day, day + pd.Timedelta(hours=23))
@@ -83,17 +89,24 @@ def forecast(site, today):
                                 p={str(k): round(100 * float(np.mean(probs[k]))) for k in TH},
                                 p10=round(wquant(arrs, .1), 1), p50=round(wquant(arrs, .5), 1), p90=round(wquant(arrs, .9), 1),
                                 mean=round(float(np.mean([a.mean() for a in arrs])), 1), by_model=byM, models=used))
-    # period total
-    first, last = days[0], days[-1] + pd.Timedelta(hours=23)
-    arrs, byM = [], {}
-    for m in MODELS:
-        s = snow[m].loc[first:last]
-        v = s.sum(min_count=int(0.85 * len(s))).dropna().values
-        if len(v): arrs.append(v); byM[MODELS[m]] = round(float(v.mean()), 1)
-    out['total'] = dict(start=str(days[0].date()), end=str(days[-1].date()),
-                        p10=round(wquant(arrs, .1)), p50=round(wquant(arrs, .5)), p90=round(wquant(arrs, .9)),
-                        p={str(k): round(100 * float(np.mean([(a >= k).mean() for a in arrs]))) for k in [3, 6, 12, 18, 24]},
-                        by_model=byM)
+    # days 1-10 stay in 'days'; days 11-15 go to 'ext' (lower confidence)
+    out['ext'] = [d for d in out['days'] if d['iso'] > str(days[9].date())]
+    out['days'] = [d for d in out['days'] if d['iso'] <= str(days[9].date())]
+
+    def period_total(first, lastday):
+        last = lastday + pd.Timedelta(hours=23)
+        arrs, byM = [], {}
+        for m in MODELS:
+            s = snow[m].loc[first:last]
+            v = s.sum(min_count=int(0.85 * len(s))).dropna().values
+            if len(v): arrs.append(v); byM[MODELS[m]] = round(float(v.mean()), 1)
+        return dict(start=str(first.date()), end=str(lastday.date()),
+                    p10=round(wquant(arrs, .1)), p50=round(wquant(arrs, .5)), p90=round(wquant(arrs, .9)),
+                    p={str(k): round(100 * float(np.mean([(a >= k).mean() for a in arrs]))) for k in [3, 6, 12, 18, 24]},
+                    by_model=byM)
+    out['total'] = period_total(days[0], days[9])
+    if out['ext']:
+        out['total15'] = period_total(days[0], pd.Timestamp(out['ext'][-1]['iso']))
     return out, snow, water, temp
 
 
