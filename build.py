@@ -386,13 +386,38 @@ def main():
         out['storm'] = dict(day=sd, label=pd.Timestamp(sd).strftime('%A, %b %-d'), blocks=storm_blocks(snow, water, temp, sd))
         fc[s] = out
     data = dict(updated=now.isoformat(timespec='minutes'), updated_label=now.strftime('%a %b %-d, %-I:%M %p MT'),
-                forecast=fc, season=season(today),
-                method=dict(members={'ECMWF': 51, 'ECMWF AI': 51, 'GFS ensemble': 31, 'Canada GEM': 21}))
+                forecast=fc, method=dict(members={'ECMWF': 51, 'ECMWF AI': 51, 'GFS ensemble': 31, 'Canada GEM': 21}),
+                stale={})
+    # The forecast is required. The other sources are optional: if one is down, keep its last good copy
+    # from the previous data.json (marked stale) so a flaky government server can't block the refresh.
+    try:
+        prev = json.load(open(os.path.join(OUT, 'data.json')))
+    except Exception:
+        prev = {}
+
+    def keep_previous(section, err):
+        print(f'{section} failed, keeping previous copy: {err}', file=sys.stderr)
+        since = (prev.get('stale') or {}).get(section) or prev.get('updated_label')
+        data['stale'][section] = since
+        return since
+
+    try:
+        data['season'] = season(today)
+        weeks = data['season'].pop('weeks')
+    except Exception as e:
+        if not prev.get('season'):
+            raise
+        keep_previous('season', e)
+        data['season'] = prev['season']
+        weeks = (prev.get('longrange') or {}).get('weeks', [])
+        if weeks: data['stale']['weeks'] = data['stale']['season']
     try:
         cpc = cpc_outlooks()
+        if not cpc: raise RuntimeError('no outlooks parsed')
     except Exception as e:
-        print('cpc failed', e); cpc = []
-    data['longrange'] = dict(weeks=data['season'].pop('weeks'), cpc=cpc)
+        cpc = (prev.get('longrange') or {}).get('cpc', [])
+        if cpc: keep_previous('cpc', e)
+    data['longrange'] = dict(weeks=weeks, cpc=cpc)
     try:
         add_trends(data, now)
     except Exception as e:

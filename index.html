@@ -689,6 +689,7 @@ function setViz(id,node){var b=$('vz-'+id);clear(b);b.appendChild(node)}
 /* ---------- render ---------- */
 function sinceAgo(t){if(!t||t.hours==null)return 'earlier';var d=Math.max(1,Math.round(t.hours/24));return d===1?'a day ago':d+' days ago'}
 function sinceShort(t){return t&&t.label?t.label.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 ').replace(':00',''):'earlier'}
+function staleNote(k){var st=D.stale&&D.stale[k];return st?' · as of '+st.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 '):''}
 function renderAll(){addExplain();
   syncSeg('siteSeg',site);
   $('updated').textContent='Updated '+D.updated_label;var ur=$('updRef');if(ur)ur.textContent='Last: '+D.updated_label+'.';
@@ -966,7 +967,7 @@ function renderLong(){
   var best=null;W.forEach(function(w){if(w.p_above!=null&&(best==null||w.p_above>best.p_above))best=w});
   var c814=(L.cpc||[]).filter(function(o){return /8.14/.test(o.name)})[0];
   var noaa=c814&&c814.precip?(c814.precip.cat==='Above'?' NOAA leans wet too.':c814.precip.cat==='Below'?' NOAA leans dry.':''):'';
-  $('lh').textContent=best&&best.p_above>=55?(shortRange(best.label)+': '+best.p_above+'% chance wetter than normal'):(W.length?'No week looks clearly wetter than normal':'Longer-range outlook unavailable.');
+  $('lh').textContent=best&&best.p_above>=55?(shortRange(best.label)+': '+best.p_above+'% chance wetter than normal'):(W.length?'No week looks clearly wetter than normal':'Longer-range outlook unavailable.')+staleNote('weeks');
   setViz('long',miniBars(W.map(function(w){return w.p_above||0}),100,function(i,v){return v>=55},50));
   var mx=0;W.forEach(function(w){mx=Math.max(mx,w.p90||0,w.normal||0)});mx=Math.max(0.5,Math.ceil(mx*2)/2);
   var pct=function(v){return Math.max(0,Math.min(100,100*(v||0)/mx))+'%'};
@@ -1012,7 +1013,7 @@ function renderSeasonBody(){
   var s=D.season,t=s.today,isS=metric==='swe';
   $('seEyebrow').textContent='This season · '+s.water_year;
   var w=function(pct){return pct==null?'':pct>=115?'ahead of normal':pct>=90?'near normal':'behind normal'};
-  $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+' · '+(t.swe_2223?Math.round(100*t.swe/t.swe_2223)+'% of 2022–23':'');
+  $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+' · '+(t.swe_2223?Math.round(100*t.swe/t.swe_2223)+'% of 2022–23':'')+staleNote('season');
   // mini: this vs normal vs 2022-23 today
   var vz=sv('svg',{width:'100%',height:30,viewBox:'0 0 84 30',preserveAspectRatio:'none'});
   var mxv=Math.max(t.swe,t.swe_med,t.swe_2223)||1;

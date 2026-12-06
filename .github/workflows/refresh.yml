@@ -28,7 +28,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Build data.json
-        run: python build.py .
+        # Second try after 5 minutes if the forecast source itself is down.
+        run: python build.py . || (sleep 300 && python build.py .)
       - name: Sanity check
         run: |
           python - <<'PY'
