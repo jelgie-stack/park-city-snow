@@ -1078,6 +1078,14 @@ function mixRGB(base,top,a){return base.map(function(v,i){return v*(1-a)+top[i]*
 function readableOn(bg,cands){var best=cands[0],bc=0;for(var i=0;i<cands.length;i++){var c=contrast(rgbOf(cssv(cands[i])),bg);if(c>=4.5)return 'var('+cands[i]+')';if(c>bc){bc=c;best=cands[i]}}return 'var('+best+')'}
 /* squeeze 3-digit numbers into narrow cells */
 function fitNum(t,txt,cw){if(txt.length>=3&&cw<40){t.style.fontSize=(cw<24?10:cw<30?11:12)+'px';t.style.letterSpacing='-0.05em'}return t}
+/* dark mode: opacity over a near-black card can't get bright without losing white text, so walk the solid cobalt ramp
+   (l0 → l1 → l2 → l3, square-root spaced so the common 15-50% range spreads out) and pick whichever ink reads; in the narrow band where neither reaches 4.5:1, step on to the brighter colour */
+function darkRamp(p){
+  var stops=['--l0','--l1','--l2','--l3'].map(function(v){return rgbOf(cssv(v))}),hi=rgbOf(cssv('--text')),lo=rgbOf(cssv('--l3t'));
+  function at(t){t=Math.max(0,Math.min(1,t));var k=Math.min(2,Math.floor(t*3));return mixRGB(stops[k],stops[k+1],t*3-k)}
+  for(var t=Math.sqrt(p/100);t<=1.0001;t+=0.02){var c=at(t);if(contrast(hi,c)>=4.5)return {fill:'rgb('+c.map(Math.round)+')',ink:'var(--text)'};if(contrast(lo,c)>=4.5)return {fill:'rgb('+c.map(Math.round)+')',ink:'var(--l3t)'}}
+  return {fill:cssv('--l3'),ink:'var(--l3t)'};
+}
 function drawStorm(f){
   var st=f.storm,bl=st.blocks,box=$('stripBox');
   if(!bl||!bl.length)return;
@@ -1111,12 +1119,12 @@ function drawStorm(f){
   function tipLines(b){var L=[{t:b.label},'Chance of ¼″+: '+b.p+'%','Average snow: '+b.mean.toFixed(2)+'″'];if(site==='town')L.push('Chance it falls as rain: '+b.rain+'%');return L}
   bl.forEach(function(b,i){
     var x=gL+i*cw, g=sv('g',{class:'cell',tabindex:'0','aria-label':b.label+': '+b.p+'% chance of a quarter inch or more'});
-    var op=0.06+0.9*b.p/100;
-    g.appendChild(sv('rect',{x:x+1,y:y0,width:cw-2,height:cellH,rx:0,fill:acc,'fill-opacity':op.toFixed(2)}));
+    var op=0.06+0.9*b.p/100,cf=dark?darkRamp(b.p):null;
+    g.appendChild(sv('rect',cf?{x:x+1,y:y0,width:cw-2,height:cellH,rx:0,fill:cf.fill}:{x:x+1,y:y0,width:cw-2,height:cellH,rx:0,fill:acc,'fill-opacity':op.toFixed(2)}));
     if(i>=i0&&i<=i1)g.appendChild(sv('rect',{x:x+1,y:y0,width:cw-2,height:cellH,rx:0,fill:'none',stroke:txt,'stroke-width':2}));
     var light=dark?op<0.62:op<0.7;
     var pt=cw>=52?b.p+'%':String(b.p);
-    g.appendChild(fitNum(sv('text',{x:x+cw/2,y:y0+cellH/2+5,'text-anchor':'middle','font-weight':'700',style:'fill:'+(light?txt:onAcc)},pt),pt,cw));
+    g.appendChild(fitNum(sv('text',{x:x+cw/2,y:y0+cellH/2+5,'text-anchor':'middle','font-weight':'700',style:'fill:'+(cf?cf.ink:(light?txt:onAcc))},pt),pt,cw));
     var bh=Math.max(2,barH*b.mean/scaleM);
     g.appendChild(sv('rect',{x:x+cw*0.2,y:barTop+barH-bh,width:cw*0.6,height:bh,rx:0,fill:'var(--p3)'}));
     if(wide)g.appendChild(sv('text',{x:x+cw/2,y:barTop+barH-bh-5,'text-anchor':'middle',style:'fill:var(--text2)'},inchN(b.mean)));
