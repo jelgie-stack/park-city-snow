@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="description" content="Park City snow outlook: the next 10 days of snow at the summit and in town, storm timing, the season’s snowpack and longer-range odds.">
 <title>Park City Snow Outlook</title>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -14,6 +15,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
+/* Hallmark · checked: 2026-12-12 · genre: modern-minimal (inferred) · shape: app screen
+ * floor: 1 FAIL kept (19: en dashes in number and date ranges, kept by the owner) · fixed: 34, 48, 54, 63, 67, 4, F3, F19, F23, F26
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 38iii · one coloured span, the storm window in the forecast headline · the when of the snow is the answer skiers open the page for */
+/* Hallmark · waive 39b · whole-row disclosure headers holding a label, a summary line and a mini chart · each forecast section row opens on tap and needs two lines */
+/* Hallmark · waive 24b · dense forecast rows and day cells tuned by eye · the 10-day strip and day list need 3px and 6px steps to fit ten days on a phone */
+/* Hallmark · waive 26b · no control on the page is ever disabled and no aria-disabled exists · forecast toggles and section rows are always live */
+/* Hallmark · dismissed 41 · the card and storm-day surfaces take text from tokens that swap with the colour scheme at :root */
 :root{
   color-scheme: light;
   --bg:#f4f6f8; --card:#ffffff; --text:#0f1720; --text2:#3f4a57; --muted:#5b6674; --line:#e1e6ec; --track:#e8edf2;
@@ -24,6 +33,7 @@
   --violet:#7d67b8; --median:#8b95a3; --bar:#9aa4b1;
   --shadow:0 1px 2px rgba(15,23,32,.05),0 1px 8px rgba(15,23,32,.04);
   --hatch:rgba(255,255,255,.55);
+  --shadow-seg:0 1px 3px rgba(0,0,0,.12); --shadow-tip:0 4px 16px rgba(0,0,0,.2);
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -39,8 +49,8 @@
   }
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--accent-ink)}
 button{font:inherit;color:inherit;touch-action:manipulation}
 .cell,.chart svg{touch-action:manipulation}
@@ -51,28 +61,31 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;padding-bottom:6px}
 .brand{font-weight:700;font-size:16px;letter-spacing:-.01em;white-space:nowrap;min-width:0;overflow:hidden}
-.brand small{display:block;font-weight:500;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .seg{display:inline-flex;background:var(--track);border-radius:12px;padding:3px;gap:2px;flex-wrap:nowrap;flex:none}
 .seg button{min-height:44px;min-width:44px;border:0;background:transparent;border-radius:9px;padding:4px 10px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer;line-height:1.15;text-align:center}
-.seg button small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:var(--shadow-seg)}
 .seg button[aria-pressed="true"] small{color:var(--text2)}
 .seg.small{flex-wrap:wrap;flex:0 1 auto}
 .seg.small button{font-size:13px;padding:4px 11px}
 button:focus-visible,.dayrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg button:active,.linkbtn:active,.xp-btn:active,.retry:active,.conf-tog:active{opacity:.7}
+.acc-btn:active,.dayrow:active,.dcol:active{background:color-mix(in srgb,var(--track) 80%,transparent)}
 
 /* cards */
 .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);min-width:0}
-.eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0}
+.eyebrow{font-size:14px;font-weight:600;color:var(--muted);margin:0}
 .sub{color:var(--text2);margin:0 0 12px;font-size:14px}
 .note{color:var(--muted);font-size:13px;margin:10px 0 0}
+h1,h2,h3,.acc-t{text-wrap:balance}
 h3.h3{font-size:15px;margin:18px 0 8px;letter-spacing:-.01em}
 h3.h3:first-child{margin-top:4px}
 
 /* ---------- GLANCE ---------- */
 .glance{padding:14px 14px 12px;margin-top:10px}
 .glance .eyebrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.glance .eyebrow span:last-child{font-weight:500;text-transform:none;letter-spacing:0}
+.glance .eyebrow span:last-child{font-weight:400}
 .glance h1{font-size:22px;line-height:1.22;margin:6px 0 2px;letter-spacing:-.02em}
 .glance h1 .hl{color:var(--accent-ink)}
 .gsub{margin:0;color:var(--text2);font-size:14px}
@@ -80,14 +93,14 @@ h3.h3:first-child{margin-top:4px}
 .tot{min-width:0;border-radius:12px;padding:8px 11px;background:var(--track);border:2px solid transparent}
 .tot.sel{background:var(--accent-soft);border-color:var(--accent)}
 .tot .tk{font-size:13px;font-weight:600;color:var(--text2);display:flex;justify-content:space-between;gap:4px}
-.tot .tk em{font-style:normal;font-weight:500;color:var(--muted)}
-.tot .tv{font-size:30px;font-weight:750;line-height:1.05;letter-spacing:-.02em}
+.tot .tk em{font-style:normal;font-weight:400;color:var(--muted)}
+.tot .tv{font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.02em}
 .tot.sel .tv{color:var(--accent-ink)}
 .tot .tr{font-size:13px;color:var(--text2)}
 .tot .tt{font-size:13px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.25}
 .tot .tt.up{color:var(--accent-ink)}.tot .tt.down{color:var(--warm)}
 .sc .bx{position:relative}
-.sc .bx .ar{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;font-weight:800}
+.sc .bx .ar{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;font-weight:700}
 .sc .bx .ar.up{color:var(--accent-ink)}.sc .bx .ar.down{color:var(--warm)}
 .sc .bx.v2 .ar,.sc .bx.v3 .ar{color:inherit}
 .wkrow .wd{display:block;font-size:13px;font-weight:700;text-align:right;margin-top:2px}
@@ -103,9 +116,9 @@ h3.h3:first-child{margin-top:4px}
 .sc .bx .pc{font-size:11px;font-weight:600;margin-left:1px}
 .bx.v0{background:var(--l0);color:var(--l0t);font-weight:600}.bx.v1{background:var(--l1);color:var(--l1t)}.bx.v2{background:var(--l2);color:var(--l2t)}.bx.v3{background:var(--l3);color:var(--l3t)}
 .sc.pk .bx{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
-.sc.pk .dw{color:var(--text);font-weight:800}
+.sc.pk .dw{color:var(--text);font-weight:700}
 .sc .am{font-size:13px;font-weight:700;color:var(--text)}
-.sc .am.z{color:var(--muted);font-weight:500}
+.sc .am.z{color:var(--muted);font-weight:400}
 .brk{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:2px;height:20px}
 .brk span{border-top:3px solid var(--accent);border-radius:2px;text-align:center;font-size:13px;font-weight:700;color:var(--accent-ink);white-space:nowrap;line-height:15px;overflow:visible}
 .keyrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--muted);margin-top:6px}
@@ -120,15 +133,15 @@ h3.h3:first-child{margin-top:4px}
 
 /* ---------- SCAN: groups + accordions ---------- */
 .ghead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 4px 8px}
-.ghead h2{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);margin:0;line-height:1.3}
-.ghead h2 small{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;color:var(--muted)}
+.ghead h2{font-size:16px;font-weight:700;color:var(--text);margin:0;line-height:1.3}
+.ghead h2 small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .linkbtn{border:0;background:transparent;color:var(--accent-ink);font-weight:600;font-size:14px;min-height:44px;padding:0 6px;cursor:pointer;white-space:nowrap}
 .stack{display:grid;gap:8px}
 .acc{overflow:hidden}
 .acc h2{margin:0;font-size:inherit}
 .acc-btn{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:11px 12px 11px 14px;min-height:64px;cursor:pointer;border-radius:16px}
 .acc-btn:hover{background:color-mix(in srgb,var(--track) 45%,transparent)}
-.acc-k{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.acc-k{display:block;font-size:14px;font-weight:600;color:var(--muted)}
 .acc-t{display:block;font-size:16px;font-weight:700;line-height:1.28;letter-spacing:-.01em;margin-top:1px;color:var(--text)}
 .acc-viz{display:block;width:64px;height:30px}
 .acc-viz svg{display:block}
@@ -166,7 +179,7 @@ h3.h3:first-child{margin-top:4px}
 .dayrow .r{display:grid;grid-template-columns:62px 1fr 86px;gap:10px;align-items:center;min-height:50px;padding:5px 6px}
 .days li.storm .dayrow{background:var(--accent-soft)}
 .dname{font-weight:700;font-size:15px;line-height:1.15}
-.dname small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.dname small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .dname sup{font-size:13px;color:var(--muted);font-weight:600}
 .pbar{position:relative;height:16px;border-radius:5px;background:var(--track);overflow:hidden}
 .pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
@@ -179,7 +192,7 @@ h3.h3:first-child{margin-top:4px}
 .amt b{font-size:16px}
 .amt b.z{color:var(--muted);font-weight:600}
 .amt small{display:block;font-size:13px;color:var(--muted)}
-.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:1px 6px;border-radius:6px;margin-top:3px;letter-spacing:.02em}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:1px 6px;border-radius:6px;margin-top:3px}
 .more{display:none;padding:0 6px 10px 78px;font-size:13px;color:var(--text2)}
 .dayrow[aria-expanded="true"] .more{display:block}
 .more span{display:inline-block;margin-right:12px;white-space:nowrap}
@@ -205,7 +218,7 @@ h3.h3:first-child{margin-top:4px}
 .vbar{position:relative;height:130px;width:34px;margin:4px auto 8px;border-radius:6px;background:var(--track);overflow:hidden}
 .vbar i{position:absolute;left:0;right:0;bottom:0;border-radius:6px}
 .dcol .dd{font-weight:700;font-size:15px}
-.dcol .dd small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.dcol .dd small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .dcol .dv{margin-top:6px;font-size:13px;color:var(--text2);line-height:1.35}
 .dcol .dv b{font-size:16px;color:var(--text)}
 .dcol .dv b.z{color:var(--muted);font-weight:600}
@@ -226,7 +239,7 @@ h3.h3:first-child{margin-top:4px}
 .mline{display:flex;align-items:center;gap:8px}
 .mline .mbar{flex:none}
 .mname{font-size:14px;font-weight:600;line-height:1.15}
-.mname small{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.mname small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 .mbar{height:14px;border-radius:0 5px 5px 0;background:var(--bar)}
 .mval{font-weight:700;font-size:16px;white-space:nowrap}
 .mcap{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:0 0 2px 112px}
@@ -241,10 +254,10 @@ h3.h3:first-child{margin-top:4px}
 .wkhead span:last-child{text-align:right}
 .wkrow{padding:9px 0;border-top:1px solid var(--line)}
 .wkrow .wl{font-size:14px;font-weight:700;line-height:1.2}
-.wkrow .wl small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.wkrow .wl small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .wksep{font-size:13px;font-weight:600;color:var(--warm);padding:10px 0 2px;border-top:1px solid var(--line)}
 .wksep+.wkrow{border-top:0}
-.wkrow .wp{font-size:20px;font-weight:800;text-align:right}
+.wkrow .wp{font-size:20px;font-weight:700;text-align:right}
 .wkrow .wp.hi{color:var(--accent-ink)}
 .wkrow .wp.lo{color:var(--muted);font-weight:700}
 .wkrow .ws{font-size:13px;color:var(--text2);margin-top:4px;line-height:1.3}
@@ -257,7 +270,7 @@ h3.h3:first-child{margin-top:4px}
 .wscale div{display:flex;justify-content:space-between}
 .cpcrow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:9px 0;border-top:1px solid var(--line)}
 .cpcrow .cn{font-size:14px;font-weight:700}
-.cpcrow .cn small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.cpcrow .cn small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--track);color:var(--text2)}
 .pill b{font-weight:700}
@@ -267,7 +280,7 @@ h3.h3:first-child{margin-top:4px}
 
 /* season */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
-.tile{border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.tile{border-top:1px solid var(--line);padding:8px 0 4px}
 .tile b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.01em}
 .tile span{display:block;font-size:13px;color:var(--text2)}
 .tile em{font-style:normal;color:var(--muted);font-size:13px}
@@ -283,7 +296,7 @@ h3.h3:first-child{margin-top:4px}
 .method li{margin:6px 0}
 
 /* tooltip */
-.tip{position:fixed;z-index:50;pointer-events:none;background:var(--text);color:var(--bg);padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.4;max-width:240px;box-shadow:0 4px 16px rgba(0,0,0,.2);opacity:0;transition:opacity .1s}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--text);color:var(--bg);padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.4;max-width:240px;box-shadow:var(--shadow-tip);opacity:0;transition:opacity .1s}
 .tip.on{opacity:1}
 .tip b{display:block;font-size:14px;margin-bottom:2px}
 .tip .sw{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:3px;margin-right:6px}
@@ -294,7 +307,7 @@ h3.h3:first-child{margin-top:4px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .retry{margin-top:14px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.footer{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+.footer{font-size:13px;color:var(--muted);text-align:center;margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}
 .offline{margin:10px 0 0;padding:10px 13px;border-radius:12px;background:var(--warm-soft);color:var(--text);font-size:14px}
 .offline b{color:var(--warm)}
 
@@ -331,12 +344,18 @@ h3.h3:first-child{margin-top:4px}
 }
 @media (min-width:960px){
   .wrap{padding-left:24px;padding-right:24px}
-  .glance{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 32px;padding:22px 26px 18px}
-  .glance .gl{grid-column:1;grid-row:1/3;display:flex;flex-direction:column}
-  .glance .gl .conf{margin-top:auto}
-  .glance .gr{grid-column:2;grid-row:1}
+  /* wide: headline + confidence beside the two totals, then the strip full width */
+  .glance{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto 1fr auto;column-gap:40px;padding:22px 26px 18px}
+  .glance .gl{display:contents}
+  .glance .gl>.eyebrow{grid-area:1/1}
+  .glance .gl>h1{grid-area:2/1}
+  .glance .gl>#vSub{grid-area:3/1}
+  .glance .gl>.conf{grid-area:4/1;align-self:end;border-top:0;padding-top:0}
+  .glance .gl>#updated{grid-area:5/1}
+  .glance .gl>.totals{grid-area:1/2/6/3;margin:0;align-self:start}
+  .glance .gr{grid-area:6/1/7/3;margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
   .glance h1{font-size:28px}
-  .glance .stripcap{margin-top:0}
+  .glance .stripcap{margin-top:12px}
   .sc .bx{height:84px;font-size:16px;border-radius:10px}
   .sc .dw,.sc .dd{font-size:14px}
   .sc .am{font-size:16px}
@@ -379,7 +398,7 @@ h3.h3:first-child{margin-top:4px}
         <div class="upd" id="updated" hidden></div>
       </div>
       <div class="gr">
-        <div class="stripcap"><b id="stripTitle">Chance of 1″+ · typical inches</b><span id="stripSite"></span></div>
+        <div class="stripcap"><b id="stripTitle">Chance of 1″+, with typical inches</b><span id="stripSite"></span></div>
         <div id="strip10" role="img"></div>
         <div class="keyrow" aria-hidden="true" hidden>
           <span><i style="background:var(--l1)"></i>15–34%</span><span><i style="background:var(--l2)"></i>35–59%</span><span><i style="background:var(--l3)"></i>60%+</span><span><b style="color:var(--text)">3.5</b> = typical inches</span>
@@ -448,7 +467,7 @@ h3.h3:first-child{margin-top:4px}
 
     <!-- SCAN: bigger picture group -->
     <div class="ghead">
-      <h2 id="g2">Big picture <small id="g2sub">Thaynes Canyon · same for Summit and Town</small></h2>
+      <h2 id="g2">Big picture <small id="g2sub">Thaynes Canyon, same for Summit and Town</small></h2>
     </div>
     <div class="stack">
       <section class="card acc" id="sec-long">
@@ -518,7 +537,7 @@ h3.h3:first-child{margin-top:4px}
         </div>
       </section>
     </div>
-    <p class="footer">Forecasts: Open-Meteo ensembles · Snowpack: NRCS SNOTEL · Outlooks: NOAA CPC</p>
+    <p class="footer"><span>Forecasts: Open-Meteo ensembles</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
   </div>
 </main>
 <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
@@ -530,7 +549,7 @@ var D=null, site='summit', metric='swe', zoom='near';
 var $=function(id){return document.getElementById(id)};
 var NS='http://www.w3.org/2000/svg';
 
-function nb(t){return String(t).replace(/″\+/g,'″\u2060+')}
+function nb(t){return String(t).replace(/″\+/g,'″\u2060+').replace(/([\d″%a-z])–(?=[\d~A-Z])/g,'$1\u2060–\u2060')}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=nb(text);return e}
 function sv(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
 function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
@@ -730,7 +749,7 @@ function setViz(id,node){var b=$('vz-'+id);clear(b);b.appendChild(node)}
 /* ---------- render ---------- */
 function sinceAgo(t){if(!t||t.hours==null)return 'earlier';var d=Math.max(1,Math.round(t.hours/24));return d===1?'a day ago':d+' days ago'}
 function sinceShort(t){return t&&t.label?t.label.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 ').replace(':00',''):'earlier'}
-function staleNote(k){var st=D.stale&&D.stale[k];return st?' · as of '+st.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 '):''}
+function staleNote(k){var st=D.stale&&D.stale[k];return st?' (as of '+st.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 ')+')':''}
 function renderAll(){addExplain();
   syncSeg('siteSeg',site);
   $('updated').textContent='Updated '+D.updated_label;var ur=$('updRef');if(ur)ur.textContent='Last: '+D.updated_label+'.';
@@ -807,9 +826,9 @@ function renderGlance(f){
 
 /* ---------- day by day ---------- */
 function dayTip(d,isStorm){
-  var L=[{t:d.label+(isStorm?' · storm day':'')},
+  var L=[{t:d.label+(isStorm?', storm day':'')},
     'Chance of 1″+: '+d.p['1']+'%','Chance of 3″+: '+d.p['3']+'%','Chance of 6″+: '+d.p['6']+'%',
-    'Typical '+inch(d.p50)+' · high end '+inch(d.p90)];
+    'Typical '+inch(d.p50)+', high end '+inch(d.p90)];
   if(d.models.indexOf('GFS ensemble')<0)L.push('† Based on '+d.models.length+' models');
   return L;
 }
@@ -834,14 +853,14 @@ function renderDays(f){
   $('oddsNote').textContent='Most likely '+t.p50+'″. A 1-in-10 chance of less than '+t.p10+'″, and a 1-in-10 chance of more than '+t.p90+'″.';
   var missing=false,all=f.days.concat(f.ext||[]),nModels=4;
   all.forEach(function(d,i){
-    if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15 · low confidence'))}
+    if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15: low confidence'))}
     var li=el('li');if(i===st.si)li.className='storm';if(i>=f.days.length)li.className='ext';
     var b=el('button','dayrow');b.type='button';b.setAttribute('aria-expanded','false');
     var r=el('div','r');
     var nm=el('div','dname');nm.appendChild(document.createTextNode(d.dow));
     var noG=d.models.length<nModels;if(noG){missing=true;nm.appendChild(el('sup',null,'†'))}
     nm.appendChild(el('small',null,d.label.split(' ').slice(1).join(' ')));
-    if(i===st.si)nm.appendChild(el('span','tag',st.inWindow?'PEAK':'BEST'));
+    if(i===st.si)nm.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
     var pw=el('div','pwrap'),pb=el('div','pbar');
     ['1','3','6'].forEach(function(k){var x=el('i','b'+k);x.style.width=d.p[k]+'%';pb.appendChild(x)});
     pw.appendChild(pb);pw.appendChild(el('span','pct'+(d.p['1']<15?' low':''),d.p['1']+'%'));
@@ -867,7 +886,7 @@ function renderDays(f){
     var dv=el('div','dv'),ty=typ(d);
     dv.appendChild(el('b',ty.z?'z':null,ty.b));dv.appendChild(el('div',null,ty.s));
     c.appendChild(dv);
-    if(i===st.si)c.appendChild(el('span','tag',st.inWindow?'PEAK':'BEST'));
+    if(i===st.si)c.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
     c.setAttribute('aria-label',d.label+': '+d.p['1']+'% chance of 1 inch or more, typical '+inch(d.p50)+', high end '+inch(d.p90));
     bindTip(c,function(){return dayTip(d,i===st.si)});
     dc.appendChild(c);
@@ -887,10 +906,10 @@ function stormInfo(bl){
 }
 function renderStorm(f){
   var st=f.storm,bl=st.blocks;
-  var sdd=f.days[stormIdx(f)];$('sEyebrow').textContent='Storm timing · '+(sdd?sdd.label:st.label);
+  var sdd=f.days[stormIdx(f)];$('sEyebrow').textContent='Storm timing for '+(sdd?sdd.label:st.label);
   if(!bl||!bl.length){$('sh').textContent='No storm timing available.';clear($('stripBox'));clear($('vz-storm'));return}
   var si=stormInfo(bl);
-  $('sh').textContent='Heaviest '+si.hv+' · ~'+inch(si.tot)+' in 36 h';
+  $('sh').textContent=nb('Heaviest '+si.hv+', ~'+inch(si.tot)+' in 36 h');
   setViz('storm',miniBars(bl.map(function(b){return b.mean}),Math.max.apply(null,bl.map(function(b){return b.mean}))||1,function(i){return i>=si.i0&&i<=si.i1}));
   $('sSub').textContent='3-hour windows from 6pm the evening before to 6am the day after, at '+siteLong()+'. Tap a window for details.';
   var co=$('sCallouts');clear(co);
@@ -989,7 +1008,7 @@ function drawStorm(f){
 function renderModels(f){
   var ms=modelStats(f),bm=ms.bm,names=ms.names,box=$('models');clear(box);
   var mx=ms.mx,mn=ms.mn;
-  $('mh').textContent=(ms.timingAgree?'Same timing':'Different timing')+' · totals '+inch(mn)+'–'+inch(mx);
+  $('mh').textContent=nb((ms.timingAgree?'Same timing':'Different timing')+', totals '+inch(mn)+'–'+inch(mx));
   // mini: dots on a 0..max line
   var w=84,h=30,s=sv('svg',{width:'100%',height:h,viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'none'}),X=function(v){return 4+(w-8)*v/(mx||1)};
   s.appendChild(sv('line',{x1:4,x2:w-4,y1:h/2,y2:h/2,stroke:'var(--track)','stroke-width':6,'stroke-linecap':'round'}));
@@ -1009,7 +1028,7 @@ function renderModels(f){
     tr.appendChild(sp);
     row.appendChild(nm);row.appendChild(tr);
     row.setAttribute('role','group');row.setAttribute('aria-label',n+': '+bm[n]+' inches over 10 days');
-    bindTip(row,function(){var L=[{t:n+' · '+bm[n]+'″ total'}];f.days.forEach(function(d){if(d.by_model[n]!=null&&d.by_model[n]>=0.5)L.push(d.dow+' '+d.dom+': '+d.by_model[n]+'″')});if(L.length===1)L.push('Under ½″ every day');return L});
+    bindTip(row,function(){var L=[{t:n+': '+bm[n]+'″ total'}];f.days.forEach(function(d){if(d.by_model[n]!=null&&d.by_model[n]>=0.5)L.push(d.dow+' '+d.dom+': '+d.by_model[n]+'″')});if(L.length===1)L.push('Under ½″ every day');return L});
     box.appendChild(row);
   });
   var sd=f.days[si];
@@ -1066,9 +1085,9 @@ function renderLong(){
 /* ---------- season ---------- */
 function renderSeasonBody(){
   var s=D.season,t=s.today,isS=metric==='swe';
-  $('seEyebrow').textContent='This season · '+s.water_year;
+  $('seEyebrow').textContent='This season ('+s.water_year+')';
   var w=function(pct){return pct==null?'':pct>=115?'ahead of normal':pct>=90?'near normal':'behind normal'};
-  $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+' · '+(t.swe_2223?Math.round(100*t.swe/t.swe_2223)+'% of 2022–23':'')+staleNote('season');
+  $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+(t.swe_2223?', '+Math.round(100*t.swe/t.swe_2223)+'% of 2022–23':'')+staleNote('season');
   // mini: this vs normal vs 2022-23 today
   var vz=sv('svg',{width:'100%',height:30,viewBox:'0 0 84 30',preserveAspectRatio:'none'});
   var mxv=Math.max(t.swe,t.swe_med,t.swe_2223)||1;
