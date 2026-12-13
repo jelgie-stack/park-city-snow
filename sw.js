@@ -1,0 +1,69 @@
+/* Park City Snow: keeps the page and the last forecast on the device,
+   so the app still opens with no signal (e.g. on the mountain).
+   - Page and data.json: network first, saved copy when offline.
+   - Icons and manifest: saved copy first (they rarely change).
+   Bump VERSION when the list of static files changes. */
+var VERSION = 'pcsnow-v1';
+var STATIC = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'icons/icon.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(VERSION)
+      .then(function (c) { return c.addAll(STATIC).then(function () { return c.add('data.json').catch(function () {}); }); })
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys()
+      .then(function (keys) { return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); })); })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+function networkFirst(req, key, markCached) {
+  return fetch(req).then(function (res) {
+    if (res && res.ok) {
+      var copy = res.clone();
+      caches.open(VERSION).then(function (c) { c.put(key, copy); });
+    }
+    return res;
+  }).catch(function () {
+    return caches.match(key).then(function (hit) {
+      if (!hit) throw new Error('offline and not saved');
+      if (!markCached) return hit;
+      // Tell the page this is the saved copy so it can say so.
+      return hit.blob().then(function (body) {
+        var h = new Headers(hit.headers); h.set('X-From-Cache', '1');
+        return new Response(body, { status: 200, headers: h });
+      });
+    });
+  });
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(networkFirst(req, 'index.html', false));
+    return;
+  }
+  if (url.pathname.endsWith('/data.json')) {
+    e.respondWith(networkFirst(req, 'data.json', true));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || fetch(req); }));
+});

@@ -23,6 +23,7 @@
   --warm:#9a4a12; --warm-fill:#d9792f; --warm-soft:#fbeee2;
   --violet:#7d67b8; --median:#8b95a3; --bar:#9aa4b1;
   --shadow:0 1px 2px rgba(15,23,32,.05),0 1px 8px rgba(15,23,32,.04);
+  --hatch:rgba(255,255,255,.55);
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -34,13 +35,15 @@
     --warm:#f2ad6d; --warm-fill:#d9792f; --warm-soft:#33241a;
     --violet:#ad9be6; --median:#7f8a99; --bar:#5d6876;
     --shadow:none;
+    --hatch:rgba(0,0,0,.28);
   }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--accent-ink)}
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;touch-action:manipulation}
+.cell,.chart svg{touch-action:manipulation}
 [hidden]{display:none!important}
 .wrap{max-width:1160px;margin:0 auto;padding:0 12px 32px}
 
@@ -84,9 +87,10 @@ h3.h3:first-child{margin-top:4px}
 .tot .tt{font-size:13px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.25}
 .tot .tt.up{color:var(--accent-ink)}.tot .tt.down{color:var(--warm)}
 .sc .bx{position:relative}
-.sc .bx .ar{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;font-weight:800}
+.sc .bx .ar{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;font-weight:800}
 .sc .bx .ar.up{color:var(--accent-ink)}.sc .bx .ar.down{color:var(--warm)}
-.wkrow .wd{display:block;font-size:12px;font-weight:700;text-align:right;margin-top:2px}
+.sc .bx.v2 .ar,.sc .bx.v3 .ar{color:inherit}
+.wkrow .wd{display:block;font-size:13px;font-weight:700;text-align:right;margin-top:2px}
 .wkrow .wd.up{color:var(--accent-ink)}.wkrow .wd.down{color:var(--warm)}.wkrow .wd.steady{color:var(--muted);font-weight:600}
 .trendnote{font-size:13px;color:var(--muted);margin:6px 0 0}
 .stripcap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 6px;font-size:13px;color:var(--text2)}
@@ -95,8 +99,8 @@ h3.h3:first-child{margin-top:4px}
 .sc{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;line-height:1.15}
 .sc .dw{font-size:13px;font-weight:600;color:var(--text2)}
 .sc .dd{font-size:13px;color:var(--muted)}
-.sc .bx{width:100%;height:40px;margin:4px 0 4px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:min(13px,3.3vw);font-weight:700;letter-spacing:-.03em;overflow:hidden;white-space:nowrap}
-.sc .bx .pc{font-size:.7em;font-weight:600;opacity:.8;margin-left:1px}
+.sc .bx{width:100%;height:40px;margin:4px 0 4px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:-.03em;overflow:hidden;white-space:nowrap}
+.sc .bx .pc{font-size:11px;font-weight:600;margin-left:1px}
 .bx.v0{background:var(--l0);color:var(--l0t);font-weight:600}.bx.v1{background:var(--l1);color:var(--l1t)}.bx.v2{background:var(--l2);color:var(--l2t)}.bx.v3{background:var(--l3);color:var(--l3t)}
 .sc.pk .bx{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
 .sc.pk .dw{color:var(--text);font-weight:800}
@@ -184,11 +188,12 @@ h3.h3:first-child{margin-top:4px}
 .dcols{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
 .dcols.n15{grid-template-columns:repeat(10,1fr) 14px repeat(5,1fr);gap:6px}
 .dcols .xsep{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--muted);text-align:center;border-left:1px dashed var(--line)}
-.dcol.ext,.days li.ext{opacity:.78}
+/* days 11-15: hatched to read as low confidence, without fading the text */
+.days5 .bx,.dcol.ext .vbar,.days li.ext .pbar{background-image:repeating-linear-gradient(135deg,transparent 0 5px,var(--hatch) 5px 7px)}
 .days li.xsep{padding:8px 0 4px;font-size:13px;font-weight:600;color:var(--warm);border-top:1px solid var(--line)}
 .extcap{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;font-size:13px;color:var(--muted)}
 .extcap b{color:var(--text2);font-size:13px}
-.days5{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;opacity:.8}
+.days5{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 .days5 .sc{grid-column:span 2}
 .tot .t15{font-size:13px;color:var(--text2);margin-top:2px}
 .dcol{border:0;background:transparent;border-radius:12px;padding:8px 4px 10px;cursor:pointer;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center}
@@ -266,7 +271,8 @@ h3.h3:first-child{margin-top:4px}
 .tile span{display:block;font-size:13px;color:var(--text2)}
 .tile em{font-style:normal;color:var(--muted);font-size:13px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:4px 0 8px}
-.chart svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.chart svg{display:block;width:100%;overflow:visible;touch-action:pan-y;border-radius:8px}
+.chart svg:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chart text{font-size:13px;fill:var(--muted)}
 .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
 .chartttl{font-size:14px;font-weight:600;margin:6px 0 4px;color:var(--text)}
@@ -288,6 +294,8 @@ h3.h3:first-child{margin-top:4px}
 .retry{margin-top:14px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .footer{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+.offline{margin:10px 0 0;padding:10px 13px;border-radius:12px;background:var(--warm-soft);color:var(--text);font-size:14px}
+.offline b{color:var(--warm)}
 
 @media (prefers-reduced-motion: reduce){.spinner{animation:none}.tip,.chev{transition:none}}
 
@@ -297,6 +305,7 @@ h3.h3:first-child{margin-top:4px}
   .sc .dw,.sc .dd{font-size:13px;letter-spacing:-.03em}
   .acc-viz{display:none}
   .acc-btn{grid-template-columns:minmax(0,1fr) 18px}
+  .sc .bx .pc{display:none}
 }
 @media (min-width:600px){
   .wrap{padding-left:16px;padding-right:16px}
@@ -322,7 +331,8 @@ h3.h3:first-child{margin-top:4px}
 @media (min-width:960px){
   .wrap{padding-left:24px;padding-right:24px}
   .glance{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 32px;padding:22px 26px 18px}
-  .glance .gl{grid-column:1;grid-row:1/3}
+  .glance .gl{grid-column:1;grid-row:1/3;display:flex;flex-direction:column}
+  .glance .gl .conf{margin-top:auto}
   .glance .gr{grid-column:2;grid-row:1}
   .glance h1{font-size:28px}
   .glance .stripcap{margin-top:0}
@@ -351,11 +361,12 @@ h3.h3:first-child{margin-top:4px}
   <div class="state" id="loading" role="status"><div class="spinner"></div>Loading the latest forecast…</div>
   <div class="state" id="error" hidden role="alert">
     <h2>Couldn’t load the forecast</h2>
-    <p>The data file didn’t come through. This is usually temporary.</p>
+    <p id="errMsg">The data file didn’t come through. This is usually temporary.</p>
     <button class="retry" type="button" id="retry">Try again</button>
   </div>
 
   <div id="app" hidden>
+    <p class="offline" id="offline" role="status" hidden></p>
     <!-- GLANCE -->
     <section class="card glance" aria-labelledby="vh">
       <div class="gl">
@@ -550,7 +561,7 @@ function showTip(lines,x,y,owner){
   tip.style.left=left+'px';tip.style.top=top+'px';
 }
 function hideTip(){tip.classList.remove('on');tip.setAttribute('aria-hidden','true');tipOwner=null}
-window.addEventListener('scroll',hideTip,{passive:true});
+window.addEventListener('scroll',function(){if(tipOwner&&tipOwner===document.activeElement&&tipOwner._reshow){tipOwner._reshow();return}hideTip()},{passive:true});
 document.addEventListener('pointerdown',function(e){if(tipOwner&&!tipOwner.contains(e.target))hideTip()});
 function bindTip(node,linesFn){
   node.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){var p=pos(node,e);showTip(linesFn(),p.x,p.y,node)}});
@@ -601,15 +612,40 @@ $('toggleAll').addEventListener('click',function(){
 });
 
 /* ---------- load ---------- */
+var fromCache=false;
 function load(){
-  $('loading').hidden=false;$('error').hidden=true;$('app').hidden=true;
-  fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  if(!D){$('loading').hidden=false;$('app').hidden=true}
+  $('error').hidden=true;
+  fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);fromCache=r.headers.get('X-From-Cache')==='1';return r.json()})
   .then(function(d){
     if(!d||!d.forecast||!d.forecast.summit)throw new Error('bad data');
-    D=d;$('loading').hidden=true;$('app').hidden=false;renderAll();
-  }).catch(function(e){ if(window.console)console.warn(e); $('loading').hidden=true;$('error').hidden=false; });
+    D=d;$('loading').hidden=true;$('app').hidden=false;renderAll();showFreshness();
+  }).catch(function(e){
+    if(window.console)console.warn(e);
+    if(D){showFreshness();return}
+    $('errMsg').textContent=navigator.onLine===false?'You’re offline, and there’s no saved forecast on this device yet. Connect once and it will be kept for next time.':'The data file didn’t come through. This is usually temporary.';
+    $('loading').hidden=true;$('error').hidden=false;
+  });
+}
+/* offline / stale notice */
+function showFreshness(){
+  var n=$('offline');clear(n);
+  var age=(Date.now()-Date.parse(D.updated))/36e5;
+  if(fromCache||navigator.onLine===false){
+    n.appendChild(el('b',null,'Offline. '));
+    n.appendChild(document.createTextNode('Showing the last saved forecast, from '+D.updated_label+'.'));
+    n.hidden=false;
+  }else if(age>8){
+    n.appendChild(el('b',null,'Not updated lately. '));
+    n.appendChild(document.createTextNode('This forecast is from '+D.updated_label+', about '+Math.round(age)+' hours ago.'));
+    n.hidden=false;
+  }else n.hidden=true;
 }
 $('retry').addEventListener('click',load);
+window.addEventListener('online',function(){if(D&&(fromCache||!$('offline').hidden))load()});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){if(window.console)console.warn(e)})});
+}
 
 /* ---------- controls ---------- */
 function bindSeg(id,cb){
@@ -740,7 +776,7 @@ function renderGlance(f){
   f.days.forEach(function(d,i){
     var c=el('div','sc'+(i===st.si?' pk':''));
     c.appendChild(el('span','dw',d.dow));c.appendChild(el('span','dd',String(d.dom)));
-    var bxe=el('div','bx v'+chanceLevel(d.p['1']),String(d.p['1']));bxe.appendChild(el('span','pc','%'));
+    var bxe=el('div','bx v'+chanceLevel(d.p['1']),String(d.p['1']));if(d.p['1']<100)bxe.appendChild(el('span','pc','%'));
     var tdd=f.trend&&f.trend.days&&f.trend.days[d.iso];
     if(tdd&&Math.abs(tdd.dp1)>=10){var ar=el('span','ar '+(tdd.dp1>0?'up':'down'),tdd.dp1>0?'↑':'↓');ar.setAttribute('aria-hidden','true');bxe.appendChild(ar);bxe.title=(tdd.dp1>0?'Up ':'Down ')+Math.abs(tdd.dp1)+' points vs '+sinceShort(f.trend);}
     c.appendChild(bxe);
@@ -754,7 +790,7 @@ function renderGlance(f){
     var cap=el('div','extcap');cap.appendChild(el('b',null,'Days 11–15'));cap.appendChild(el('span',null,'low confidence'));xb.appendChild(cap);
     var g5=el('div','days5');
     f.ext.forEach(function(d){var c=el('div','sc');c.appendChild(el('span','dw',d.dow));c.appendChild(el('span','dd',String(d.dom)));
-      var bx=el('div','bx v'+chanceLevel(d.p['1']),String(d.p['1']));bx.appendChild(el('span','pc','%'));c.appendChild(bx);
+      var bx=el('div','bx v'+chanceLevel(d.p['1']),String(d.p['1']));if(d.p['1']<100)bx.appendChild(el('span','pc','%'));c.appendChild(bx);
       c.appendChild(el('span','am',d.p50>=0.5?inchN(d.p50):'\u00a0'));g5.appendChild(c)});
     xb.appendChild(g5);
   }
@@ -1095,8 +1131,13 @@ function renderSeasonChart(){
   var cross=sv('line',{y1:m.t,y2:m.t+ph,stroke:'var(--text2)','stroke-width':1,opacity:0});svg.appendChild(cross);
   var dots=keys.map(function(k){var c=sv('circle',{r:4,fill:k==='this'?'var(--accent)':(k==='median'?'var(--median)':'var(--violet)'),stroke:'var(--card)','stroke-width':2,opacity:0});svg.appendChild(c);return c});
   var ov=sv('rect',{x:m.l,y:m.t,width:pw,height:ph,fill:'transparent',style:'cursor:crosshair'});svg.appendChild(ov);
+  var cur=Math.max(st,Math.min(end,s.day_index));
   function at(ev){
-    var r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*(W/r.width),i=st+Math.round((px-m.l)/pw*(end-st));i=Math.max(st,Math.min(end,i));
+    var r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*(W/r.width),i=st+Math.round((px-m.l)/pw*(end-st));
+    showAt(i);
+  }
+  function showAt(i){
+    i=Math.max(st,Math.min(end,i));cur=i;var r=svg.getBoundingClientRect();
     cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('opacity',.5);
     var L=[{t:labels[i]}],nm={this:'This season',median:'Normal',y2223:'2022–23'},col={this:cssv('--accent'),median:cssv('--median'),y2223:cssv('--violet')};
     ['this','median','y2223'].forEach(function(k){var v=ser[k][i];var d=dots[keys.indexOf(k)];if(v==null){d.setAttribute('opacity',0);return}d.setAttribute('cx',X(i));d.setAttribute('cy',Y(v));d.setAttribute('opacity',1);L.push({t:nm[k]+': '+v+'″',sw:col[k],dash:k==='median'})});
@@ -1106,6 +1147,18 @@ function renderSeasonChart(){
   function off(){cross.setAttribute('opacity',0);dots.forEach(function(d){d.setAttribute('opacity',0)});hideTip()}
   ov.addEventListener('pointermove',at);ov.addEventListener('pointerdown',at);
   ov.addEventListener('pointerleave',function(ev){if(ev.pointerType==='mouse')off()});
+  svg.setAttribute('tabindex','0');
+  svg.setAttribute('aria-label',svg.getAttribute('aria-label')+'. Use the left and right arrow keys to read values by date.');
+  svg._reshow=function(){showAt(cur)};
+  svg.addEventListener('focus',function(){showAt(cur)});
+  svg.addEventListener('blur',off);
+  svg.addEventListener('keydown',function(e){
+    var step=e.shiftKey?7:1,k=e.key;
+    if(k==='ArrowLeft')showAt(cur-step);else if(k==='ArrowRight')showAt(cur+step);
+    else if(k==='Home')showAt(st);else if(k==='End')showAt(end);
+    else if(k==='Escape')off();else return;
+    e.preventDefault();
+  });
   box.appendChild(svg);
 }
 function niceStep(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
