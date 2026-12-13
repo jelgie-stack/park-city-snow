@@ -465,7 +465,8 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .amt b.z,.pct.low,.dcol .dv b.z,.dcol .ptop.low{font-weight:700}
 .dcol .ptop{font-size:19px}
 .odd .ov{font-size:18px}
-.wkrow .wp{font-size:28px;line-height:1}
+.wkrow .wp{font-size:26px;line-height:1}
+@media (max-width:759px){.wkhead,.wkrow,.wscale{grid-template-columns:84px minmax(0,1fr) 60px}.odd{grid-template-columns:44px minmax(0,1fr) 50px}}
 .wkrow .wl,.cpcrow .cn{font-family:var(--font-display);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:0}
 .wkrow .wl small,.cpcrow .cn small{font-family:var(--font-body);font-weight:400;text-transform:none}
 .wkhead,.dayhead{border-bottom:2px solid var(--ink-rule);padding-bottom:6px}
@@ -1090,7 +1091,7 @@ function drawStorm(f){
   var hasRain=site==='town'&&bl.some(function(b){return b.rain>=5});
   var rainY=tickY+12, rainH=hasRain?30:0, H=rainY+(hasRain?rainH+4:-6);
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img','aria-label':'Storm timing: '+bl.map(function(b){return b.label+' '+b.p+'% chance, average '+b.mean+' inches'+(site==='town'?', '+b.rain+'% rain':'')}).join('; ')});
-  var acc=cssv('--accent'),onAcc=cssv('--on-accent'),txt=cssv('--text'),dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  var acc=cssv('--l3'),onAcc=cssv('--on-accent'),txt=cssv('--text'),dark=matchMedia('(prefers-color-scheme: dark)').matches;
   var cardRGB=rgbOf(cssv('--card')),warmRGB=rgbOf(cssv('--warm-fill')),RAIN_MIN=0.05,RAIN_MAX=dark?0.6:0.75;
   var groups=[];bl.forEach(function(b,i){var d=b.label.split(' ')[0];if(!groups.length||groups[groups.length-1].d!==d)groups.push({d:d,a:i,b:i});else groups[groups.length-1].b=i});
   groups.forEach(function(g,gi){
@@ -1098,7 +1099,7 @@ function drawStorm(f){
     var name=g.d===sd.dow?(wide?DOW[g.d]:g.d):(gi===0?(g.d+' eve'):(g.d+' early'));
     if(g.b-g.a<1)name=g.d;
     svg.appendChild(sv('line',{x1:x1,x2:x2,y1:y0-6,y2:y0-6,stroke:cssv('--line'),'stroke-width':2}));
-    svg.appendChild(sv('text',{x:(x1+x2)/2,y:y0-10,'text-anchor':'middle','font-weight':'600',style:'fill:var(--text)'},name));
+    var hw=name.length*3.9+2;svg.appendChild(sv('text',{x:Math.min(Math.max((x1+x2)/2,hw),W-hw),y:y0-10,'text-anchor':'middle','font-weight':'600',style:'fill:var(--text)'},name));
   });
   if(wide){
     svg.appendChild(sv('text',{x:0,y:y0+cellH/2+5},'Chance'));
@@ -1303,7 +1304,7 @@ function renderSeasonChart(){
     if(L.k==='this'&&L.x<m.l+pw-60){
       var txt=L.t+' '+L.v+'″',tw=txt.length*7.6,left=L.x-8-tw>=m.l+4;
       svg.appendChild(sv('text',{x:left?L.x-8:L.x+8,y:Y(L.v)-12,'text-anchor':left?'end':'start','font-weight':'700',class:'halo',style:'fill:'+L.c},txt));
-      if(fc&&zoom==='near'){var ke=fc.p50.length-1;while(ke>0&&fc.p50[ke]==null)ke--;var ie=f0+ke;if(ie<=end&&ke>0){svg.appendChild(sv('text',mobile?{x:X(ie),y:Y(fc.p90[ke])-8,'text-anchor':'end','font-weight':'700',class:'halo',style:'fill:'+L.c}:{x:X(ie)+6,y:Y(fc.p50[ke])+4,'font-weight':'700',class:'halo',style:'fill:'+L.c},labels[ie]+': ~'+fc.p50[ke]+'″'))}}
+      if(fc&&zoom==='near'){var ke=fc.p50.length-1;while(ke>0&&fc.p50[ke]==null)ke--;var ie=f0+ke;if(ie<=end&&ke>0){var fct=labels[ie]+': ~'+fc.p50[ke]+'″',fitR=X(ie)+6+fct.length*7.6<=m.l+pw;svg.appendChild(sv('text',(mobile||!fitR)?{x:X(ie),y:Y(fc.p90[ke])-8,'text-anchor':'end','font-weight':'700',class:'halo',style:'fill:'+L.c}:{x:X(ie)+6,y:Y(fc.p50[ke])+4,'font-weight':'700',class:'halo',style:'fill:'+L.c},labels[ie]+': ~'+fc.p50[ke]+'″'))}}
       return;
     }
     var lx=m.l+pw+6;
