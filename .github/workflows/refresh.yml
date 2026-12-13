@@ -2,9 +2,12 @@ name: Refresh forecast data
 
 on:
   schedule:
-    # Every 3 hours at :23 past (UTC). GitHub sometimes skips scheduled runs,
-    # so frequent runs keep the data at most a few hours old if one is dropped.
-    - cron: '23 */3 * * *'
+    # GitHub drops most scheduled runs on free repos (in Nov-Dec 2026 only
+    # 2-3 of 8 daily runs started). So we ask far more often than we need,
+    # and each scheduled run exits in seconds unless the data is ~2h45m old.
+    # Net effect: a refresh roughly every 3 hours.
+    - cron: '17,47 * * * *'
+  # Manual runs, and outside schedulers calling the API (always refresh).
   workflow_dispatch:
 
 permissions:
@@ -22,15 +25,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 60   # earlier data.json commits are used to show forecast trends
+
+      - name: Skip if the data is still fresh
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          age=$(python3 - <<'PY'
+          import json, datetime
+          u = json.load(open('data.json'))['updated']
+          d = datetime.datetime.fromisoformat(u)
+          print(int((datetime.datetime.now(datetime.timezone.utc) - d).total_seconds() // 60))
+          PY
+          )
+          echo "data.json is $age minutes old"
+          if [ "$age" -lt 165 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "Fresh enough, skipping."; fi
+
       - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -r requirements.txt
+      - if: steps.fresh.outputs.skip != 'true'
+        run: pip install -r requirements.txt
       - name: Build data.json
+        if: steps.fresh.outputs.skip != 'true'
         # Second try after 5 minutes if the forecast source itself is down.
         run: python build.py . || (sleep 300 && python build.py .)
       - name: Sanity check
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           python - <<'PY'
           import json
@@ -41,8 +63,13 @@ jobs:
           print('OK', j['updated_label'], f['summit']['storm']['day'], f['summit']['total']['p50'])
           PY
       - name: Commit if changed
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json
-          git diff --cached --quiet || (git commit -m "Refresh forecast data" && git push)
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "Refresh forecast data"
+          # main may have moved while we built (e.g. a page change): rebase, then push
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          exit 1
