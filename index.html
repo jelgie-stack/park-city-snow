@@ -10,19 +10,24 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-title" content="PC Snow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-/* Hallmark · checked: 2026-12-12 · genre: modern-minimal (inferred) · shape: app screen
- * floor: 1 FAIL kept (19: en dashes in number and date ranges, kept by the owner) · fixed: 34, 48, 54, 63, 67, 4, F3, F19, F23, F26
- * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · shape: app screen · genre: playful · theme: Piste (by request) · redesign: restyle
+ * nav: kept · signature: the 10-day strip as a lift board · states: loading, error, offline, stale · piste: snow, night-piste in dark mode
+ * axes: light/display-condensed/cool · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · checked: 2026-12-12 · floor: 1 FAIL kept (19: en dashes in number and date ranges, kept by the owner) */
 /* Hallmark · waive 38iii · one coloured span, the storm window in the forecast headline · the when of the snow is the answer skiers open the page for */
 /* Hallmark · waive 39b · whole-row disclosure headers holding a label, a summary line and a mini chart · each forecast section row opens on tap and needs two lines */
 /* Hallmark · waive 24b · dense forecast rows and day cells tuned by eye · the 10-day strip and day list need 3px and 6px steps to fit ten days on a phone */
 /* Hallmark · waive 26b · no control on the page is ever disabled and no aria-disabled exists · forecast toggles and section rows are always live */
 /* Hallmark · dismissed 41 · the card and storm-day surfaces take text from tokens that swap with the colour scheme at :root */
+/* Piste layer: the theme's tokens and rules are at the end of this stylesheet. Second hues kept as data, not decoration:
+   warm orange for rain, drier trends and the offline notice; violet for the 2022-23 snowpack line. */
 :root{
   color-scheme: light;
   --bg:#f4f6f8; --card:#ffffff; --text:#0f1720; --text2:#3f4a57; --muted:#5b6674; --line:#e1e6ec; --track:#e8edf2;
@@ -363,6 +368,145 @@ h3.h3:first-child{margin-top:4px}
   .glance .keyrow{margin-top:10px}
   .stack.two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
   .stack.two .full{grid-column:1/-1}
+}
+
+/* ================= PISTE ================= */
+/* Snow-white paper, cold ink, Barlow Condensed 800 capitals for heads and
+   figures, square corners on 2px ink rules, one cobalt. Night-piste in dark mode. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{
+  --font-display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --font-body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe; --card:#f8fafe; --paper2:#edf0f6; --text:#0a0d12; --text2:#2a2e35; --muted:#585e67; --line:#d4d8de; --track:#dde1e8;
+  --ink-rule:#0a0d12;
+  --accent:#1f50f5; --accent-ink:#1f50f5; --accent-deep:#1633b1; --accent-soft:#e6ecff; --on-accent:#f8fafe; --focus:#df2321;
+  --p1:#c4d8ff; --p3:#79a1fc; --p6:#1f50f5;
+  --l0:#edf0f6; --l1:#c4d8ff; --l2:#79a1fc; --l3:#1f50f5; --l0t:#585e67; --l1t:#0a0d12; --l2t:#0a0d12; --l3t:#f8fafe;
+  --warm:#9a3f0c; --warm-soft:#fbebdf;
+  --median:#858b94; --bar:#8f959e;
+  --shadow:none; --shadow-seg:none; --shadow-tip:none;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#07090d; --card:#07090d; --paper2:#111419; --text:#f4f6fa; --text2:#c9ced6; --muted:#9aa1ab; --line:#262b33; --track:#1b1f26;
+    --ink-rule:#f4f6fa;
+    --accent:#295eff; --accent-ink:#86acff; --accent-deep:#1f47c4; --accent-soft:#111a33; --on-accent:#f8fafe; --focus:#ff4a3d;
+    --p1:#1c2b55; --p3:#2c4fb8; --p6:#4a76ff;
+    --l0:#15181e; --l1:#172447; --l2:#26449e; --l3:#4a76ff; --l0t:#9aa1ab; --l1t:#f4f6fa; --l2t:#f4f6fa; --l3t:#07090d;
+    --warm:#ffa564; --warm-soft:#2b1b10;
+  }
+}
+body{font-family:var(--font-body);font-size:15px;line-height:1.45}
+
+/* square, flat, ruled */
+.card,.tot,.seg,.seg button,.sc .bx,.acc-btn,.dayrow,.tag,.pbar,.pbar i,.odd .ob,.odd .ob i,.vbar,.vbar i,.dcol,.callout,.pill,.wbar,.wbar .rng,.wbar .mid,.mbar,.spark i,.chart svg,.tip,.retry,.offline,.keyrow i,.legend i,.pips i,.brk span{border-radius:0}
+:focus-visible,button:focus-visible,.dayrow:focus-visible,.chart svg:focus-visible,.xp-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cell:focus-visible rect:first-child{stroke:var(--focus)}
+
+/* header: paper bar over a 2px ink rule, no blur */
+.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:2px solid var(--ink-rule)}
+.brand{font:800 22px/1 var(--font-display);text-transform:uppercase;letter-spacing:-.005em}
+.brand small{font:400 13px/1.3 var(--font-body);text-transform:none;letter-spacing:0;margin-top:3px}
+.seg{background:transparent;padding:0;gap:0;box-shadow:inset 0 0 0 2px var(--ink-rule)}
+.seg button{font:800 16px/1.05 var(--font-display);text-transform:uppercase;color:var(--text);padding:5px 12px}
+.seg button small{font:400 12px/1.2 var(--font-body);text-transform:none;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink-rule);color:var(--bg)}
+.seg button[aria-pressed="true"] small{color:var(--bg);opacity:.8}
+.seg.small button{font-size:15px}
+.seg button:hover:not([aria-pressed="true"]){background:var(--paper2)}
+
+/* cards become ruled sections on the paper */
+.card{background:transparent;border:0;border-top:2px solid var(--ink-rule)}
+.glance{padding-left:0;padding-right:0;margin-top:6px;border-top:0}
+.acc-btn{padding-left:0;padding-right:4px}
+.acc-body{padding-left:0;padding-right:0;border-top:1px solid var(--line)}
+.acc-btn:hover{background:var(--paper2)}
+.stack{gap:20px}
+
+/* display: condensed capitals for heads and figures */
+.glance h1,.acc-t,.ghead h2,.tot .tv,.tile b,.wkrow .wp,.odd .ov,.mval,.dcol .ptop,.h3,.chartttl,.retry{font-family:var(--font-display);font-weight:800;letter-spacing:-.005em}
+.glance h1,.acc-t,.ghead h2,.h3,.chartttl{text-transform:uppercase}
+.glance h1{font-size:34px;line-height:1}
+.acc-t{font-size:22px;line-height:1.02;margin-top:3px}
+.ghead{margin:28px 0 10px}
+.ghead h2{font-size:28px;line-height:1}
+.ghead h2 small{font:400 13px/1.3 var(--font-body);text-transform:none;margin-top:4px}
+.h3{font-size:19px;line-height:1.05}
+.chartttl{font-size:17px}
+
+/* totals: a lift board, figures in cobalt on paper over an ink rule */
+.totals{gap:16px}
+.tot{background:transparent;border:0;border-top:2px solid var(--line);padding:8px 0 0}
+.tot.sel{background:transparent;border-top-color:var(--ink-rule)}
+.tot .tv{font-size:54px;line-height:.92;margin:4px 0 4px;color:var(--text)}
+.tot.sel .tv{color:var(--accent-ink)}
+.tot .tk{font-weight:600}
+
+/* 10-day strip */
+.sc .bx{font-family:var(--font-display);font-weight:800;font-size:17px;letter-spacing:0}
+.sc .bx .pc{font-family:var(--font-body);font-weight:600}
+.bx.v0{font-weight:700}
+.sc .am{font-family:var(--font-display);font-weight:800;font-size:16px}
+.sc .am.z{font-weight:700}
+.sc.pk .bx{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink-rule)}
+.stripcap b,.extcap b{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:16px;letter-spacing:0}
+.pips i.on{background:var(--ink-rule)}
+
+/* rows and lists */
+.days li.storm .dayrow,.dcol.storm{background:var(--accent-soft)}
+.tag{padding:2px 6px}
+.dname,.dcol .dd{font-family:var(--font-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:0}
+.dname small,.dcol .dd small{font-family:var(--font-body);font-weight:400;text-transform:none;font-size:13px}
+.pct,.amt b,.dcol .dv b{font-family:var(--font-display);font-weight:800;font-size:19px}
+.amt b.z,.pct.low,.dcol .dv b.z,.dcol .ptop.low{font-weight:700}
+.dcol .ptop{font-size:19px}
+.odd .ov{font-size:18px}
+.wkrow .wp{font-size:28px;line-height:1}
+.wkrow .wl,.cpcrow .cn{font-family:var(--font-display);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:0}
+.wkrow .wl small,.cpcrow .cn small{font-family:var(--font-body);font-weight:400;text-transform:none}
+.wkhead,.dayhead{border-bottom:2px solid var(--ink-rule);padding-bottom:6px}
+.days li:first-child{border-top-color:transparent}
+.mval{font-size:20px}
+.tile{border-top:2px solid var(--ink-rule)}
+.tile b{font-size:34px;line-height:1;color:var(--accent-ink)}
+.callout,.offline{background:var(--paper2)}
+.rainnote{background:var(--warm-soft)}
+.offline{background:var(--warm-soft)}
+.pill{padding:3px 8px}
+.pill.ec{border-style:dashed}
+.linkbtn,.xp-btn{color:var(--text);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.linkbtn:hover,.xp-btn:hover{color:var(--accent-ink)}
+.conf-tog .i{color:var(--text)}
+
+/* controls: square, condensed capitals */
+.retry{background:var(--accent);color:var(--on-accent);border:0;text-transform:uppercase;font-size:18px}
+.retry:hover{background:var(--accent-deep)}
+.tip{background:var(--ink-rule);color:var(--bg)}
+.footer{border-top:2px solid var(--ink-rule);padding-top:12px;margin-top:28px}
+
+@media (max-width:370px){
+  .glance h1{font-size:28px}
+  .tot .tv{font-size:44px}
+  .sc .bx{font-size:16px}
+}
+@media (min-width:600px){
+  .glance{padding-left:0;padding-right:0}
+  .acc-btn{padding-left:0;padding-right:8px}
+  .acc-body{padding-left:0;padding-right:0}
+  .glance h1{font-size:40px}
+  .sc .bx{font-size:22px}
+}
+@media (min-width:960px){
+  .glance{padding-left:0;padding-right:0}
+  .glance h1{font-size:52px}
+  .tot .tv{font-size:72px}
+  .sc .bx{font-size:30px}
+  .sc .am{font-size:20px}
+  .glance .gr{border-top:2px solid var(--ink-rule)}
 }
 </style>
 </head>
@@ -739,7 +883,7 @@ function confidence(f){
 /* ---------- mini visuals (summary rows) ---------- */
 function miniBars(vals,max,hi,ref){
   var w=84,h=30,n=vals.length,g=2,bw=(w-g*(n-1))/n,s=sv('svg',{width:'100%',height:h,viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'none'});
-  vals.forEach(function(v,i){var bh=Math.max(2,(h-2)*Math.min(1,(v||0)/(max||1)));s.appendChild(sv('rect',{x:i*(bw+g),y:h-bh,width:bw,height:bh,rx:1.5,fill:(hi&&hi(i,v))?'var(--accent)':'var(--p1)'}))});
+  vals.forEach(function(v,i){var bh=Math.max(2,(h-2)*Math.min(1,(v||0)/(max||1)));s.appendChild(sv('rect',{x:i*(bw+g),y:h-bh,width:bw,height:bh,rx:0,fill:(hi&&hi(i,v))?'var(--accent)':'var(--p1)'}))});
   if(ref!=null){var y=h-(h-2)*ref/max;s.appendChild(sv('line',{x1:0,x2:w,y1:y,y2:y,stroke:'var(--text2)','stroke-width':1,'stroke-dasharray':'2 2'}))}
   s.appendChild(sv('line',{x1:0,x2:w,y1:h-.5,y2:h-.5,stroke:'var(--line)'}));
   return s;
@@ -967,18 +1111,18 @@ function drawStorm(f){
   bl.forEach(function(b,i){
     var x=gL+i*cw, g=sv('g',{class:'cell',tabindex:'0','aria-label':b.label+': '+b.p+'% chance of a quarter inch or more'});
     var op=0.06+0.9*b.p/100;
-    g.appendChild(sv('rect',{x:x+1,y:y0,width:cw-2,height:cellH,rx:6,fill:acc,'fill-opacity':op.toFixed(2)}));
-    if(i>=i0&&i<=i1)g.appendChild(sv('rect',{x:x+1,y:y0,width:cw-2,height:cellH,rx:6,fill:'none',stroke:txt,'stroke-width':2}));
+    g.appendChild(sv('rect',{x:x+1,y:y0,width:cw-2,height:cellH,rx:0,fill:acc,'fill-opacity':op.toFixed(2)}));
+    if(i>=i0&&i<=i1)g.appendChild(sv('rect',{x:x+1,y:y0,width:cw-2,height:cellH,rx:0,fill:'none',stroke:txt,'stroke-width':2}));
     var light=dark?op<0.62:op<0.7;
     var pt=cw>=52?b.p+'%':String(b.p);
     g.appendChild(fitNum(sv('text',{x:x+cw/2,y:y0+cellH/2+5,'text-anchor':'middle','font-weight':'700',style:'fill:'+(light?txt:onAcc)},pt),pt,cw));
     var bh=Math.max(2,barH*b.mean/scaleM);
-    g.appendChild(sv('rect',{x:x+cw*0.2,y:barTop+barH-bh,width:cw*0.6,height:bh,rx:3,fill:'var(--p3)'}));
+    g.appendChild(sv('rect',{x:x+cw*0.2,y:barTop+barH-bh,width:cw*0.6,height:bh,rx:0,fill:'var(--p3)'}));
     if(wide)g.appendChild(sv('text',{x:x+cw/2,y:barTop+barH-bh-5,'text-anchor':'middle',style:'fill:var(--text2)'},inchN(b.mean)));
     if(hasRain){
       // colour deepens across the whole 0-100% range; text switches colour to stay readable
       var ra=RAIN_MIN+(RAIN_MAX-RAIN_MIN)*Math.min(1,b.rain/100);
-      g.appendChild(sv('rect',{x:x+1,y:rainY,width:cw-2,height:rainH,rx:6,fill:'var(--warm-fill)','fill-opacity':ra.toFixed(2)}));
+      g.appendChild(sv('rect',{x:x+1,y:rainY,width:cw-2,height:rainH,rx:0,fill:'var(--warm-fill)','fill-opacity':ra.toFixed(2)}));
       var rt=String(b.rain),rbg=mixRGB(cardRGB,warmRGB,ra);
       g.appendChild(fitNum(sv('text',{x:x+cw/2,y:rainY+rainH/2+5,'text-anchor':'middle','font-weight':'600',style:'fill:'+readableOn(rbg,['--warm','--text'])},rt),rt,cw));
     }
@@ -1013,7 +1157,7 @@ function renderModels(f){
   var w=84,h=30,s=sv('svg',{width:'100%',height:h,viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'none'}),X=function(v){return 4+(w-8)*v/(mx||1)};
   s.appendChild(sv('line',{x1:4,x2:w-4,y1:h/2,y2:h/2,stroke:'var(--track)','stroke-width':6,'stroke-linecap':'round'}));
   s.appendChild(sv('line',{x1:X(mn),x2:X(mx),y1:h/2,y2:h/2,stroke:'var(--p1)','stroke-width':6,'stroke-linecap':'round'}));
-  names.forEach(function(n){s.appendChild(sv('rect',{x:X(bm[n])-1.5,y:h/2-8,width:3,height:16,rx:1.5,fill:'var(--accent)'}))});
+  names.forEach(function(n){s.appendChild(sv('rect',{x:X(bm[n])-1.5,y:h/2-8,width:3,height:16,rx:0,fill:'var(--accent)'}))});
   setViz('models',s);
   var si=stormIdx(f);
   var dmax=0;f.days.forEach(function(d){names.forEach(function(n){if(d.by_model[n]!=null)dmax=Math.max(dmax,d.by_model[n])})});
@@ -1091,7 +1235,7 @@ function renderSeasonBody(){
   // mini: this vs normal vs 2022-23 today
   var vz=sv('svg',{width:'100%',height:30,viewBox:'0 0 84 30',preserveAspectRatio:'none'});
   var mxv=Math.max(t.swe,t.swe_med,t.swe_2223)||1;
-  [['swe_med','var(--median)'],['swe','var(--accent)'],['swe_2223','var(--violet)']].forEach(function(k,i){var bh=Math.max(2,28*t[k[0]]/mxv);vz.appendChild(sv('rect',{x:6+i*27,y:30-bh,width:18,height:bh,rx:2,fill:k[1]}))});
+  [['swe_med','var(--median)'],['swe','var(--accent)'],['swe_2223','var(--violet)']].forEach(function(k,i){var bh=Math.max(2,28*t[k[0]]/mxv);vz.appendChild(sv('rect',{x:6+i*27,y:30-bh,width:18,height:bh,rx:0,fill:k[1]}))});
   vz.appendChild(sv('line',{x1:0,x2:84,y1:29.5,y2:29.5,stroke:'var(--line)'}));
   setViz('season',vz);
   var pct=isS?t.swe_pct:t.prec_pct,cur=isS?t.swe:t.prec,y23=isS?t.swe_2223:t.prec_2223;
