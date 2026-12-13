@@ -3,7 +3,7 @@
    - Page and data.json: network first, saved copy when offline.
    - Icons and manifest: saved copy first (they rarely change).
    Bump VERSION when the list of static files changes. */
-var VERSION = 'pcsnow-v1';
+var VERSION = 'pcsnow-v2';
 var STATIC = [
   './',
   'index.html',
@@ -12,7 +12,12 @@ var STATIC = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
-  'icons/favicon-32.png'
+  'icons/favicon-32.png',
+  'fonts/barlow-400.woff2',
+  'fonts/barlow-600.woff2',
+  'fonts/barlow-700.woff2',
+  'fonts/barlow-condensed-700.woff2',
+  'fonts/barlow-condensed-800.woff2'
 ];
 
 self.addEventListener('install', function (e) {
