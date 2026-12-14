@@ -656,6 +656,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
           <div class="legend" aria-hidden="true">
             <span><span class="lg-line" style="border-color:var(--accent)"></span>This season</span>
             <span><span class="lg-line" style="border-color:var(--accent);border-top-style:dotted"></span>Forecast</span>
+            <span><i style="background:color-mix(in srgb,var(--accent) 30%,transparent);outline:1.25px solid var(--accent);outline-offset:-1.25px"></i>Likely range</span>
             <span><span class="lg-line" style="border-color:var(--median);border-top-style:dashed"></span>Normal</span>
             <span><span class="lg-line" style="border-color:var(--violet)"></span>2022–23</span>
           </div>
@@ -1291,7 +1292,10 @@ function renderSeasonChart(){
   if(fc){var up='',dn='',mid='',n=fc.p50.length;
     for(var k=0;k<n;k++){var i=f0+k;if(fc.p90[k]==null||i>end)continue;up+=(up?'L':'M')+X(i).toFixed(1)+','+Y(fc.p90[k]).toFixed(1);mid+=(mid?'L':'M')+X(i).toFixed(1)+','+Y(fc.p50[k]).toFixed(1)}
     for(var k2=n-1;k2>=0;k2--){var i2=f0+k2;if(fc.p10[k2]==null||i2>end)continue;dn+='L'+X(i2).toFixed(1)+','+Y(fc.p10[k2]).toFixed(1)}
-    if(up){svg.appendChild(sv('path',{d:up+dn+'Z',fill:'var(--accent)','fill-opacity':.18,stroke:'none'}));
+    if(up){var lo='';for(var k3=0;k3<n;k3++){var i3=f0+k3;if(fc.p10[k3]==null||i3>end)continue;lo+=(lo?'L':'M')+X(i3).toFixed(1)+','+Y(fc.p10[k3]).toFixed(1)}
+      svg.appendChild(sv('path',{class:'fcband',d:up+dn+'Z',fill:'var(--accent)','fill-opacity':matchMedia('(prefers-color-scheme: dark)').matches?.42:.24,stroke:'none'}));
+      // edge lines keep a narrow range readable where the fill is only a few pixels tall
+      [up,lo].forEach(function(d){svg.appendChild(sv('path',{d:d,fill:'none',stroke:'var(--accent)','stroke-width':1.25,'stroke-opacity':.75}))});
       svg.appendChild(sv('path',{d:mid,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-dasharray':'2 4','stroke-linecap':'round'}));}
   }
   var ti=s.day_index, tv=ser.this[ti];
