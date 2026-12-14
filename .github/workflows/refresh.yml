@@ -5,7 +5,8 @@ on:
     # GitHub drops most scheduled runs on free repos (in Nov-Dec 2026 only
     # 2-3 of 8 daily runs started). So we ask far more often than we need,
     # and each scheduled run exits in seconds unless the data is ~2h45m old.
-    # Net effect: a refresh roughly every 3 hours.
+    # In practice GitHub still starts only ~2 a day, so an outside scheduler
+    # calling workflow_dispatch is what keeps it regular.
     - cron: '17,47 * * * *'
   # Manual runs, and outside schedulers calling the API (always refresh).
   workflow_dispatch:
@@ -60,6 +61,8 @@ jobs:
           f = j['forecast']
           assert len(f['summit']['days']) >= 8 and len(f['town']['days']) >= 8
           assert isinstance(j['season']['today']['swe'], (int, float))
+          sf = j['season']['forecast']
+          assert all(v is not None for m in ('swe', 'prec') for v in sf[m]['p50']), 'season projection has empty days'
           print('OK', j['updated_label'], f['summit']['storm']['day'], f['summit']['total']['p50'])
           PY
       - name: Commit if changed

@@ -144,7 +144,9 @@ def station_projection(today, swe0, prec0):
     SWE grows by water that falls as snow (2 m temp <= 1.5C); melt is ignored. Summit bias correction applied."""
     h = get('https://ensemble-api.open-meteo.com/v1/ensemble', params=dict(
         latitude=STATION['lat'], longitude=STATION['lon'], elevation=STATION['elev_m'], hourly='precipitation,temperature_2m',
-        models=API_MODELS, forecast_days=12, timezone=TZ)).json()['hourly']
+        models=API_MODELS, forecast_days=12, past_days=2, timezone=TZ)).json()['hourly']
+    # past_days: before SNOTEL posts today's reading (early morning), the projection starts
+    # from yesterday, and the forecast must cover yesterday's hours too or every day comes out empty
     t = pd.to_datetime(h['time'])
     t0 = pd.Timestamp(today)
     bounds = [t0 + pd.Timedelta(days=k) for k in range(1, 11)]
