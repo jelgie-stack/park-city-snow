@@ -677,7 +677,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
             <li><b>Snow vs water:</b> 10-day amounts are snow; season and 4-week figures are water. 1″ water ≈ 10–15″ snow.</li>
             <li><b>Town</b> is near the resort base (7,000 ft). <b>Season</b> data is the Thaynes Canyon SNOTEL (9,260 ft).</li>
             <li>Days 8–10 catch big storms only about half to two-thirds of the time.</li>
-            <li>Updates every 3 hours. <span id="updRef"></span></li>
+            <li>Updates several times a day. <span id="updRef"></span></li>
             <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
 </ul>
         </div>
@@ -843,12 +843,34 @@ function fmtW(v){return v==null?'–':(v<1?v.toFixed(2):v.toFixed(1))+'″'}
 function fmtIn(v){return v==null?'–':(v<1?String(v.toFixed(2)).replace(/^0/,''):v.toFixed(1))+'″'}
 function chanceLevel(p){return p>=60?3:p>=35?2:p>=15?1:0}
 
+/* the separate big days in the forecast, biggest first: a day counts only if it holds at least half the top day's
+   typical snow and the days between drop to 60% or less of it, so one storm spread over two days stays one.
+   The storm-timing day (si) wins ties, and stands in when no day has a real amount. */
+function peaksIn(f,T,si){
+  var v=f.days.map(function(d){return d.p50||0}),out=[],idx=[];
+  v.forEach(function(x,i){if(x>=1&&f.days[i].p['1']>=T)idx.push(i)});
+  if(!idx.length)return [si];
+  idx.sort(function(x,y){return v[y]-v[x]||(y===si)-(x===si)});
+  idx.forEach(function(i){
+    if(!out.length){out.push(i);return}
+    if(out.length>=3||v[i]<2||v[i]<0.5*v[out[0]])return;
+    if(out.every(function(o){var lo=Infinity;for(var j=Math.min(i,o)+1;j<Math.max(i,o);j++)lo=Math.min(lo,v[j]);return lo<=0.6*Math.min(v[i],v[o])}))out.push(i);
+  });
+  return out;
+}
+/* weekday, with the date once the 10 days start repeating weekdays */
+function dayName(f,i){var d=f.days[i];return DOW[d.dow]+(i>=7?' '+d.label.split(' ').slice(1).join(' '):'')}
+function listAnd(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 function storyFor(f){
   var days=f.days,si=stormIdx(f); if(si<0)si=0;
-  var a=si,b=si,T=35;
+  var T=35,pk=peaksIn(f,T,si);
+  si=pk[0];pk.sort(function(x,y){return x-y});
+  var a=si,b=si;
   while(a>0&&days[a-1].p['1']>=T)a--;
   while(b<days.length-1&&days[b+1].p['1']>=T)b++;
-  var sp=days[si].p['1'];
+  var sp=days[si].p['1'],long=b-a>=3;
+  if(pk[0]<a){a=pk[0];while(a>0&&days[a-1].p['1']>=T)a--}
+  if(pk[pk.length-1]>b){b=pk[pk.length-1];while(b<days.length-1&&days[b+1].p['1']>=T)b++}
   var kind=sp>=60?'a storm':sp>=35?'snow':'a small chance of snow';
   var when=a===b?'on '+DOW[days[a].dow]:days[a].dow+'–'+days[b].dow;
   var pre='';
@@ -859,8 +881,11 @@ function storyFor(f){
   }
   var maxP=Math.max.apply(null,days.map(function(d){return d.p['1']}));
   var likeliest=days[si].p['1']>=maxP;
-  var s1=(pre?pre+kind:kind.charAt(0).toUpperCase()+kind.slice(1))+' '+when+'.';
-  return {s1:s1,si:si,a:a,b:b,kind:kind,when:when,likeliest:likeliest,inWindow:sp>=T};
+  if(kind==='a storm'&&(pk.length>1||long))kind='snow';
+  var s1;
+  if(pk.length>1){when=listAnd(pk.map(function(i){return dayName(f,i)}));s1=(pre?pre.replace(/, then $/,'. '):'')+'Biggest days '+when+'.'}
+  else{s1=(pre?pre+kind:kind.charAt(0).toUpperCase()+kind.slice(1))+' '+when;if(long){when=dayName(f,si);s1+=', most on '+when}s1+='.'}
+  return {s1:s1,pk:pk,long:long,si:si,a:a,b:b,kind:kind,when:when,likeliest:likeliest,inWindow:sp>=T};
 }
 function modelStats(f){
   var bm=f.total.by_model||{},names=Object.keys(bm);
@@ -868,17 +893,22 @@ function modelStats(f){
   var mx=vals.length?Math.max.apply(null,vals):0,mn=vals.length?Math.min.apply(null,vals):0;
   var peaks=names.map(function(n){var bi=-1,bv=-1;f.days.forEach(function(d,i){var v=d.by_model[n];if(v!=null&&v>bv){bv=v;bi=i}});return bi});
   var span=peaks.length?Math.max.apply(null,peaks)-Math.min.apply(null,peaks):0;
-  return {names:names,bm:bm,mx:mx,mn:mn,timingAgree:span<=2,ratio:mx/Math.max(mn,0.5)};
+  // most common biggest day, and how many models pick it
+  var top=-1,topN=0;peaks.forEach(function(p){var c=peaks.filter(function(q){return q===p}).length;if(c>topN){topN=c;top=p}});
+  var tn=f.days[top]?f.days[top].dow+' '+f.days[top].dom:'',nM=names.length;
+  var timing=!nM?'':topN===nM?(nM>1?'All peak '+tn:'Peak '+tn):topN>nM/2?topN+' of '+nM+' peak '+tn:span<=1?'Peaks a day apart':'Peak days differ';
+  return {names:names,bm:bm,mx:mx,mn:mn,timing:timing,timingAgree:span<=1,ratio:mx/Math.max(mn,0.5)};
 }
 function confidence(f){
   var st=storyFor(f),lead=st.si+1,ms=modelStats(f);
   var lvl=lead<=3?3:lead<=6?2:1;
   if(ms.ratio>1.6)lvl--; if(ms.ratio>2.5)lvl--; if(!ms.timingAgree)lvl--;
   lvl=Math.max(1,Math.min(3,lvl));
-  var leadTxt=lead<=1?'the '+(st.inWindow?'storm':'best chance')+' is tomorrow':'the '+(st.inWindow?'storm':'best chance')+' is '+lead+' days out';
-  var mTxt=ms.names.length>1?('the models '+(ms.timingAgree?'agree on timing':'differ on timing')+' but '+(ms.ratio>1.6?'range from '+inch(ms.mn)+' to '+inch(ms.mx)+' on the total':'roughly agree on amount')):'';
+  var what=st.pk.length>1||st.long?'biggest day':st.inWindow?'storm':'best chance';
+  var leadTxt=lead<=1?'the '+what+' is tomorrow':'the '+what+' is '+lead+' days out';
+  var mTxt=ms.names.length>1?('the models '+(ms.timingAgree?'agree on timing':'differ on the biggest day')+(ms.timingAgree?' but ':' and ')+(ms.ratio>1.6?'range from '+inch(ms.mn)+' to '+inch(ms.mx)+' on the total':'roughly agree on amount')):'';
   if(ms.names.length>1&&ms.ratio<=1.6&&ms.timingAgree)mTxt='the models agree on timing and amount';
-  if(ms.names.length>1&&ms.ratio<=1.6&&!ms.timingAgree)mTxt='the models differ on timing but roughly agree on amount';
+  if(ms.names.length>1&&ms.ratio<=1.6&&!ms.timingAgree)mTxt='the models differ on the biggest day but roughly agree on amount';
   return {lvl:lvl,word:['','Low','Medium','High'][lvl],why:leadTxt+(mTxt?', and '+mTxt:'')+'.'};
 }
 
@@ -938,13 +968,13 @@ function renderGlance(f){
   var p=el('p');var tb=el('button','conf-tog');tb.type='button';tb.setAttribute('aria-expanded','false');
   tb.appendChild(el('b',null,c.word+' confidence'));tb.appendChild(el('span','i','ⓘ'));
   tb.addEventListener('click',function(){var o=cb.classList.toggle('open');tb.setAttribute('aria-expanded',o?'true':'false')});
-  p.appendChild(tb);p.appendChild(el('span','conf-why',c.why.charAt(0).toUpperCase()+c.why.slice(1)+'.'));cb.appendChild(p);cb.insertBefore(p,cb.firstChild.nextSibling);
+  p.appendChild(tb);p.appendChild(el('span','conf-why',c.why.charAt(0).toUpperCase()+c.why.slice(1)));cb.appendChild(p);cb.insertBefore(p,cb.firstChild.nextSibling);
   // 10-day strip
   $('stripSite').textContent=siteName();
   var box=$('strip10');clear(box);
   var g=el('div','days10');
   f.days.forEach(function(d,i){
-    var c=el('div','sc'+(i===st.si?' pk':''));
+    var c=el('div','sc'+(st.pk.indexOf(i)>=0?' pk':''));
     c.appendChild(el('span','dw',d.dow));c.appendChild(el('span','dd',String(d.dom)));
     var bxe=el('div','bx v'+chanceLevel(d.p['1']),String(d.p['1']));if(d.p['1']<100)bxe.appendChild(el('span','pc','%'));
     var tdd=f.trend&&f.trend.days&&f.trend.days[d.iso];
@@ -972,7 +1002,7 @@ function renderGlance(f){
 
 /* ---------- day by day ---------- */
 function dayTip(d,isStorm){
-  var L=[{t:d.label+(isStorm?', storm day':'')},
+  var L=[{t:d.label+(isStorm?', big day':'')},
     'Chance of 1″+: '+d.p['1']+'%','Chance of 3″+: '+d.p['3']+'%','Chance of 6″+: '+d.p['6']+'%',
     'Typical '+inch(d.p50)+', high end '+inch(d.p90)];
   if(d.models.indexOf('GFS ensemble')<0)L.push('† Based on '+d.models.length+' models');
@@ -983,8 +1013,8 @@ function renderDays(f){
   var st=storyFor(f),ul=$('days');clear(ul);
   var sd=f.days[st.si],t=f.total;
   var win=st.inWindow&&st.a<st.b?'Snow likely '+f.days[st.a].dow+'–'+f.days[st.b].dow+'; ':'';
-  $('dh').textContent=nb(st.inWindow?'Peak '+sd.dow+' '+sd.dom+': ~'+inch(sd.p50)+', up to '+inch(sd.p90):'No standout day; best '+sd.dow+' '+sd.dom+' ('+sd.p['1']+'%)');
-  setViz('days',miniBars(f.days.map(function(d){return d.p['1']}),100,function(i){return i===st.si}));
+  $('dh').textContent=nb(st.inWindow?(st.pk.length>1?'Peaks '+st.pk.map(function(i){var d=f.days[i];return d.dow+' '+d.dom+': ~'+inch(d.p50)}).join(', '):'Peak '+sd.dow+' '+sd.dom+': ~'+inch(sd.p50)+', up to '+inch(sd.p90)):'No standout day; best '+sd.dow+' '+sd.dom+' ('+sd.p['1']+'%)');
+  setViz('days',miniBars(f.days.map(function(d){return d.p['1']}),100,function(i){return st.pk.indexOf(i)>=0}));
   // total odds
   $('oddsTitle').textContent='Odds for the 10-day total at '+(site==='summit'?'the summit':'town');
   var ob=$('odds');clear(ob);
@@ -1000,13 +1030,13 @@ function renderDays(f){
   var missing=false,all=f.days.concat(f.ext||[]),nModels=4;
   all.forEach(function(d,i){
     if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15: low confidence'))}
-    var li=el('li');if(i===st.si)li.className='storm';if(i>=f.days.length)li.className='ext';
+    var li=el('li');var isPk=st.pk.indexOf(i)>=0;if(isPk)li.className='storm';if(i>=f.days.length)li.className='ext';
     var b=el('button','dayrow');b.type='button';b.setAttribute('aria-expanded','false');
     var r=el('div','r');
     var nm=el('div','dname');nm.appendChild(document.createTextNode(d.dow));
     var noG=d.models.length<nModels;if(noG){missing=true;nm.appendChild(el('sup',null,'†'))}
     nm.appendChild(el('small',null,d.label.split(' ').slice(1).join(' ')));
-    if(i===st.si)nm.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
+    if(isPk)nm.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
     var pw=el('div','pwrap'),pb=el('div','pbar');
     ['1','3','6'].forEach(function(k){var x=el('i','b'+k);x.style.width=d.p[k]+'%';pb.appendChild(x)});
     pw.appendChild(pb);pw.appendChild(el('span','pct'+(d.p['1']<15?' low':''),d.p['1']+'%'));
@@ -1025,16 +1055,16 @@ function renderDays(f){
   var dc=$('dcols');clear(dc);dc.classList.toggle('n15',all.length>10);
   all.forEach(function(d,i){
     if(i===f.days.length)dc.appendChild(el('div','xsep','days 11–15'));
-    var c=el('button','dcol'+(i===st.si?' storm':'')+(i>=f.days.length?' ext':''));c.type='button';
+    var c=el('button','dcol'+(st.pk.indexOf(i)>=0?' storm':'')+(i>=f.days.length?' ext':''));c.type='button';
     c.appendChild(el('div','ptop'+(d.p['1']<15?' low':''),d.p['1']+'%'));
     var vb=el('div','vbar');['1','3','6'].forEach(function(k){var x=el('i','b'+k);x.style.height=d.p[k]+'%';vb.appendChild(x)});c.appendChild(vb);
     var dd=el('div','dd');dd.appendChild(document.createTextNode(d.dow+(d.models.length<nModels?'†':'')));dd.appendChild(el('small',null,d.label.split(' ').slice(1).join(' ')));c.appendChild(dd);
     var dv=el('div','dv'),ty=typ(d);
     dv.appendChild(el('b',ty.z?'z':null,ty.b));dv.appendChild(el('div',null,ty.s));
     c.appendChild(dv);
-    if(i===st.si)c.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
+    if(st.pk.indexOf(i)>=0)c.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
     c.setAttribute('aria-label',d.label+': '+d.p['1']+'% chance of 1 inch or more, typical '+inch(d.p50)+', high end '+inch(d.p90));
-    bindTip(c,function(){return dayTip(d,i===st.si)});
+    bindTip(c,function(){return dayTip(d,st.pk.indexOf(i)>=0)});
     dc.appendChild(c);
   });
   var foot='Typical = middle forecast; “up to” = 1-in-10 high end. Tap a day for more odds.';
@@ -1162,14 +1192,14 @@ function drawStorm(f){
 function renderModels(f){
   var ms=modelStats(f),bm=ms.bm,names=ms.names,box=$('models');clear(box);
   var mx=ms.mx,mn=ms.mn;
-  $('mh').textContent=nb((ms.timingAgree?'Same timing':'Different timing')+', totals '+inch(mn)+'–'+inch(mx));
+  $('mh').textContent=nb((ms.timing?ms.timing+', totals ':'Totals ')+inch(mn)+'–'+inch(mx));
   // mini: dots on a 0..max line
   var w=84,h=30,s=sv('svg',{width:'100%',height:h,viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'none'}),X=function(v){return 4+(w-8)*v/(mx||1)};
   s.appendChild(sv('line',{x1:4,x2:w-4,y1:h/2,y2:h/2,stroke:'var(--track)','stroke-width':6,'stroke-linecap':'round'}));
   s.appendChild(sv('line',{x1:X(mn),x2:X(mx),y1:h/2,y2:h/2,stroke:'var(--p1)','stroke-width':6,'stroke-linecap':'round'}));
   names.forEach(function(n){s.appendChild(sv('rect',{x:X(bm[n])-1.5,y:h/2-8,width:3,height:16,rx:0,fill:'var(--accent)'}))});
   setViz('models',s);
-  var si=stormIdx(f);
+  var si=storyFor(f).si;
   var dmax=0;f.days.forEach(function(d){names.forEach(function(n){if(d.by_model[n]!=null)dmax=Math.max(dmax,d.by_model[n])})});
   var cap=el('div','mcap');cap.appendChild(el('span',null,'10-day total'));box.appendChild(cap);
   names.forEach(function(n){

@@ -13,7 +13,7 @@ A one-page, phone-friendly snow outlook for Park City, Utah: **https://jelgie-st
 - `sw.js`: service worker that saves the page and the last `data.json`, so the app still opens offline and says so. Bump `VERSION` in it if you add static files.
 - `fonts/`: Barlow and Barlow Condensed (SIL Open Font License, see `fonts/OFL.txt`), served from the site so they work offline.
 - `build.py`: pulls the data and writes `data.json`.
-- `.github/workflows/refresh.yml`: runs `build.py` every 3 hours and commits the new `data.json`. GitHub Pages serves the result.
+- `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json`. GitHub Pages serves the result.
 
 Run it locally:
 
