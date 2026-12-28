@@ -6,6 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Park City snow outlook: the next 10 days of snow at the summit and in town, storm timing, the season’s snowpack and longer-range odds.">
 <title>Park City Snow Outlook</title>
+<link rel="canonical" href="https://jelgie-stack.github.io/park-city-snow/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Park City Snow Outlook">
+<meta property="og:description" content="How much snow is coming to the summit and town over the next 10 days, and which days look biggest.">
+<meta property="og:url" content="https://jelgie-stack.github.io/park-city-snow/">
+<meta property="og:image" content="https://jelgie-stack.github.io/park-city-snow/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -474,6 +481,15 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .linkbtn,.xp-btn{color:var(--text);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 .linkbtn:hover,.xp-btn:hover{color:var(--accent-ink)}
 .conf-tog .i{color:var(--text)}
+
+/* share */
+.conf{align-items:flex-start}
+.conf .pips{margin-top:18px}
+.conf>p{flex:1;min-width:0}
+.share{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:2px solid var(--ink-rule);background:transparent;color:var(--text);font:800 17px/1 var(--font-display);cursor:pointer;white-space:nowrap}
+.share:hover{background:var(--paper2)}
+.share:active{opacity:.7}
+.share svg{width:16px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
 
 /* controls: square, condensed capitals */
 .retry{background:var(--accent);color:var(--on-accent);border:0;font-size:18px}
@@ -967,7 +983,28 @@ function renderGlance(f){
   tb.appendChild(el('b',null,c.word+' confidence'));tb.appendChild(el('span','i','ⓘ'));
   tb.addEventListener('click',function(){var o=cb.classList.toggle('open');tb.setAttribute('aria-expanded',o?'true':'false')});
   p.appendChild(tb);p.appendChild(el('span','conf-why',c.why.charAt(0).toUpperCase()+c.why.slice(1)));cb.appendChild(p);cb.insertBefore(p,cb.firstChild.nextSibling);
+  cb.appendChild(shareButton(st));
   renderSnow(f,st);
+}
+
+/* ---------- share ---------- */
+function shareButton(st){
+  var b=el('button','share');b.type='button';
+  var ic=sv('svg',{viewBox:'0 0 16 18','aria-hidden':'true'});ic.appendChild(sv('path',{d:'M8 11V2M4.5 5L8 1.5 11.5 5M4 8H2v8h12V8h-2'}));b.appendChild(ic);
+  var t=el('span',null,'Share');t.setAttribute('aria-live','polite');b.appendChild(t);
+  function say(m){t.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){t.textContent='Share'},2500)}
+  b.addEventListener('click',function(){
+    var url=location.origin+location.pathname,s=D.forecast.summit.total,w=D.forecast.town&&D.forecast.town.total;
+    // dated, because "tomorrow" in the headline goes stale in a message
+    var text='Park City snow, as of '+D.updated_label.replace(/,[^,]*$/,'')+' ('+siteName()+'): '+st.s1+' Next 10 days: about '+s.p50+'″ at the summit'+(w?', '+w.p50+'″ in town':'')+'.';
+    function copy(){
+      var no=function(){window.prompt('Copy this link to share:',url)};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+'\n'+url).then(function(){say('Copied')},no);else no();
+    }
+    if(navigator.share)navigator.share({title:'Park City Snow',text:text,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy()});
+    else copy();
+  });
+  return b;
 }
 
 /* ---------- snow columns ---------- */
