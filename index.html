@@ -364,6 +364,7 @@ h3.h3:first-child{margin-top:4px}
   --l0:#edf0f6; --l1:#c4d8ff; --l2:#79a1fc; --l3:#1f50f5; --l0t:#585e67; --l1t:#0a0d12; --l2t:#0a0d12; --l3t:#f8fafe;
   --warm:#9a3f0c; --warm-soft:#fbebdf;
   --median:#858b94; --bar:#8f959e; --snow-hi:#c4d8ff;
+  --d0:#edf0f6; --d1:#dce7ff; --d2:#b7cdfe; --d3:#8bacfd; --d4:#5a82fa; --d5:#1f50f5; --d6:#142f9e;
   --shadow:none; --shadow-seg:none; --shadow-tip:none;
 }
 @media (prefers-color-scheme: dark){
@@ -374,6 +375,7 @@ h3.h3:first-child{margin-top:4px}
     --p1:#1c2b55; --p3:#2c4fb8; --p6:#4a76ff;
     --l0:#15181e; --l1:#172447; --l2:#26449e; --l3:#4a76ff; --l0t:#9aa1ab; --l1t:#f4f6fa; --l2t:#f4f6fa; --l3t:#07090d;
     --warm:#ffa564; --warm-soft:#2b1b10; --snow-hi:#22386f;
+    --d0:#15181e; --d1:#17213d; --d2:#1d3065; --d3:#264494; --d4:#335dcf; --d5:#5f88ff; --d6:#a9c2ff;
   }
 }
 body{font-family:var(--font-body);font-size:15px;line-height:1.45}
@@ -403,7 +405,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .acc-btn:hover{background:var(--paper2)}
 .stack{gap:0;border-top:2px solid var(--ink-rule)}
 .stack .card{border-top:1px solid var(--line)}
-.stack .card:first-child{border-top:0}
+.stack .card:first-child,.stack .card[hidden]:first-child+.card{border-top:0}
 
 /* display: condensed capitals for heads and figures */
 .glance h1,.acc-t,.ghead h2,.tot .tv,.tile b,.wkrow .wp,.odd .ov,.mval,.dcol .ptop,.h3,.chartttl,.retry{font-family:var(--font-display);font-weight:800;letter-spacing:-.005em}
@@ -491,6 +493,31 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .share:active{opacity:.7}
 .share svg{width:16px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
 
+/* where it will snow: NWS squares shaded by inches, with place signs on top and the same places ranked beside */
+.wmap{position:relative}
+.wmap svg{display:block;width:100%;overflow:hidden}
+.wmap .q{stroke:var(--bg);stroke-width:1}
+.wmap .q0{fill:var(--d0)}.wmap .q1{fill:var(--d1)}.wmap .q2{fill:var(--d2)}.wmap .q3{fill:var(--d3)}.wmap .q4{fill:var(--d4)}.wmap .q5{fill:var(--d5)}.wmap .q6{fill:var(--d6)}
+.wmap .geo{pointer-events:none;fill:none;vector-effect:non-scaling-stroke}
+.wmap .road{stroke:var(--text2);stroke-width:1.25;opacity:.55}
+.wmap .resort{stroke:var(--ink-rule);stroke-width:2;stroke-linejoin:round}
+.wmap .lake{fill:var(--bg);fill-opacity:.7;stroke:var(--muted);stroke-width:1}
+.wmap .sign{pointer-events:none}
+.wmap .sign rect{fill:var(--bg)}
+.wmap .sign text{font:600 13px/1 var(--font-body);fill:var(--text)}
+.wmap .sign tspan{font:800 17px/1 var(--font-display)}
+.wmap .sign .pin{fill:var(--ink-rule);stroke:var(--bg);stroke-width:2}
+.wkey{display:flex;margin:8px 0 0;font-size:12px;color:var(--text2)}
+.wkey span{flex:1;text-align:left;line-height:1.3}
+.wkey i{display:block;height:10px;margin-bottom:3px}
+.wrow{display:grid;grid-template-columns:128px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0}
+.wrow .wn{font-size:14px;font-weight:600;line-height:1.2}
+.wrow .wn small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.wrow .mval{text-align:right}
+.wrow .mbar{background:var(--accent)}
+.wlist{margin-top:16px}
+
 /* controls: square, condensed capitals */
 .retry{background:var(--accent);color:var(--on-accent);border:0;font-size:18px}
 .retry:hover{background:var(--accent-deep)}
@@ -518,6 +545,10 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 
   .glance .gr{border-top:0;padding-top:0}
   .stack.two{column-gap:48px}
+  .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:start}
+  .wlist{margin-top:0}
+  .wrow{padding:18px 0;grid-template-columns:140px minmax(0,1fr) 44px}
+  .wrow:first-child{padding-top:4px}
   /* room for all fifteen days on one line */
   .snow{--h:190px;display:grid;grid-template-columns:10fr 5fr;column-gap:36px;align-items:end}
   .cols{gap:8px}
@@ -574,6 +605,27 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
       <button type="button" class="linkbtn" id="toggleAll">Expand all</button>
     </div>
     <div class="stack two">
+      <section class="card acc full" id="sec-map" hidden>
+        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-map">
+          <span><span class="acc-k">Where it will snow</span><span class="acc-t" id="wh"></span></span>
+          <span class="acc-viz" id="vz-map" aria-hidden="true"></span>
+          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
+        </button></h2>
+        <div class="acc-body" id="b-map" hidden>
+          <p class="sub" id="wSub"></p>
+          <div class="controls" id="wCtl"><div class="seg small" role="group" aria-label="Period shown on the map" id="wSeg"></div></div>
+          <div class="wgrid" id="wGrid">
+            <div>
+              <div class="wmap" id="wMap"></div>
+              <div class="wkey" id="wKey" aria-hidden="true"></div>
+              <p class="note">Heavy outlines are Park City Mountain and Deer Valley. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+            </div>
+            <div class="wlist" id="wList"></div>
+          </div>
+          <p class="note xp">Each square is about 1.5 miles across, so the map can compare one side of town with the other, but not one run with the next. It doesn’t show where wind moves the snow. Jupiter, Empire and Ninety-Nine 90 are measured at the top of the lift. The last day can stop in the late afternoon.</p>
+        </div>
+      </section>
+
       <section class="card acc full" id="sec-days">
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-days">
           <span><span class="acc-k">Day by day</span><span class="acc-t" id="dh"></span></span>
@@ -695,12 +747,12 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
             <li><b>Town</b> is near the resort base (7,000 ft). <b>Season</b> data is the Thaynes Canyon SNOTEL (9,260 ft).</li>
             <li>Days 8–10 catch big storms only about half to two-thirds of the time.</li>
             <li>Updates several times a day. <span id="updRef"></span></li>
-            <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
+            <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://www.weather.gov/slc/">National Weather Service</a> (map), <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
 </ul>
         </div>
       </section>
     </div>
-    <p class="footer"><span>Forecasts: Open-Meteo ensembles</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
+    <p class="footer"><span>Forecasts: Open-Meteo ensembles</span><span>Snow map: National Weather Service</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
   </div>
 </main>
 <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
@@ -759,15 +811,15 @@ function bindTip(node,linesFn,at){
 function pos(node,e){var r=node.getBoundingClientRect();return {x:e.clientX||r.left+r.width/2,y:r.top}}
 
 /* ---------- disclosure sections ---------- */
-var SECS=['days','storm','models','long','season','method'];
+var SECS=['map','days','storm','models','long','season','method'];
 var openState={};
 try{openState=JSON.parse(lsGet('pcsnow-open-v5')||'{}')||{}}catch(e){openState={}}
 function defaultOpen(id){
-  if(window.innerWidth>=960)return id==='days'||id==='storm'||id==='models';
+  if(window.innerWidth>=960)return id==='days'||id==='map'||id==='storm'||id==='models';
   return false;
 }
 function addExplain(){
-  ['b-days','b-storm','b-models','b-long','b-season'].forEach(function(id){var b=$(id);if(!b||b.querySelector('.xp-btn'))return;
+  ['b-days','b-map','b-storm','b-models','b-long','b-season'].forEach(function(id){var b=$(id);if(!b||b.querySelector('.xp-btn'))return;
     var bt=el('button','xp-btn','ⓘ Explain');bt.type='button';bt.setAttribute('aria-expanded','false');
     bt.addEventListener('click',function(){var o=b.classList.toggle('xp-on');bt.setAttribute('aria-expanded',o?'true':'false');bt.textContent=o?'ⓘ Hide explanation':'ⓘ Explain';if(window.renderSeasonChart&&id==='b-season'){}});
     b.appendChild(bt);});
@@ -780,6 +832,7 @@ function setOpen(id,open,persist){
   syncAllBtn();
 }
 function drawCharts(id){
+  if(id==='map')drawMap();
   if(id==='storm')drawStorm(F());
   if(id==='season')renderSeasonChart();
 }
@@ -846,6 +899,7 @@ function bindSeg(id,cb){
 function syncSeg(id,val){[].forEach.call($(id).querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',(x.dataset.site||x.dataset.v)===val?'true':'false')})}
 bindSeg('siteSeg',function(v){site=v;lsSet('pcsnow-site',v);hideTip();if(D)renderForecast()});
 bindSeg('metricSeg',function(v){metric=v;hideTip();if(D)renderSeasonBody()});
+bindSeg('wSeg',function(v){wDay=v;hideTip();if(D)drawMap()});
 bindSeg('zoomSeg',function(v){zoom=v;hideTip();if(D)renderSeasonChart()});
 
 /* ---------- helpers on data ---------- */
@@ -945,7 +999,7 @@ function staleNote(k){var st=D.stale&&D.stale[k];return st?' (as of '+st.replace
 function renderAll(){addExplain();
   syncSeg('siteSeg',site);
   $('updated').textContent='Updated '+D.updated_label;var ur=$('updRef');if(ur)ur.textContent='Last: '+D.updated_label+'.';
-  renderForecast();renderSeasonBody();renderLong();
+  renderForecast();renderMap();renderSeasonBody();renderLong();
 }
 function renderForecast(){
   var f=F();
@@ -988,11 +1042,62 @@ function renderGlance(f){
 }
 
 /* ---------- share ---------- */
+/* the picture that goes with a share: headline, both totals and the ten snow columns, always in the light colours.
+   1080 x 1350 fits a phone message or a social post without cropping. Resolves to a PNG file, or null if it can't be made. */
+function shareCard(f,st,who){
+  var C={bg:'#f8fafe',ink:'#0a0d12',text2:'#2a2e35',muted:'#585e67',line:'#d4d8de',blue:'#1f50f5',hi:'#c4d8ff'},W=1080,H=1350,M=72,R=W-M;
+  var disp=function(px){return '800 '+px+'px "Barlow Condensed"'},body=function(px,w){return (w||400)+' '+px+'px Barlow'};
+  if(!document.fonts||!window.File||!HTMLCanvasElement.prototype.toBlob)return Promise.resolve(null);
+  return Promise.all([disp(90),body(30),body(30,600)].map(function(x){return document.fonts.load(x)})).then(function(){
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+    function put(t,x,y,font,col,al){g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)}
+    g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+    put('Park City Snow',M,112,disp(60),C.ink);
+    // dated, because "tomorrow" in the headline goes stale
+    put('as of '+D.updated_label.replace(/,[^,]*$/,''),R,110,body(32),C.muted,'right');
+    g.fillStyle=C.ink;g.fillRect(M,138,R-M,5);
+    // headline: as large as fits in three lines
+    var lines,px=112,words=st.s1.toUpperCase().split(' ');
+    for(;;px-=6){g.font=disp(px);lines=[''];
+      words.forEach(function(w){var l=lines[lines.length-1],t=l?l+' '+w:w;if(l&&(/\.$/.test(l)||g.measureText(t).width>R-M))lines.push(w);else lines[lines.length-1]=t});
+      if(lines.length<=3||px<=70)break}
+    var y=138+px*.62;lines.forEach(function(l){y+=px*.98;put(l,M,y-px*.35,disp(px),C.ink)});
+    // totals
+    var top=y+px*.05,cw=(R-M-48)/2;
+    ['summit','town'].forEach(function(s,i){
+      var t=D.forecast[s]&&D.forecast[s].total;if(!t)return;var x=M+i*(cw+48),on=s===who;
+      g.fillStyle=on?C.ink:C.line;g.fillRect(x,top,cw,5);
+      put(s==='summit'?'Summit':'Town',x,top+48,body(34,600),C.text2);
+      put('next 10 days',x+cw,top+48,body(30),C.muted,'right');
+      put(t.p50+'″',x,top+202,disp(180),on?C.blue:C.ink);
+      put('likely '+t.p10+'–'+t.p90+'″',x,top+252,body(34),C.text2);
+    });
+    // snow columns
+    var ct=top+346,base=H-196,ph=base-ct-36,n=f.days.length,gap=10,bw=(R-M-gap*(n-1))/n;
+    var mx=f.days.reduce(function(m,d){return Math.max(m,d.p90||0,d.p50||0)},6);
+    put('Snow each day'+(who==='summit'?' at the summit':' in town')+', inches',M,ct,disp(40),C.ink);
+    f.days.forEach(function(d,i){
+      var x=M+i*(bw+gap),c=x+bw/2,th=ph*(d.p50||0)/mx,hh=ph*(d.p90||0)/mx,pk=st.pk.indexOf(i)>=0&&st.inWindow;
+      if(d.p90>=0.1){g.fillStyle=C.hi;g.fillRect(x,base-hh,bw,hh);g.fillStyle=C.blue;g.fillRect(x,base-th,bw,th)}
+      put(inchN(d.p50),c,base-th-10,disp(46),d.p50<0.05?C.muted:C.ink,'center');
+      if(pk){g.fillStyle=C.ink;g.fillRect(x,base+12,bw,38)}
+      put(d.dow,c,base+42,body(30,600),pk?C.bg:C.ink,'center');put(String(d.dom),c,base+80,body(28),C.muted,'center');
+    });
+    g.fillStyle=C.ink;g.fillRect(M,base,R-M,5);
+    var ky=H-56;g.fillStyle=C.blue;g.fillRect(M,ky-22,24,24);put('typical',M+34,ky,body(28),C.text2);
+    g.fillStyle=C.hi;g.fillRect(M+150,ky-22,24,24);put('1-in-10 high',M+184,ky,body(28),C.text2);
+    put('jelgie-stack.github.io/park-city-snow',R,ky,body(28,600),C.ink,'right');
+    return new Promise(function(ok){cv.toBlob(function(b){ok(b?new File([b],'park-city-snow.png',{type:'image/png'}):null)},'image/png')});
+  }).catch(function(){return null});
+}
 function shareButton(st){
   var b=el('button','share');b.type='button';
   var ic=sv('svg',{viewBox:'0 0 16 18','aria-hidden':'true'});ic.appendChild(sv('path',{d:'M8 11V2M4.5 5L8 1.5 11.5 5M4 8H2v8h12V8h-2'}));b.appendChild(ic);
   var t=el('span',null,'Share');t.setAttribute('aria-live','polite');b.appendChild(t);
   function say(m){t.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){t.textContent='Share'},2500)}
+  // drawn ahead of the tap: phones only open the share sheet right after a tap, with no waiting
+  var card=null,canFile=!!(navigator.share&&navigator.canShare),who=site,f=F();
+  if(canFile)setTimeout(function(){if(b.isConnected)shareCard(f,st,who).then(function(x){card=x&&navigator.canShare({files:[x]})?x:null})},250);
   b.addEventListener('click',function(){
     var url=location.origin+location.pathname,s=D.forecast.summit.total,w=D.forecast.town&&D.forecast.town.total;
     // dated, because "tomorrow" in the headline goes stale in a message
@@ -1001,7 +1106,8 @@ function shareButton(st){
       var no=function(){window.prompt('Copy this link to share:',url)};
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+'\n'+url).then(function(){say('Copied')},no);else no();
     }
-    if(navigator.share)navigator.share({title:'Park City Snow',text:text,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy()});
+    // with a picture the link goes in the text, because some apps drop a separate link
+    if(navigator.share)navigator.share(card?{files:[card],text:text+'\n'+url}:{title:'Park City Snow',text:text,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy()});
     else copy();
   });
   return b;
@@ -1111,6 +1217,69 @@ function renderDays(f){
   var foot='Typical = middle forecast; “up to” = 1-in-10 high end. Tap a day for more odds.';
   if(missing){var md=all.filter(function(d){return d.models.length<nModels})[0];foot+=' † Not every model reaches this far, so this day uses '+md.models.join(' and ')+' only ('+membersFor(md.models)+' forecasts).'}
   $('dFoot').textContent=foot;
+}
+
+/* ---------- where it will snow ---------- */
+/* frame: 111.625-111.415 W, 40.585-40.745 N, 10,000 units to a degree of latitude. Roads, resort edges and the reservoir from OpenStreetMap. */
+var WM={w:1593,h:1600,x:function(lon){return (lon+111.625)*7585.7},y:function(lat){return (40.745-lat)*10000},
+  road:'M609 205l9 -27M617 178l-8 27M613 509l-2 -51 -17 -63 14 -64 1 -126M613 509l0 66 8 14 22 13M643 602l-27 -24 -3 -69M758 672l-115 -70M758 672l25 16M783 688l-23 -15 -2 -1M803 706l-20 -18M803 706l13 23M816 729l-4 -11 -9 -12M816 730l0 -1M816 730l10 25M826 755l-7 -19 -3 -6M984 988l-40 -46 -19 -57 -26 0 -20 -37 -20 -9 -33 -84M984 988l1 6M988 994l-4 -6M876 847l57 -19 63 -55 82 -10 85 -36 18 -19 33 -78 43 -21 46 20 120 15 27 12 53 81 55 47 58 108M446 -30l133 183 69 43 113 37 20 3 38 -10 293 -180 52 -43 7 -33M1163 -30l-35 55 -26 25 -287 175 -35 8 -124 -36 -70 -41 -137 -186M967 136l-1 -2M967 136l168 290 41 85 51 91 12 45 33 251 35 140 35 90 57 72 29 62 39 61 19 49 -2 35 -52 96 -6 18 4 109M1432 1630l-3 -108 57 -114 1 -39 -18 -49 -38 -58 -32 -66 -55 -69 -33 -83 -36 -143 -33 -255 -12 -46 -93 -176 -170 -288',
+  resorts:'M826 1209l-12 37 -72 72 -10 21 -84 -12 -48 24 -55 11 -11 -18 -59 -10 -8 -12 19 -24 4 -28 -2 -255 -64 0 -61 -36 -5 -21 -47 -27 -7 -11 19 -27 -48 -21 -52 0 -11 -37 27 -69 -19 -30 -9 -50 2 -129 -25 -28 42 -49 9 -19 20 -7 28 8 27 24 93 53 126 4 2 -34 33 -2 20 9 1 34 20 6 2 20 15 18 -16 8 -4 15 -55 28 5 86 31 35 22 42 7 42 -11 11 13 33 22 16 29 -6 -38 71 59 33 42 -85 22 -17 36 0 8 -38 13 -5 17 6 5 17 -9 17 20 26 32 -19 4 32 8 -2 40 45 21 5 12 -15 -9 17 10 25 -26 16 -23 45 -49 60 -8 22 -30 26 0 23zM1072 1103l10 -50 20 -4 -4 -7 11 -1 -2 -18 11 0 -1 43 8 6 53 -37 31 0 26 26 35 -16 26 26 19 9 6 12 -2 13 -38 15 15 16 55 17 83 159 -44 107 -148 211 -175 0 -63 -171 -103 -82 -54 -18 -25 16 -91 -23 11 -34 72 -72 12 -37 12 -7 35 12 14 -11 32 9 35 -21 12 31 45 25 29 -11 14 -42 0 -35 -25 -33 5 -6 18 2 20 -19z',
+  lake:'M1614 1466l-13 15 -8 -7 -25 9 -85 -42 20 0 2 -24 10 -15 -14 -24 9 -12 -13 -18 7 -9 -3 -11 8 -7 -10 -9 1 -12 -18 -11 5 -5 -4 -11 31 -3 29 12 13 -21 4 11 15 3 13 -42 14 18 -7 -23 -26 -13 -43 7 11 -10 -21 -15 25 -7 3 -13 8 -3 4 -23 -41 15 14 -13 5 -16 -36 7 8 -11 -60 -11 51 -6 1 -6 -50 -13 28 -20 47 -1 0 -16 -8 -5 -47 8 -29 -10 17 -3 24 -20 3 -10 -7 -8 6 -2 -9 -10 21 -7 -3 -15 10 2 0 -10 8 -1 24 -42 -3 -12 6 -14 20 -19 7 18 11 -4 0 29 7 1 11 46 10 7 -8 15 -1 22 13 23 10 5 -2 422z'};
+var W_STEPS=[1,3,6,10,15,20], W_SIDE={'Jupiter':'l','Deer Valley East':'t'}, wDay='all';
+function wVal(sq){var i=D.where.days.indexOf(wDay);return i<0?sq.s.reduce(function(a,b){return a+b},0):sq.s[i]}
+function wBin(v){var b=0;W_STEPS.forEach(function(t,i){if(v>=t)b=i+1});return b}
+function wPlaces(){return D.where.places.map(function(p){var q=D.where.squares[p.c];return {n:p.n,at:p.at,e:q.e,v:wVal(q)}}).sort(function(a,b){return b.v-a.v})}
+function wLabel(iso){var d=new Date(iso+'T12:00:00');return d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.getDate()}
+function wFeet(e){return (Math.round(e/100)*100).toLocaleString('en-US')+' ft'}
+function renderMap(){
+  var W=D.where,sec=$('sec-map');
+  // a kept copy goes out of date: drop the days that have passed, and the whole map once too few are left
+  if(W){var t=D.updated.slice(0,10),k=0;while(k<W.days.length&&W.days[k]<=t)k++;
+    if(k){W.days=W.days.slice(k);W.squares.forEach(function(q){q.s=q.s.slice(k)})}}
+  sec.hidden=!(W&&W.days.length>=3);if(sec.hidden)return;
+  wDay='all';
+  var n=W.days.length,end=fmtRangeDate(W.days[n-1]),pl=wPlaces(),hi=pl[0],lo=pl[pl.length-1],dry=hi.v<0.5;
+  $('wh').textContent=nb(dry?'Little or no snow anywhere through '+end:hi.n+' '+inch(hi.v)+', '+lo.n+' '+inch(lo.v)+' by '+end)+staleNote('where');
+  setViz('map',miniBars(pl.map(function(p){return p.v}),Math.max(hi.v,1),function(i){return i===0}));
+  $('wSub').textContent='From the National Weather Service, which makes its own forecast, so amounts won’t match the ones above. Use it to compare places.';
+  $('wCtl').hidden=$('wGrid').hidden=dry;
+  // the whole period, plus up to three days that bring the most
+  var tot=W.days.map(function(d,i){return {d:d,i:i,v:W.places.reduce(function(a,p){return a+W.squares[p.c].s[i]},0)/W.places.length,m:Math.max.apply(null,W.places.map(function(p){return W.squares[p.c].s[i]}))}});
+  var pick=tot.filter(function(x){return x.m>=1}).sort(function(a,b){return b.v-a.v}).slice(0,3).sort(function(a,b){return a.i-b.i});
+  var sg=$('wSeg');clear(sg);
+  [['all',n+' days']].concat(pick.map(function(x){return [x.d,wLabel(x.d)]})).forEach(function(o){var b=el('button',null,o[1]);b.type='button';b.dataset.v=o[0];b.setAttribute('aria-pressed',o[0]===wDay?'true':'false');sg.appendChild(b)});
+  var key=$('wKey');clear(key);
+  ['0','1','3','6','10','15','20″+'].forEach(function(t,i){var c=el('span'),b=el('i');b.style.background='var(--d'+i+')';c.appendChild(b);c.appendChild(document.createTextNode(nb(t)));key.appendChild(c)});
+  drawMap();
+}
+function drawMap(){
+  var W=D.where;if(!W||$('sec-map').hidden||$('wGrid').hidden)return;
+  var pl=wPlaces(),mx=Math.max(pl[0].v,0.1),list=$('wList');clear(list);
+  pl.forEach(function(p){
+    var r=el('div','wrow'),n=el('div','wn',p.n);n.appendChild(el('small',null,wFeet(p.e)));r.appendChild(n);
+    var t=el('div','mtrack'),b=el('div','mbar');b.style.width=Math.max(1,100*p.v/mx)+'%';t.appendChild(b);r.appendChild(t);
+    r.appendChild(el('div','mval',inch(p.v)));list.appendChild(r);
+  });
+  var box=$('wMap');if(!isOpen('map'))return;
+  clear(box);
+  var w=box.clientWidth,k=w/WM.w,h=Math.round(WM.h*k);
+  var s=sv('svg',{viewBox:'0 0 '+w+' '+h,height:h,role:'img','aria-label':'Map of expected snow, '+(wDay==='all'?'next '+W.days.length+' days':wLabel(wDay))+'. '+pl.map(function(p){return p.n+' '+inch(p.v).replace('″',' inches')}).join(', ')+'.'});
+  W.squares.forEach(function(q){
+    var v=wVal(q),e=sv('polygon',{'class':'q q'+wBin(v),points:q.q.map(function(c){return (WM.x(c[0])*k).toFixed(1)+','+(WM.y(c[1])*k).toFixed(1)}).join(' ')});
+    bindTip(e,function(){return [{t:inch(v)+' of snow'},{t:'Average ground here: '+wFeet(q.e)}]});
+    s.appendChild(e);
+  });
+  [['lake',WM.lake],['road',WM.road],['resort',WM.resorts]].forEach(function(g){s.appendChild(sv('path',{'class':'geo '+g[0],d:g[1],transform:'scale('+k+')'}))});
+  box.appendChild(s);
+  pl.forEach(function(p){
+    var x=WM.x(p.at[0])*k,y=WM.y(p.at[1])*k,g=sv('g',{'class':'sign'}),side=W_SIDE[p.n]||'r';
+    var r=sv('rect',{height:22}),t=sv('text',{},p.n+' ');t.appendChild(sv('tspan',{},inch(p.v)));
+    g.appendChild(r);g.appendChild(t);s.appendChild(g);
+    var tw=t.getComputedTextLength()+10,lx=side==='l'?x-9-tw:side==='t'?x-tw/2:x+9,ly=side==='t'?y-32:y-11;
+    lx=Math.max(3,Math.min(w-tw-3,lx));
+    r.setAttribute('x',lx);r.setAttribute('y',ly);r.setAttribute('width',tw);t.setAttribute('x',lx+5);t.setAttribute('y',ly+16);
+    g.appendChild(sv('rect',{'class':'pin',x:x-4.5,y:y-4.5,width:9,height:9}));
+  });
 }
 
 /* ---------- storm timing ---------- */
@@ -1435,7 +1604,7 @@ function niceTicks(mx){var st=niceStep(mx/5),out=[];for(var v=0;v<=mx+1e-9;v+=st
 
 /* resize / theme */
 var lastW=window.innerWidth,rt=null;
-window.addEventListener('resize',function(){if(!D)return;clearTimeout(rt);rt=setTimeout(function(){if(Math.abs(window.innerWidth-lastW)<2)return;lastW=window.innerWidth;hideTip();drawStorm(F());renderSeasonChart()},120)});
+window.addEventListener('resize',function(){if(!D)return;clearTimeout(rt);rt=setTimeout(function(){if(Math.abs(window.innerWidth-lastW)<2)return;lastW=window.innerWidth;hideTip();drawMap();drawStorm(F());renderSeasonChart()},120)});
 var mq=matchMedia('(prefers-color-scheme: dark)');
 if(mq.addEventListener)mq.addEventListener('change',function(){if(D){drawStorm(F());renderSeasonChart()}});
 
