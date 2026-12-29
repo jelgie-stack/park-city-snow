@@ -8,6 +8,8 @@ A one-page, phone-friendly snow outlook for Park City, Utah: **https://jelgie-st
 - **Trends:** arrows show how the forecast has moved since about a day earlier, using past `data.json` commits.
 - **Longer range:** GFS ensemble weeks 1–4 and NOAA [Climate Prediction Center](https://www.cpc.ncep.noaa.gov/) outlooks.
 
+The Share button sends a picture of the current forecast (drawn on the device) with the text and link, where the phone or browser supports it.
+
 ## How it works
 
 - `index.html`: the page (vanilla JS, no dependencies). It reads `data.json`.
