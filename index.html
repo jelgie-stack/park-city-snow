@@ -405,7 +405,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .acc-btn:hover{background:var(--paper2)}
 .stack{gap:0;border-top:2px solid var(--ink-rule)}
 .stack .card{border-top:1px solid var(--line)}
-.stack .card:first-child{border-top:0}
+.stack .card:first-child,.stack .card[hidden]:first-child+.card{border-top:0}
 
 /* display: condensed capitals for heads and figures */
 .glance h1,.acc-t,.ghead h2,.tot .tv,.tile b,.wkrow .wp,.odd .ov,.mval,.dcol .ptop,.h3,.chartttl,.retry{font-family:var(--font-display);font-weight:800;letter-spacing:-.005em}
@@ -605,6 +605,27 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
       <button type="button" class="linkbtn" id="toggleAll">Expand all</button>
     </div>
     <div class="stack two">
+      <section class="card acc full" id="sec-map" hidden>
+        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-map">
+          <span><span class="acc-k">Where it will snow</span><span class="acc-t" id="wh"></span></span>
+          <span class="acc-viz" id="vz-map" aria-hidden="true"></span>
+          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
+        </button></h2>
+        <div class="acc-body" id="b-map" hidden>
+          <p class="sub" id="wSub"></p>
+          <div class="controls" id="wCtl"><div class="seg small" role="group" aria-label="Period shown on the map" id="wSeg"></div></div>
+          <div class="wgrid" id="wGrid">
+            <div>
+              <div class="wmap" id="wMap"></div>
+              <div class="wkey" id="wKey" aria-hidden="true"></div>
+              <p class="note">Heavy outlines are Park City Mountain and Deer Valley. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+            </div>
+            <div class="wlist" id="wList"></div>
+          </div>
+          <p class="note xp">Each square is about 1.5 miles across, so the map can compare one side of town with the other, but not one run with the next. It doesn’t show where wind moves the snow. Jupiter, Empire and Ninety-Nine 90 are measured at the top of the lift. The last day can stop in the late afternoon.</p>
+        </div>
+      </section>
+
       <section class="card acc full" id="sec-days">
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-days">
           <span><span class="acc-k">Day by day</span><span class="acc-t" id="dh"></span></span>
@@ -627,27 +648,6 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
           </div>
           <div class="dchart" id="dchart"><div class="dcols" id="dcols"></div></div>
           <p class="note xp" id="dFoot"></p>
-        </div>
-      </section>
-
-      <section class="card acc full" id="sec-map" hidden>
-        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-map">
-          <span><span class="acc-k">Where it will snow</span><span class="acc-t" id="wh"></span></span>
-          <span class="acc-viz" id="vz-map" aria-hidden="true"></span>
-          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
-        </button></h2>
-        <div class="acc-body" id="b-map" hidden>
-          <p class="sub" id="wSub"></p>
-          <div class="controls" id="wCtl"><div class="seg small" role="group" aria-label="Period shown on the map" id="wSeg"></div></div>
-          <div class="wgrid" id="wGrid">
-            <div>
-              <div class="wmap" id="wMap"></div>
-              <div class="wkey" id="wKey" aria-hidden="true"></div>
-              <p class="note">Heavy outlines are Park City Mountain and Deer Valley. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
-            </div>
-            <div class="wlist" id="wList"></div>
-          </div>
-          <p class="note xp">Each square is about 1.5 miles across, so the map can compare one side of town with the other, but not one run with the next. It doesn’t show where wind moves the snow. Jupiter, Empire and Ninety-Nine 90 are measured at the top of the lift. The last day can stop in the late afternoon.</p>
         </div>
       </section>
 
@@ -811,7 +811,7 @@ function bindTip(node,linesFn,at){
 function pos(node,e){var r=node.getBoundingClientRect();return {x:e.clientX||r.left+r.width/2,y:r.top}}
 
 /* ---------- disclosure sections ---------- */
-var SECS=['days','map','storm','models','long','season','method'];
+var SECS=['map','days','storm','models','long','season','method'];
 var openState={};
 try{openState=JSON.parse(lsGet('pcsnow-open-v5')||'{}')||{}}catch(e){openState={}}
 function defaultOpen(id){
