@@ -813,11 +813,8 @@ function pos(node,e){var r=node.getBoundingClientRect();return {x:e.clientX||r.l
 /* ---------- disclosure sections ---------- */
 var SECS=['map','days','storm','models','long','season','method'];
 var openState={};
-try{openState=JSON.parse(lsGet('pcsnow-open-v5')||'{}')||{}}catch(e){openState={}}
-function defaultOpen(id){
-  if(window.innerWidth>=960)return id==='days'||id==='map'||id==='storm'||id==='models';
-  return false;
-}
+try{openState=JSON.parse(lsGet('pcsnow-open-v6')||'{}')||{}}catch(e){openState={}}
+function defaultOpen(id){return id==='map'}
 function addExplain(){
   ['b-days','b-map','b-storm','b-models','b-long','b-season'].forEach(function(id){var b=$(id);if(!b||b.querySelector('.xp-btn'))return;
     var bt=el('button','xp-btn','ⓘ Explain');bt.type='button';bt.setAttribute('aria-expanded','false');
@@ -827,7 +824,7 @@ function addExplain(){
 function setOpen(id,open,persist){
   var body=$('b-'+id),btn=document.querySelector('[aria-controls="b-'+id+'"]');if(!body||!btn)return;
   body.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');
-  if(persist){openState[id]=open;lsSet('pcsnow-open-v5',JSON.stringify(openState))}
+  if(persist){openState[id]=open;lsSet('pcsnow-open-v6',JSON.stringify(openState))}
   if(open&&D)drawCharts(id);
   syncAllBtn();
 }
@@ -836,10 +833,12 @@ function drawCharts(id){
   if(id==='storm')drawStorm(F());
   if(id==='season')renderSeasonChart();
 }
+/* the button sits in the 10-day heading, so it covers that group's sections only (and not the map while it has no data) */
+function tenDay(){return ['map','days','storm','models'].filter(function(id){return !$('sec-'+id).hidden})}
 function syncAllBtn(){
-  var all=SECS.every(function(id){return isOpen(id)});
+  var ids=tenDay(),all=ids.every(isOpen);
   $('toggleAll').textContent=all?'Collapse all':'Expand all';
-  $('toggleAll').setAttribute('aria-label',all?'Collapse all sections':'Expand all sections');
+  $('toggleAll').setAttribute('aria-label',all?'Collapse all 10-day forecast sections':'Expand all 10-day forecast sections');
 }
 SECS.forEach(function(id){
   var btn=document.querySelector('[aria-controls="b-'+id+'"]');
@@ -847,8 +846,8 @@ SECS.forEach(function(id){
   setOpen(id,openState.hasOwnProperty(id)?!!openState[id]:defaultOpen(id),false);
 });
 $('toggleAll').addEventListener('click',function(){
-  var all=SECS.every(function(id){return isOpen(id)});
-  SECS.forEach(function(id){setOpen(id,!all,true)});
+  var ids=tenDay(),all=ids.every(isOpen);
+  ids.forEach(function(id){setOpen(id,!all,true)});
 });
 
 /* ---------- load ---------- */
@@ -1236,7 +1235,7 @@ function renderMap(){
   // a kept copy goes out of date: drop the days that have passed, and the whole map once too few are left
   if(W){var t=D.updated.slice(0,10),k=0;while(k<W.days.length&&W.days[k]<=t)k++;
     if(k){W.days=W.days.slice(k);W.squares.forEach(function(q){q.s=q.s.slice(k)})}}
-  sec.hidden=!(W&&W.days.length>=3);if(sec.hidden)return;
+  sec.hidden=!(W&&W.days.length>=3);syncAllBtn();if(sec.hidden)return;
   wDay='all';
   var n=W.days.length,end=fmtRangeDate(W.days[n-1]),pl=wPlaces(),hi=pl[0],lo=pl[pl.length-1],dry=hi.v<0.5;
   $('wh').textContent=nb(dry?'Little or no snow anywhere through '+end:hi.n+' '+inch(hi.v)+', '+lo.n+' '+inch(lo.v)+' by '+end)+staleNote('where');
