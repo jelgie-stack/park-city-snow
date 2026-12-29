@@ -375,6 +375,65 @@ def add_trends(data, now):
         data['longrange']['trend'] = dict(since, weeks=weeks)
 
 
+# ---------- where the snow falls (National Weather Service 2.5 km forecast grid) ----------
+NWS = 'https://api.weather.gov/gridpoints/SLC/'
+# row: (first, last) column. The squares that fill the page's map frame (111.625-111.415 W, 40.585-40.745 N)
+NWS_ROWS = {165: (115, 116), 166: (109, 116), 167: (109, 116), 168: (109, 116), 169: (109, 116), 170: (109, 116),
+            171: (109, 116), 172: (109, 117), 173: (109, 117), 174: (109, 110)}
+# lift tops for the high spots, village or base for the rest (OpenStreetMap positions)
+PLACES = [('Jupiter', 40.6100, -111.5532), ('Empire', 40.6124, -111.5275), ('Ninety-Nine 90', 40.6581, -111.5940),
+          ('Canyons Village', 40.6862, -111.5570), ('Old Town', 40.6461, -111.4980),
+          ('Deer Valley East', 40.6201, -111.4432), ('Kimball Junction', 40.7272, -111.5441)]
+
+
+def nws_square(xy):
+    """One grid square: corners, elevation and {local date: [snow inches, hours covered]}. None if it can't be read."""
+    import time
+    for i in range(4):
+        try:
+            r = requests.get(f'{NWS}{xy[0]},{xy[1]}', timeout=30, headers={'User-Agent': 'snow-outlook/1.0', 'Accept': 'application/geo+json'})
+            if r.ok:
+                j = r.json(); p = j['properties']; days = {}
+                for v in p['snowfallAmount']['values']:
+                    if v['value'] is None: continue
+                    a, dur = v['validTime'].split('/')
+                    n = int(pd.Timedelta(dur) / pd.Timedelta(hours=1))
+                    for h in range(n):  # amounts cover 6 h or more: spread evenly, then add up by local day
+                        k = str((pd.Timestamp(a) + pd.Timedelta(hours=h)).tz_convert(TZ).date())
+                        d = days.setdefault(k, [0.0, 0]); d[0] += v['value'] / 25.4 / n; d[1] += 1
+                return dict(q=[[round(x, 4), round(y, 4)] for x, y in j['geometry']['coordinates'][0][:4]],
+                            e=int(round(p['elevation']['value'] * 3.28084)), days=days, upd=p['updateTime'])
+        except Exception as e:
+            print(f'nws {xy} -> {e}', file=sys.stderr)
+        time.sleep(2 * 2 ** i)
+    return None
+
+
+def where_it_falls(today):
+    """Snow by local day (from tomorrow, about a week) for each NWS square around Park City."""
+    from concurrent.futures import ThreadPoolExecutor
+    from shapely.geometry import Point, Polygon
+    want = [(x, y) for y, (a, b) in NWS_ROWS.items() for x in range(a, b + 1)]
+    with ThreadPoolExecutor(8) as ex:
+        sq = [s for s in ex.map(nws_square, want) if s]
+    if len(sq) < len(want): raise RuntimeError(f'only {len(sq)} of {len(want)} NWS squares')  # no holes in the map
+    # whole days that every square has; the last one may stop in the late afternoon
+    days = []
+    for k in range(1, 8):
+        d = str(today + dt.timedelta(days=k))
+        if not all(s['days'].get(d, [0, 0])[1] >= 16 for s in sq): break
+        days.append(d)
+    if len(days) < 3: raise RuntimeError(f'only {len(days)} NWS days')
+    places = []
+    for n, lat, lon in PLACES:
+        c = next((i for i, s in enumerate(sq) if Polygon(s['q']).covers(Point(lon, lat))), None)
+        if c is None: raise RuntimeError('no NWS square for ' + n)
+        places.append(dict(n=n, at=[lon, lat], c=c))
+    issued = pd.Timestamp(max(s['upd'] for s in sq)).tz_convert(TZ)
+    return dict(days=days, issued=issued.strftime('%a %b %-d, %-I:%M %p MT'), places=places,
+                squares=[dict(q=s['q'], e=s['e'], s=[round(s['days'][d][0], 1) for d in days]) for s in sq])
+
+
 def main():
     now = pd.Timestamp.now(tz=TZ)
     today = now.date()
@@ -420,6 +479,14 @@ def main():
         cpc = (prev.get('longrange') or {}).get('cpc', [])
         if cpc: keep_previous('cpc', e)
     data['longrange'] = dict(weeks=weeks, cpc=cpc)
+    try:
+        data['where'] = where_it_falls(today)
+    except Exception as e:
+        if prev.get('where'):
+            keep_previous('where', e)
+            data['where'] = prev['where']
+        else:
+            print('where failed', e, file=sys.stderr)
     try:
         add_trends(data, now)
     except Exception as e:
