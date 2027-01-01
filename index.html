@@ -10,9 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Park City Snow Outlook">
 <meta property="og:description" content="How much snow is coming to the summit and town over the next 10 days, and which days look biggest.">
-<meta property="og:url" content="https://jelgie-stack.github.io/park-city-snow/">
-<meta property="og:image" content="https://jelgie-stack.github.io/park-city-snow/icons/icon-512.png?v=3">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://jelgie-stack.github.io/park-city-snow/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Snow forecast for the next 10 days: totals for the summit and town, and inches each day.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
@@ -692,10 +695,6 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
           <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
         </button></h2>
         <div class="acc-body" id="b-days" hidden>
-          <h3 class="h3" id="oddsTitle">Odds for the 10-day total</h3>
-          <div class="odds" id="odds"></div>
-          <p class="note xp" id="oddsNote" style="margin:4px 0 0"></p>
-          <h3 class="h3">Each day</h3>
           <div class="legend" aria-hidden="true">
             <span><i style="background:var(--p1)"></i>chance of 1″+</span>
             <span><i style="background:var(--p3)"></i>3″+</span>
@@ -708,6 +707,9 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
           </div>
           <div class="dchart" id="dchart"><div class="dcols" id="dcols"></div><p class="note" id="d15"></p></div>
           <p class="note xp" id="dFoot"></p>
+          <h3 class="h3" id="oddsTitle">Odds for the 10-day total</h3>
+          <div class="odds" id="odds"></div>
+          <p class="note xp" id="oddsNote" style="margin:4px 0 0"></p>
         </div>
       </section>
 
@@ -948,7 +950,7 @@ function load(){
   fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);fromCache=r.headers.get('X-From-Cache')==='1';return r.json()})
   .then(function(d){
     if(!d||!d.forecast||!d.forecast.summit)throw new Error('bad data');
-    D=d;$('loading').hidden=true;$('app').hidden=false;renderAll();showFreshness();
+    D=d;$('loading').hidden=true;$('app').hidden=false;renderAll();showFreshness();if(/[?&]card\b/.test(location.search))drawCard();
   }).catch(function(e){
     if(window.console)console.warn(e);
     if(D){showFreshness();return}
@@ -1183,72 +1185,66 @@ function renderGlance(f){
 $('confTog').addEventListener('click',function(){var w=$('confWhy');w.hidden=!w.hidden;this.setAttribute('aria-expanded',String(!w.hidden))});
 
 /* ---------- share ---------- */
-/* the picture that goes with a share: headline, both totals and the ten snow columns, always in the light colours.
-   1080 x 1350 fits a phone message or a social post without cropping. Resolves to a PNG file, or null if it can't be made. */
-function shareCard(f,st,who){
-  var C={bg:'#f8fafe',ink:'#0a0d12',text2:'#2a2e35',muted:'#585e67',line:'#d4d8de',blue:'#1f50f5',hi:'#c4d8ff'},W=1080,H=1350,M=72,R=W-M;
+/* The picture that link previews show (share.png). The refresh job opens this page with ?card and saves what it draws:
+   see preview.py. 1200 x 630 is the shape messaging apps expect, and they show it small, so everything is large.
+   Always the summit, always the light colours. */
+function drawCard(){
+  var C={bg:'#f8fafe',ink:'#0a0d12',text2:'#2a2e35',muted:'#585e67',blue:'#1f50f5',hi:'#c4d8ff'},W=1200,H=630,M=48,R=W-M;
+  var f=D.forecast.summit,st=storyFor(f);
   var disp=function(px){return '800 '+px+'px "Barlow Condensed"'},body=function(px,w){return (w||400)+' '+px+'px Barlow'};
-  if(!document.fonts||!window.File||!HTMLCanvasElement.prototype.toBlob)return Promise.resolve(null);
-  return Promise.all([disp(90),body(30),body(30,600)].map(function(x){return document.fonts.load(x)})).then(function(){
+  Promise.all([disp(90),body(30),body(30,600)].map(function(x){return document.fonts.load(x)})).then(function(){
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
     function put(t,x,y,font,col,al){g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)}
     g.fillStyle=C.bg;g.fillRect(0,0,W,H);
-    put('Park City Snow',M,112,disp(60),C.ink);
-    // dated, because "tomorrow" in the headline goes stale
-    put('as of '+D.updated_label.replace(/,[^,]*$/,''),R,110,body(32),C.muted,'right');
-    g.fillStyle=C.ink;g.fillRect(M,138,R-M,5);
-    // headline: as large as fits in three lines
-    var lines,px=112,words=st.s1.toUpperCase().split(' ');
-    for(;;px-=6){g.font=disp(px);lines=[''];
-      words.forEach(function(w){var l=lines[lines.length-1],t=l?l+' '+w:w;if(l&&(/\.$/.test(l)||g.measureText(t).width>R-M))lines.push(w);else lines[lines.length-1]=t});
-      if(lines.length<=3||px<=70)break}
-    var y=138+px*.62;lines.forEach(function(l){y+=px*.98;put(l,M,y-px*.35,disp(px),C.ink)});
-    // totals
-    var top=y+px*.05,cw=(R-M-48)/2;
+    put('Park City Snow',M,66,disp(46),C.ink);
+    // dated, because the picture stays in the message as the forecast moves on
+    put('as of '+D.updated_label.replace(/,[^,]*$/,''),R,64,body(34),C.muted,'right');
+    g.fillStyle=C.ink;g.fillRect(M,86,R-M,5);
+    // headline: as large as fits in the left half
+    var lines,px=84,hw=590,words=st.s1.toUpperCase().split(' ');
+    for(;;px-=4){g.font=disp(px);lines=[''];
+      words.forEach(function(w){var l=lines[lines.length-1],t=l?l+' '+w:w;if(l&&g.measureText(t).width>hw)lines.push(w);else lines[lines.length-1]=t});
+      if(lines.length*px*.96<=180||px<=44)break}
+    lines.forEach(function(l,i){put(l,M,104+px*.82+i*px*.96,disp(px),C.ink)});
+    // totals, smaller if one runs to three digits
+    var big=['summit','town'].some(function(s){var t=D.forecast[s]&&D.forecast[s].total;return t&&t.p50>=100})?112:134;
     ['summit','town'].forEach(function(s,i){
-      var t=D.forecast[s]&&D.forecast[s].total;if(!t)return;var x=M+i*(cw+48),on=s===who;
-      g.fillStyle=on?C.ink:C.line;g.fillRect(x,top,cw,5);
-      put(s==='summit'?'Summit':'Town',x,top+48,body(34,600),C.text2);
-      put('next 10 days',x+cw,top+48,body(30),C.muted,'right');
-      put(t.p50+'″',x,top+202,disp(180),on?C.blue:C.ink);
-      put('likely '+t.p10+'–'+t.p90+'″',x,top+252,body(34),C.text2);
+      var t=D.forecast[s]&&D.forecast[s].total;if(!t)return;var x=690+i*240;
+      put(t.p50+'″',x,222,disp(big),i?C.ink:C.blue);
+      put(s==='summit'?'Summit':'Town',x+4,266,body(34,600),C.text2);
     });
     // snow columns
-    var ct=top+346,base=H-196,ph=base-ct-36,n=f.days.length,gap=10,bw=(R-M-gap*(n-1))/n;
+    var base=H-62,ph=base-346,n=f.days.length,gap=10,bw=(R-M-gap*(n-1))/n;
     var mx=f.days.reduce(function(m,d){return Math.max(m,d.p90||0,d.p50||0)},6);
-    put('Snow each day'+(who==='summit'?' at the summit':' in town')+', inches',M,ct,disp(40),C.ink);
+    put('Next 10 days at the summit, inches',M,322,body(28),C.muted);
+    var k='1-in-10 high';put(k,R,322,body(28),C.muted,'right');var kx=R-g.measureText(k).width-36;g.fillStyle=C.hi;g.fillRect(kx,300,24,24);
+    put('typical',kx-24,322,body(28),C.muted,'right');kx-=24+g.measureText('typical').width+36;g.fillStyle=C.blue;g.fillRect(kx,300,24,24);
     f.days.forEach(function(d,i){
-      var x=M+i*(bw+gap),c=x+bw/2,th=ph*(d.p50||0)/mx,hh=ph*(d.p90||0)/mx,pk=st.pk.indexOf(i)>=0&&st.inWindow;
-      if(d.p90>=0.1){g.fillStyle=C.hi;g.fillRect(x,base-hh,bw,hh);g.fillStyle=C.blue;g.fillRect(x,base-th,bw,th)}
-      put(inchN(d.p50),c,base-th-10,disp(46),d.p50<0.05?C.muted:C.ink,'center');
-      if(pk){g.fillStyle=C.ink;g.fillRect(x,base+12,bw,38)}
-      put(d.dow,c,base+42,body(30,600),pk?C.bg:C.ink,'center');put(String(d.dom),c,base+80,body(28),C.muted,'center');
+      var x=M+i*(bw+gap),c=x+bw/2,th=ph*(d.p50||0)/mx,pk=st.pk.indexOf(i)>=0&&st.inWindow;
+      if(d.p90>=0.1){g.fillStyle=C.hi;g.fillRect(x,base-ph*(d.p90||0)/mx,bw,ph*(d.p90||0)/mx);g.fillStyle=C.blue;g.fillRect(x,base-th,bw,th)}
+      put(inchN(d.p50),c,base-th-8,disp(46),d.p50<0.05?C.muted:C.ink,'center');
+      if(pk){g.fillStyle=C.ink;g.fillRect(x,base+5,bw,44)}
+      put(d.dow,c,base+40,body(36,600),pk?C.bg:C.ink,'center');
     });
     g.fillStyle=C.ink;g.fillRect(M,base,R-M,5);
-    var ky=H-56;g.fillStyle=C.blue;g.fillRect(M,ky-22,24,24);put('typical',M+34,ky,body(28),C.text2);
-    g.fillStyle=C.hi;g.fillRect(M+150,ky-22,24,24);put('1-in-10 high',M+184,ky,body(28),C.text2);
-    put('jelgie-stack.github.io/park-city-snow',R,ky,body(28,600),C.ink,'right');
-    return new Promise(function(ok){cv.toBlob(function(b){ok(b?new File([b],'park-city-snow.png',{type:'image/png'}):null)},'image/png')});
-  }).catch(function(){return null});
+    cv.style.cssText='position:fixed;left:0;top:0;z-index:99;width:'+W+'px;height:'+H+'px';
+    document.body.appendChild(cv);
+  });
 }
 function shareButton(st){
   var b=el('button','share');b.type='button';
   var ic=sv('svg',{viewBox:'0 0 16 18','aria-hidden':'true'});ic.appendChild(sv('path',{d:'M8 11V2M4.5 5L8 1.5 11.5 5M4 8H2v8h12V8h-2'}));b.appendChild(ic);
   var t=el('span',null,'Share this forecast');t.setAttribute('aria-live','polite');b.appendChild(t);
   function say(m){t.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){t.textContent='Share this forecast'},2500)}
-  // drawn ahead of the tap: phones only open the share sheet right after a tap, with no waiting
-  var card=null,canFile=!!(navigator.share&&navigator.canShare),who=site,f=F();
-  if(canFile)setTimeout(function(){if(b.isConnected)shareCard(f,st,who).then(function(x){card=x&&navigator.canShare({files:[x]})?x:null})},250);
   b.addEventListener('click',function(){
-    var url=location.origin+location.pathname,s=D.forecast.summit.total,w=D.forecast.town&&D.forecast.town.total;
-    // dated, because "tomorrow" in the headline goes stale in a message
-    var text='Park City snow, as of '+D.updated_label.replace(/,[^,]*$/,'')+' ('+siteName()+'): '+st.s1+' Next 10 days: about '+s.p50+'″ at the summit'+(w?', '+w.p50+'″ in town':'')+'.';
+    // only the link: the messaging app shows the forecast picture as its preview, and adding text or a file would split them.
+    // The forecast's time is in the link so an app doesn't reuse the preview it saved for an older one.
+    var url=location.origin+location.pathname+'?f='+D.updated.slice(0,16).replace(/\D/g,'');
     function copy(){
       var no=function(){window.prompt('Copy this link to share:',url)};
-      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+'\n'+url).then(function(){say('Copied')},no);else no();
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){say('Link copied')},no);else no();
     }
-    // with a picture the link goes in the text, because some apps drop a separate link
-    if(navigator.share)navigator.share(card?{files:[card],text:text+'\n'+url}:{title:'Park City Snow',text:text,url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy()});
+    if(navigator.share)navigator.share({url:url}).catch(function(e){if(e&&e.name!=='AbortError')copy()});
     else copy();
   });
   return b;

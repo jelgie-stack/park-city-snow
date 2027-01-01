@@ -9,7 +9,7 @@ A one-page, phone-friendly snow outlook for Park City, Utah: **https://jelgie-st
 - **Trends:** arrows show how the forecast has moved since about a day earlier, using past `data.json` commits.
 - **Longer range:** GFS ensemble weeks 1–4 and NOAA [Climate Prediction Center](https://www.cpc.ncep.noaa.gov/) outlooks.
 
-The Share button sends a picture of the current forecast (drawn on the device) with the text and link, where the phone or browser supports it.
+The Share button sends a link to the page. Messaging apps show `share.png`, a picture of the latest forecast, as its preview.
 
 ## How it works
 
@@ -17,7 +17,8 @@ The Share button sends a picture of the current forecast (drawn on the device) w
 - `sw.js`: service worker that saves the page and the last `data.json`, so the app still opens offline and says so. Bump `VERSION` in it if you add static files.
 - `fonts/`: Barlow and Barlow Condensed (SIL Open Font License, see `fonts/OFL.txt`), served from the site so they work offline.
 - `build.py`: pulls the data and writes `data.json`.
-- `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json`. GitHub Pages serves the result.
+- `preview.py`: saves `share.png` by opening `index.html?card` in headless Chrome. If it fails, the refresh still goes ahead with the last picture.
+- `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json` and `share.png`. GitHub Pages serves the result.
 
 Run it locally:
 
