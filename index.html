@@ -426,7 +426,6 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .snowcap b{font:800 19px/1.1 var(--font-display);color:var(--text)}
 .snow{--h:160px}
 .cols{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
-.cols.ext{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0}
 .cl{min-width:0;text-align:center;line-height:1.15;font-size:13px}
 .plot{position:relative;display:block;height:calc(var(--h)*var(--top) + 38px);border-bottom:2px solid var(--ink-rule)}
 .plot i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*var(--v))}
@@ -436,7 +435,6 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .plot b{bottom:calc(var(--h)*var(--v) + 2px);font:800 18px/20px var(--font-display);color:var(--text)}
 .plot b.z{color:var(--muted);font-weight:700}
 .plot em{bottom:max(calc(var(--h)*var(--v) + 2px),calc(var(--h)*var(--t) + 22px));font-size:12px;line-height:14px;color:var(--text2)}
-.cols.ext .hi{background-image:repeating-linear-gradient(135deg,transparent 0 5px,var(--hatch) 5px 7px)}
 .cl .dw{display:block;margin-top:5px;font-weight:600;color:var(--text)}
 .cl .dd{display:block;color:var(--muted)}
 .cl.pk .dw{background:var(--ink-rule);color:var(--bg)}
@@ -449,6 +447,8 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
   #snow .plot{height:calc(var(--h)*var(--top) + 22px)}
 }
 .snowkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;color:var(--text2)}
+.extlink{display:block;padding:0;margin:0 0 -12px;font-weight:400}
+.extlink[hidden]{display:none}
 .snowkey i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px}
 
 /* rows and lists */
@@ -593,15 +593,14 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
   .pgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:48px}
   .wrow{padding:18px 0;grid-template-columns:140px minmax(0,1fr) 44px}
   .wrow:first-child{padding-top:4px}
-  /* room for all fifteen days on one line */
   .glance .gr{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,5fr);column-gap:36px;align-items:end}
   .snow{--h:190px}
-  #snowX{grid-area:1/2}
-  .snowkey{grid-area:2/1/3/3}
+  #snow{grid-area:1/1/2/3}
+  .snowkey{grid-area:2/1}
+  .extlink{grid-area:2/2;justify-self:end}
   .ground{grid-area:3/1}
   .sharerow{grid-area:3/2;justify-content:flex-end;align-self:stretch;align-items:center;margin-top:16px;padding:0;border-top:0}
   .cols{gap:8px}
-  .cols.ext{--top:var(--top10)!important}
   .plot b{font-size:26px;line-height:28px}
   .plot em{bottom:max(calc(var(--h)*var(--v) + 2px),calc(var(--h)*var(--t) + 30px));font-size:14px;line-height:16px}
   .plot{height:calc(var(--h)*var(--top) + 48px)}
@@ -653,9 +652,9 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
         <div class="snowkey" id="snowKey" aria-hidden="true">
           <span><i style="background:var(--accent)"></i>typical</span><span><i style="background:var(--snow-hi)"></i>1-in-10 high</span><span id="keyPc">% = chance of 1″+</span><span id="keyCh"></span>
         </div>
+        <button type="button" class="linkbtn extlink" id="extLink" hidden>See days 11–15</button>
         <button type="button" class="ground" id="ground" hidden></button>
         <div class="sharerow" id="shareRow"></div>
-        <div class="snow" id="snowX" role="img"></div>
       </div>
     </section>
 
@@ -707,7 +706,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
             <div class="dayhead" aria-hidden="true"><span>Day</span><span>Chance of 1″+</span><span>Typical / high</span></div>
             <ul class="days" id="days"></ul>
           </div>
-          <div class="dchart" id="dchart"><div class="dcols" id="dcols"></div></div>
+          <div class="dchart" id="dchart"><div class="dcols" id="dcols"></div><p class="note" id="d15"></p></div>
           <p class="note xp" id="dFoot"></p>
         </div>
       </section>
@@ -1257,37 +1256,32 @@ function shareButton(st){
 
 /* ---------- snow columns ---------- */
 function renderSnow(f,st){
-  var box=$('snow'),boxX=$('snowX'),ext=f.ext||[],MIN=6; clear(box);clear(boxX);boxX.hidden=!ext.length;
+  var box=$('snow'),MIN=6; clear(box);
   // one scale for both sites, so switching Summit/Town compares like with like
   var hiOf=function(a){return a.reduce(function(m,d){return Math.max(m,d.p90||0,d.p50||0)},0)};
-  var mx=MIN;['summit','town'].forEach(function(s){var x=D.forecast[s];if(x)mx=Math.max(mx,hiOf(x.days),hiOf(x.ext||[]))});
-  var top10=hiOf(f.days)/mx,topX=hiOf(ext)/mx,moved=false;
-  boxX.style.setProperty('--top10',Math.max(top10,topX).toFixed(3));
-  function group(days,isExt){
-    var w=el('div'),cap=el('div','snowcap');
-    cap.appendChild(el('b',null,isExt?'Days 11–15':'Snow each day'));cap.appendChild(el('span',null,isExt?(f.total15?'15-day total ~'+f.total15.p50+'″, ':'')+'low confidence':siteName()+', inches'));w.appendChild(cap);
-    var g=el('div','cols'+(isExt?' ext':''));g.style.setProperty('--top',(isExt?topX:Math.max(top10,0)).toFixed(3));
-    days.forEach(function(d,i){
-      var c=el('div','cl'+(!isExt&&st.pk.indexOf(i)>=0&&st.inWindow?' pk':'')),pl=el('span','plot'),dry=d.p90<0.1,t=(d.p50||0)/mx,h=(d.p90||0)/mx;
-      function put(tag,cls,v,txt){var x=el(tag,cls,txt);x.style.setProperty('--v',v.toFixed(3));x.style.setProperty('--t',t.toFixed(3));pl.appendChild(x)}
-      if(!dry){put('i','hi',h);put('i','ty',t)}
-      put('b',d.p50<0.05?'z':null,t,inchN(d.p50));
-      if(d.p90>=1&&d.p90>d.p50)put('em',null,h,inchN(d.p90));
-      c.appendChild(pl);
-      c.appendChild(el('span','dw',d.dow));c.appendChild(el('span','dd',String(d.dom)));
-      c.appendChild(el('span','pc',d.p['1']+'%'));
-      var td=!isExt&&f.trend&&f.trend.days&&f.trend.days[d.iso],mv=td&&Math.abs(td.dp1)>=10;if(mv)moved=true;
-      if(!isExt)c.appendChild(el('span','ch',mv?(td.dp1>0?'↑':'↓')+Math.abs(td.dp1):''));else c.appendChild(el('span','ch'));
-      g.appendChild(c);
-    });
-    w.appendChild(g);(isExt?boxX:box).appendChild(w);
-  }
-  group(f.days,false);if(ext.length)group(ext,true);
-  box.classList.toggle('still',!moved);boxX.classList.toggle('still',!moved);
+  var mx=MIN;['summit','town'].forEach(function(s){var x=D.forecast[s];if(x)mx=Math.max(mx,hiOf(x.days))});
+  var moved=false;
+  var w=el('div'),cap=el('div','snowcap');
+  cap.appendChild(el('b',null,'Snow each day'));cap.appendChild(el('span',null,siteName()+', inches'));w.appendChild(cap);
+  var g=el('div','cols');g.style.setProperty('--top',(hiOf(f.days)/mx).toFixed(3));
+  f.days.forEach(function(d,i){
+    var c=el('div','cl'+(st.pk.indexOf(i)>=0&&st.inWindow?' pk':'')),pl=el('span','plot'),dry=d.p90<0.1,t=(d.p50||0)/mx,h=(d.p90||0)/mx;
+    function put(tag,cls,v,txt){var x=el(tag,cls,txt);x.style.setProperty('--v',v.toFixed(3));x.style.setProperty('--t',t.toFixed(3));pl.appendChild(x)}
+    if(!dry){put('i','hi',h);put('i','ty',t)}
+    put('b',d.p50<0.05?'z':null,t,inchN(d.p50));
+    if(d.p90>=1&&d.p90>d.p50)put('em',null,h,inchN(d.p90));
+    c.appendChild(pl);
+    c.appendChild(el('span','dw',d.dow));c.appendChild(el('span','dd',String(d.dom)));
+    c.appendChild(el('span','pc',d.p['1']+'%'));
+    var td=f.trend&&f.trend.days&&f.trend.days[d.iso],mv=td&&Math.abs(td.dp1)>=10;if(mv)moved=true;
+    c.appendChild(el('span','ch',mv?(td.dp1>0?'↑':'↓')+Math.abs(td.dp1):''));
+    g.appendChild(c);
+  });
+  w.appendChild(g);box.appendChild(w);
+  box.classList.toggle('still',!moved);$('extLink').hidden=!(f.ext||[]).length;
   $('keyCh').textContent=moved?'↑↓ = points moved since '+sinceShort(f.trend):'';
   var say=function(d){return d.dow+' '+d.dom+' typical '+inch(d.p50)+', high '+inch(d.p90)+', '+d.p['1']+'% chance of 1 inch or more'};
   box.setAttribute('aria-label','Snow each day at '+siteLong()+': '+f.days.map(say).join('; '));
-  boxX.setAttribute('aria-label','Days 11 to 15 at '+siteLong()+', low confidence: '+ext.map(say).join('; '));
 }
 
 /* ---------- day by day ---------- */
@@ -1319,7 +1313,7 @@ function renderDays(f){
   $('oddsNote').textContent='Most likely '+t.p50+'″. A 1-in-10 chance of less than '+t.p10+'″, and a 1-in-10 chance of more than '+t.p90+'″.';
   var missing=false,moved=false,all=f.days.concat(f.ext||[]),nModels=4;
   all.forEach(function(d,i){
-    if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15: low confidence'))}
+    if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15: low confidence'+(f.total15?'. 15-day total ~'+f.total15.p50+'″':'')))}
     var li=el('li');var isPk=st.pk.indexOf(i)>=0;if(isPk)li.className='storm';if(i>=f.days.length)li.className='ext';
     var b=el('button','dayrow');b.type='button';b.setAttribute('aria-expanded','false');
     var r=el('div','r');
@@ -1345,6 +1339,7 @@ function renderDays(f){
     li.appendChild(b);ul.appendChild(li);
   });
   $('dKeyCh').textContent=moved?'↑↓ points moved since '+sinceShort(f.trend):'';
+  $('d15').textContent=f.total15?'Days 11–15 are low confidence. 15-day total: about '+f.total15.p50+'″, likely '+f.total15.p10+'–'+f.total15.p90+'″.':'';
   var dc=$('dcols');clear(dc);dc.classList.toggle('n15',all.length>10);
   all.forEach(function(d,i){
     if(i===f.days.length)dc.appendChild(el('div','xsep','days 11–15'));
@@ -1682,6 +1677,13 @@ function renderGround(){
   var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
 }
 $('ground').addEventListener('click',function(){goTo('season')});
+$('extLink').addEventListener('click',function(){
+  goTo('days');
+  var x=[].filter.call(document.querySelectorAll('.days .xsep,.dcols .xsep'),function(n){return n.offsetParent})[0];if(!x)return;
+  // the list puts days 11-15 far down; the wide chart shows them beside the rest
+  var y=x.closest('.dcols')?$('dchart'):x;
+  window.scrollTo({top:y.getBoundingClientRect().top+window.scrollY-headH()-(y===x?0:56),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
 /* ---------- jump bar ---------- */
 function headH(){return document.querySelector('.top').offsetHeight}
 var jumped=null; // the section just jumped to stays marked until the reader scrolls, even if it can't reach the top
