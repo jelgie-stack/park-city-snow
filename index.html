@@ -95,8 +95,7 @@ h3.h3:first-child{margin-top:4px}
 
 /* ---------- GLANCE ---------- */
 .glance{padding:14px 14px 12px;margin-top:10px}
-.glance .eyebrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.glance .eyebrow span:last-child{font-weight:400}
+.glance .eyebrow{display:flex;justify-content:space-between;align-items:center;gap:0 8px;flex-wrap:wrap;font-weight:400}
 .glance h1{font-size:22px;line-height:1.22;margin:6px 0 2px;letter-spacing:-.02em}
 .gsub{margin:0;color:var(--text2);font-size:14px}
 .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
@@ -113,12 +112,6 @@ h3.h3:first-child{margin-top:4px}
 .wkrow .wd{display:block;font-size:13px;font-weight:700;text-align:right;margin-top:2px}
 .wkrow .wd.up{color:var(--accent-ink)}.wkrow .wd.down{color:var(--warm)}.wkrow .wd.steady{color:var(--muted);font-weight:600}
 
-.conf{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.pips{display:flex;gap:3px;flex:none;margin-top:4px}
-.pips i{width:14px;height:8px;border-radius:2px;background:var(--track)}
-.pips i.on{background:var(--text2)}
-.conf p{margin:0;font-size:14px;color:var(--text2)}
-.conf p b{color:var(--text)}
 .upd{font-size:13px;color:var(--muted);margin-top:8px}
 
 /* ---------- SCAN: groups + accordions ---------- */
@@ -143,8 +136,8 @@ h3.h3:first-child{margin-top:4px}
 .acc-body:not(.xp-on) .xp{display:none}
 .xp-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .xp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.conf-why{display:none}.conf.open .conf-why{display:inline}
-.conf-tog{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:44px;display:flex;align-items:center;gap:10px}
+.conf-why{margin:0 0 6px;font-size:14px;color:var(--text2)}
+.conf-tog{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:44px;margin:-12px 0;display:flex;align-items:center;gap:6px}
 .conf-tog .i{color:var(--accent-ink);font-weight:700}
 
 /* total odds */
@@ -178,6 +171,8 @@ h3.h3:first-child{margin-top:4px}
 .pwrap .pbar{flex:1}
 .pct{font-weight:700;font-size:15px;min-width:38px;text-align:right}
 .pct.low{color:var(--muted);font-weight:600}
+.pct small{display:block;font:400 12px/1.1 var(--font-body);color:var(--muted)}
+@media (min-width:760px){#dKeyCh{display:none}}
 .amt{text-align:right;line-height:1.15}
 .amt b{font-size:16px}
 .amt b.z{color:var(--muted);font-weight:600}
@@ -196,7 +191,6 @@ h3.h3:first-child{margin-top:4px}
 .dcol.ext .vbar,.days li.ext .pbar{background-image:repeating-linear-gradient(135deg,transparent 0 5px,var(--hatch) 5px 7px)}
 .days li.xsep{padding:8px 0 4px;font-size:13px;font-weight:600;color:var(--warm);border-top:1px solid var(--line)}
 
-.tot .t15{font-size:13px;color:var(--text2);margin-top:2px}
 .dcol{border:0;background:transparent;border-radius:12px;padding:8px 4px 10px;cursor:pointer;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center}
 .dcol:hover{background:var(--track)}
 .dcol.storm{background:var(--accent-soft)}
@@ -331,16 +325,11 @@ h3.h3:first-child{margin-top:4px}
 @media (min-width:960px){
   .wrap{padding-left:24px;padding-right:24px}
   /* wide: headline + confidence beside the two totals, then the strip full width */
-  .glance{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto 1fr auto;column-gap:40px;padding:22px 26px 18px}
+  .glance{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto 1fr;column-gap:40px;padding:22px 26px 18px}
   .glance .gl{display:contents}
-  .glance .gl>.eyebrow{grid-area:1/1}
-  .glance .gl>h1{grid-area:2/1}
-  .glance .gl>#vSub{grid-area:3/1}
-  .glance .gl>.conf{grid-area:4/1;align-self:end;border-top:0;padding-top:0}
-  .glance .gl>#updated{grid-area:5/1}
-  .glance .gl>.gt{grid-area:1/2/6/3;align-self:start}
-  .glance .totals{margin:0}
-  .glance .gr{grid-area:6/1/7/3;margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
+  .glance .gl>*{grid-column:1}
+  .glance .gl>.totals{grid-area:1/2/5/3;align-self:end;margin:0}
+  .glance .gr{grid-column:1/3;margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
   .glance h1{font-size:28px}
 
   .stack.two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
@@ -382,7 +371,7 @@ h3.h3:first-child{margin-top:4px}
 body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 
 /* square, flat, ruled */
-.card,.tot,.seg,.seg button,.acc-btn,.dayrow,.tag,.pbar,.pbar i,.odd .ob,.odd .ob i,.vbar,.vbar i,.dcol,.callout,.pill,.wbar,.wbar .rng,.wbar .mid,.mbar,.spark i,.chart svg,.tip,.retry,.offline,.legend i,.pips i{border-radius:0}
+.card,.tot,.seg,.seg button,.acc-btn,.dayrow,.tag,.pbar,.pbar i,.odd .ob,.odd .ob i,.vbar,.vbar i,.dcol,.callout,.pill,.wbar,.wbar .rng,.wbar .mid,.mbar,.spark i,.chart svg,.tip,.retry,.offline,.legend i{border-radius:0}
 :focus-visible,button:focus-visible,.dayrow:focus-visible,.chart svg:focus-visible,.xp-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cell:focus-visible rect:first-child{stroke:var(--focus)}
 
@@ -420,21 +409,22 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .chartttl{font-size:17px}
 
 /* totals: a lift board, figures in cobalt on paper over an ink rule */
-.totals{gap:16px}
-.tot{background:transparent;border:0;border-top:2px solid var(--line);padding:8px 0 0}
-.tot.sel{background:transparent;border-top-color:var(--ink-rule)}
-.tot .tv{font-size:54px;line-height:.92;margin:4px 0 4px;color:var(--text)}
+.totals{gap:16px;margin-top:14px}
+.tot{background:transparent;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.tot.sel{background:transparent}
+.tot .tv{font-size:52px;line-height:.9;color:var(--text)}
 .tot.sel .tv{color:var(--accent-ink)}
-.tot .tk{font-weight:600}
+.tot .tk{display:block;font-size:14px;line-height:1.3;color:var(--text)}
+.tot .tr{display:block;font-size:13px;font-weight:400;white-space:nowrap}
+.tot .tt{flex-basis:100%;margin-top:4px}
 
 /* 10-day strip */
 
-.pips i.on{background:var(--ink-rule)}
 
 /* snow columns: solid = typical inches, faint = 1-in-10 high, all days and both sites on one scale (--h = the tallest) */
 .snowcap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 0;font-size:13px;color:var(--muted)}
 .snowcap b{font:800 19px/1.1 var(--font-display);color:var(--text)}
-.snow{--h:150px}
+.snow{--h:160px}
 .cols{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 .cols.ext{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0}
 .cl{min-width:0;text-align:center;line-height:1.15;font-size:13px}
@@ -453,6 +443,11 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .cl .pc{display:block;margin-top:5px;color:var(--text2);font-weight:600}
 .snow.still .ch{display:none}
 .cl .ch{display:block;color:var(--muted);font-size:12px;line-height:16px;height:16px}
+/* phones: the chart keeps to shape and typical inches; highs and day-to-day moves are in Day by day */
+@media (max-width:759px){
+  #snow .plot em,#snow .ch,#keyCh{display:none}
+  #snow .plot{height:calc(var(--h)*var(--top) + 22px)}
+}
 .snowkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;color:var(--text2)}
 .snowkey i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px}
 
@@ -505,6 +500,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .ground strong{display:block;font-size:15px;font-weight:600;color:var(--text)}
 .ground svg{display:block;width:100%}
 .ground .chev{width:18px;transform:rotate(-90deg)}
+@media (max-width:759px){.ground{grid-template-columns:auto minmax(0,1fr) 18px}.ground svg:not(.chev){display:none}}
 /* depth over the season, and what it is made of */
 .pgrid{margin:18px 0 22px;display:grid;gap:22px}
 .pgrid[hidden],.legend[hidden]{display:none}
@@ -513,10 +509,8 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .chart .k{fill:var(--text2)}
 
 /* share */
-.ground:not([hidden]){margin-bottom:-2px}
-.conf{align-items:flex-start}
-.conf .pips{margin-top:18px}
-.conf>p{flex:1;min-width:0}
+.ground[hidden]+.sharerow{margin-top:16px}
+.sharerow{display:flex;padding-top:14px;border-top:1px solid var(--line)}
 .share{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:2px solid var(--ink-rule);background:transparent;color:var(--text);font:800 17px/1 var(--font-display);cursor:pointer;white-space:nowrap}
 .share:hover{background:var(--paper2)}
 .share:active{opacity:.7}
@@ -582,18 +576,23 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 @media (min-width:960px){
   .glance{padding-left:0;padding-right:0}
   .glance h1{font-size:52px}
-  .tot .tv{font-size:72px}
+  .tot .tv{font-size:84px}
+  .tot .tk{font-size:18px}.tot .tr{font-size:16px}
 
   .glance .gr{border-top:0;padding-top:0}
   .stack.two{column-gap:48px}
   .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:start}
   .wlist{margin-top:0}
-  .ground{border-bottom:1px solid var(--line)}
   .pgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:48px}
   .wrow{padding:18px 0;grid-template-columns:140px minmax(0,1fr) 44px}
   .wrow:first-child{padding-top:4px}
   /* room for all fifteen days on one line */
-  .snow{--h:190px;display:grid;grid-template-columns:10fr 5fr;column-gap:36px;align-items:end}
+  .glance .gr{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,5fr);column-gap:36px;align-items:end}
+  .snow{--h:190px}
+  #snowX{grid-area:1/2}
+  .snowkey{grid-area:2/1/3/3}
+  .ground{grid-area:3/1}
+  .sharerow{grid-area:3/2;justify-content:flex-end;align-self:stretch;align-items:center;margin-top:16px;padding:0;border-top:0}
   .cols{gap:8px}
   .cols.ext{--top:var(--top10)!important}
   .plot b{font-size:26px;line-height:28px}
@@ -635,21 +634,21 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
     <!-- GLANCE -->
     <section class="card glance" aria-labelledby="vh">
       <div class="gl">
-        <p class="eyebrow"><span>Next 10 days</span><span id="gDates"></span></p>
+        <div class="eyebrow"><span id="gDates"></span><button type="button" class="conf-tog" id="confTog" aria-expanded="false" aria-controls="confWhy"></button></div>
+        <p class="conf-why" id="confWhy" hidden></p>
         <h1 id="vh"></h1>
         <p class="gsub" id="vSub" hidden></p>
-        <div class="gt">
-          <div class="totals" id="totals" role="group" aria-label="Most likely 10-day snow totals"></div>
-          <button type="button" class="ground" id="ground" hidden></button>
-        </div>
-        <div class="conf" id="conf"></div>
+        <div class="totals" id="totals" role="group" aria-label="Most likely 10-day snow totals"></div>
         <div class="upd" id="updated" hidden></div>
       </div>
       <div class="gr">
         <div class="snow" id="snow" role="img"></div>
         <div class="snowkey" id="snowKey" aria-hidden="true">
-          <span><i style="background:var(--accent)"></i>typical inches</span><span><i style="background:var(--snow-hi)"></i>1-in-10 high</span><span id="keyPc">% = chance of 1″+</span><span id="keyCh"></span>
+          <span><i style="background:var(--accent)"></i>typical</span><span><i style="background:var(--snow-hi)"></i>1-in-10 high</span><span id="keyPc">% = chance of 1″+</span><span id="keyCh"></span>
         </div>
+        <button type="button" class="ground" id="ground" hidden></button>
+        <div class="sharerow" id="shareRow"></div>
+        <div class="snow" id="snowX" role="img"></div>
       </div>
     </section>
 
@@ -695,6 +694,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
             <span><i style="background:var(--p1)"></i>chance of 1″+</span>
             <span><i style="background:var(--p3)"></i>3″+</span>
             <span><i style="background:var(--p6)"></i>6″+</span>
+            <span id="dKeyCh"></span>
           </div>
           <div class="dlist">
             <div class="dayhead" aria-hidden="true"><span>Day</span><span>Chance of 1″+</span><span>Typical / high</span></div>
@@ -910,6 +910,7 @@ function setOpen(id,open,persist){
   if(persist){openState[id]=open;lsSet('pcsnow-open-v6',JSON.stringify(openState))}
   if(open&&D)drawCharts(id);
   syncAllBtn();
+  if(persist&&D)markJump(); // opening or closing moves everything below it
 }
 function drawCharts(id){
   if(id==='map')drawMap();
@@ -971,7 +972,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 
 /* ---------- add to home screen (phones and tablets) ----------
    Android hands the page an install event, so one tap adds it. iPhone has no such thing, so show the steps.
-   Waits until someone scrolls or stays a while; closing it hides it for 60 days, and the link at the
+   Waits until someone has scrolled past the snow chart; closing it hides it for 60 days, and the link at the
    bottom of the page brings it back. */
 (function(){
   var ua=navigator.userAgent,KEY='pcsnow-a2hs',bar=$('a2hs'),link=$('a2hsLink'),ask=null,armed=false;
@@ -1009,9 +1010,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     if(armed||!D)return;
     armed=true;window.removeEventListener('scroll',onScroll);offer();
   }
-  function onScroll(){if(window.scrollY>400)arm()}
+  function onScroll(){if(D&&$('snow').getBoundingClientRect().bottom<window.innerHeight*.35)arm()}
   window.addEventListener('scroll',onScroll,{passive:true});
-  setTimeout(arm,5000);
   link.hidden=!ready();
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;link.hidden=false;if(!bar.hidden)write();offer()});
   window.addEventListener('appinstalled',function(){ask=null;link.hidden=true;close()});
@@ -1150,32 +1150,31 @@ function renderGlance(f){
   h.textContent=st.s1;
   var sd=f.days[st.si];
   $('vSub').textContent=nb((st.likeliest?'Likeliest':'Biggest')+' day: '+DOW[sd.dow]+', '+sd.label.split(' ').slice(1).join(' ')+' ('+sd.p['1']+'% chance of 1″+ at '+(site==='summit'?'the summit':'town')+').');
-  $('gDates').textContent=fmtRangeDate(f.total.start)+' – '+fmtRangeDate(f.total.end);
+  var d0=fmtRangeDate(f.total.start),d1=fmtRangeDate(f.total.end),m=d0.split(' ')[0]+' ';
+  $('gDates').textContent='Next 10 days, '+d0+'–'+(d1.indexOf(m)===0?d1.slice(m.length):d1);
   // totals: both sites
   var tb=$('totals');clear(tb);
   ['summit','town'].forEach(function(s){
     var t=D.forecast[s]&&D.forecast[s].total;if(!t)return;
     var d=el('div','tot'+(s===site?' sel':''));
-    var k=el('div','tk');k.appendChild(el('span',null,s==='summit'?'Summit':'Town'));k.appendChild(el('em',null,s==='summit'?'9,715 ft':'7,000 ft'));d.appendChild(k);
     d.appendChild(el('div','tv',t.p50+'″'));
-    d.appendChild(el('div','tr','likely '+t.p10+'–'+t.p90+'″'));
-    var t15=D.forecast[s].total15;if(t15)d.appendChild(el('div','t15','15 days: ~'+t15.p50+'″'));
+    var k=el('div','tk',s==='summit'?'Summit':'Town');k.appendChild(el('span','tr','likely '+t.p10+'–'+t.p90+'″'));d.appendChild(k);
+    // only when it has moved: "steady" isn't news
     var tr=D.forecast[s].trend;
-    if(tr){var dd=Math.round((tr.total_now-tr.total_then)*10)/10;
-      d.appendChild(el('div','tt '+tr.dir,(tr.dir==='up'?'↑ wetter':tr.dir==='down'?'↓ drier':'→ steady')+(tr.dir==='steady'?'':' '+(dd>0?'+':'')+dd+'″')+' vs '+sinceAgo(tr)));}
+    if(tr&&tr.dir!=='steady'){var dd=Math.round((tr.total_now-tr.total_then)*10)/10;
+      d.appendChild(el('div','tt '+tr.dir,(tr.dir==='up'?'↑ wetter':'↓ drier')+' '+(dd>0?'+':'')+dd+'″ vs '+sinceAgo(tr)));}
     d.setAttribute('aria-label',(s==='summit'?'Summit':'Town')+': most likely '+t.p50+' inches over 10 days, likely range '+t.p10+' to '+t.p90);
     tb.appendChild(d);
   });
   // confidence
-  var c=confidence(f),cb=$('conf');clear(cb);
-  var pp=el('div','pips');pp.setAttribute('aria-hidden','true');for(var k=1;k<=3;k++)pp.appendChild(el('i',k<=c.lvl?'on':null));cb.appendChild(pp);
-  var p=el('p');var tb=el('button','conf-tog');tb.type='button';tb.setAttribute('aria-expanded','false');
-  tb.appendChild(el('b',null,c.word+' confidence'));tb.appendChild(el('span','i','ⓘ'));
-  tb.addEventListener('click',function(){var o=cb.classList.toggle('open');tb.setAttribute('aria-expanded',o?'true':'false')});
-  p.appendChild(tb);p.appendChild(el('span','conf-why',c.why.charAt(0).toUpperCase()+c.why.slice(1)));cb.appendChild(p);cb.insertBefore(p,cb.firstChild.nextSibling);
-  cb.appendChild(shareButton(st));
+  var c=confidence(f),tg=$('confTog');clear(tg);
+  tg.appendChild(el('span',null,c.word+' confidence'));tg.appendChild(el('span','i','ⓘ'));
+  $('confWhy').textContent=c.why.charAt(0).toUpperCase()+c.why.slice(1);
+  var sh=$('shareRow');clear(sh);sh.appendChild(shareButton(st));
   renderSnow(f,st);
 }
+
+$('confTog').addEventListener('click',function(){var w=$('confWhy');w.hidden=!w.hidden;this.setAttribute('aria-expanded',String(!w.hidden))});
 
 /* ---------- share ---------- */
 /* the picture that goes with a share: headline, both totals and the ten snow columns, always in the light colours.
@@ -1251,15 +1250,15 @@ function shareButton(st){
 
 /* ---------- snow columns ---------- */
 function renderSnow(f,st){
-  var box=$('snow'),ext=f.ext||[],MIN=6; clear(box);
+  var box=$('snow'),boxX=$('snowX'),ext=f.ext||[],MIN=6; clear(box);clear(boxX);boxX.hidden=!ext.length;
   // one scale for both sites, so switching Summit/Town compares like with like
   var hiOf=function(a){return a.reduce(function(m,d){return Math.max(m,d.p90||0,d.p50||0)},0)};
   var mx=MIN;['summit','town'].forEach(function(s){var x=D.forecast[s];if(x)mx=Math.max(mx,hiOf(x.days),hiOf(x.ext||[]))});
   var top10=hiOf(f.days)/mx,topX=hiOf(ext)/mx,moved=false;
-  box.style.setProperty('--top10',Math.max(top10,topX).toFixed(3));
+  boxX.style.setProperty('--top10',Math.max(top10,topX).toFixed(3));
   function group(days,isExt){
     var w=el('div'),cap=el('div','snowcap');
-    cap.appendChild(el('b',null,isExt?'Days 11–15':'Snow each day'));cap.appendChild(el('span',null,isExt?'low confidence':siteName()+', inches'));w.appendChild(cap);
+    cap.appendChild(el('b',null,isExt?'Days 11–15':'Snow each day'));cap.appendChild(el('span',null,isExt?(f.total15?'15-day total ~'+f.total15.p50+'″, ':'')+'low confidence':siteName()+', inches'));w.appendChild(cap);
     var g=el('div','cols'+(isExt?' ext':''));g.style.setProperty('--top',(isExt?topX:Math.max(top10,0)).toFixed(3));
     days.forEach(function(d,i){
       var c=el('div','cl'+(!isExt&&st.pk.indexOf(i)>=0&&st.inWindow?' pk':'')),pl=el('span','plot'),dry=d.p90<0.1,t=(d.p50||0)/mx,h=(d.p90||0)/mx;
@@ -1274,13 +1273,14 @@ function renderSnow(f,st){
       if(!isExt)c.appendChild(el('span','ch',mv?(td.dp1>0?'↑':'↓')+Math.abs(td.dp1):''));else c.appendChild(el('span','ch'));
       g.appendChild(c);
     });
-    w.appendChild(g);box.appendChild(w);
+    w.appendChild(g);(isExt?boxX:box).appendChild(w);
   }
   group(f.days,false);if(ext.length)group(ext,true);
-  box.classList.toggle('still',!moved);
+  box.classList.toggle('still',!moved);boxX.classList.toggle('still',!moved);
   $('keyCh').textContent=moved?'↑↓ = points moved since '+sinceShort(f.trend):'';
   var say=function(d){return d.dow+' '+d.dom+' typical '+inch(d.p50)+', high '+inch(d.p90)+', '+d.p['1']+'% chance of 1 inch or more'};
-  box.setAttribute('aria-label','Snow each day at '+siteLong()+': '+f.days.map(say).join('; ')+(ext.length?'. Days 11 to 15, low confidence: '+ext.map(say).join('; '):''));
+  box.setAttribute('aria-label','Snow each day at '+siteLong()+': '+f.days.map(say).join('; '));
+  boxX.setAttribute('aria-label','Days 11 to 15 at '+siteLong()+', low confidence: '+ext.map(say).join('; '));
 }
 
 /* ---------- day by day ---------- */
@@ -1310,7 +1310,7 @@ function renderDays(f){
     ob.appendChild(r);
   });
   $('oddsNote').textContent='Most likely '+t.p50+'″. A 1-in-10 chance of less than '+t.p10+'″, and a 1-in-10 chance of more than '+t.p90+'″.';
-  var missing=false,all=f.days.concat(f.ext||[]),nModels=4;
+  var missing=false,moved=false,all=f.days.concat(f.ext||[]),nModels=4;
   all.forEach(function(d,i){
     if(i===f.days.length){ul.appendChild(el('li','xsep','Days 11–15: low confidence'))}
     var li=el('li');var isPk=st.pk.indexOf(i)>=0;if(isPk)li.className='storm';if(i>=f.days.length)li.className='ext';
@@ -1322,7 +1322,9 @@ function renderDays(f){
     if(isPk)nm.appendChild(el('span','tag',st.inWindow?'Peak':'Best'));
     var pw=el('div','pwrap'),pb=el('div','pbar');
     ['1','3','6'].forEach(function(k){var x=el('i','b'+k);x.style.width=d.p[k]+'%';pb.appendChild(x)});
-    pw.appendChild(pb);pw.appendChild(el('span','pct'+(d.p['1']<15?' low':''),d.p['1']+'%'));
+    pw.appendChild(pb);var pc=el('span','pct'+(d.p['1']<15?' low':''),d.p['1']+'%'),td=i<f.days.length&&f.trend&&f.trend.days&&f.trend.days[d.iso];
+    if(td&&Math.abs(td.dp1)>=10){moved=true;pc.appendChild(el('small',null,(td.dp1>0?'↑':'↓')+Math.abs(td.dp1)))}
+    pw.appendChild(pc);
     var am=el('div','amt'),ty=typ(d);
     am.appendChild(el('b',ty.z?'z':null,ty.b));am.appendChild(el('small',null,ty.s));
     r.appendChild(nm);r.appendChild(pw);r.appendChild(am);b.appendChild(r);
@@ -1335,6 +1337,7 @@ function renderDays(f){
     b.addEventListener('click',function(){b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true')});
     li.appendChild(b);ul.appendChild(li);
   });
+  $('dKeyCh').textContent=moved?'↑↓ points moved since '+sinceShort(f.trend):'';
   var dc=$('dcols');clear(dc);dc.classList.toggle('n15',all.length>10);
   all.forEach(function(d,i){
     if(i===f.days.length)dc.appendChild(el('div','xsep','days 11–15'));
@@ -1682,13 +1685,16 @@ function goTo(id){
   markJump();
 }
 function markJump(){
-  var at=null,best=-Infinity,line=headH()+40,nav=$('jump');
+  // the section a third of the way down the screen is the one being read. Over the last screenful that
+  // line slides to the bottom edge, because the final sections can't scroll any higher
+  var at=null,best=-Infinity,nav=$('jump'),vh=window.innerHeight,hh=headH(),line=hh+(vh-hh)*.33;
+  var left=Math.max(0,document.documentElement.scrollHeight-vh-window.scrollY);
+  if(left<vh&&window.scrollY>0)line+=(vh-line)*(1-left/vh);
   [].forEach.call(nav.children,function(a){
     if(a.hidden)return;
     var t=$('sec-'+a.dataset.sec).getBoundingClientRect().top;
     if(t<=line&&t>best+1){best=t;at=a.dataset.sec} // side by side on wide screens: the first one counts
   });
-  if($('sec-method').getBoundingClientRect().top<=line)at=null;
   if(jumped)at=jumped;
   [].forEach.call(nav.children,function(a){
     var on=a.dataset.sec===at;if(on===a.hasAttribute('aria-current'))return;
