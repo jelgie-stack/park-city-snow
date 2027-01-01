@@ -1,6 +1,6 @@
 {
-  "name": "Park City Snow Outlook",
-  "short_name": "PC Snow",
+  "name": "Park City Pow",
+  "short_name": "PC Pow",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

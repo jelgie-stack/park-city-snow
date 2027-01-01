@@ -1,4 +1,4 @@
-"""Park City snow outlook: refresh data.json.
+"""Park City Pow: refresh data.json.
 
 Pulls (1) the latest 10-day ensemble forecasts (ECMWF, ECMWF AI, GFS ensemble, Canada GEM; 154 members)
 from the Open-Meteo Ensemble API and (2) Thaynes Canyon SNOTEL snowpack (this season, 1991-2020 median,

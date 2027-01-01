@@ -1,9 +1,9 @@
-/* Park City Snow: keeps the page and the last forecast on the device,
+/* Park City Pow: keeps the page and the last forecast on the device,
    so the app still opens with no signal (e.g. on the mountain).
    - Page and data.json: network first, saved copy when offline.
    - Icons and manifest: saved copy first (they rarely change).
    Bump VERSION when a static file or this list changes. */
-var VERSION = 'pcsnow-v3';
+var VERSION = 'pcsnow-v4';
 var STATIC = [
   './',
   'index.html',
