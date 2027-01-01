@@ -990,6 +990,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
       var icon='<svg viewBox="0 0 16 18" role="img" aria-label="Share"><path d="M5 7H2v10h12V7h-3M8 12V1M4.5 4.5L8 1l3.5 3.5"/></svg>';
       var first=/CriOS/.test(ua)?'Tap '+icon+' in Chrome’s address bar.':
         !ver?'Open your browser’s own menu and tap Share '+icon+'.':
+        phone&&ver>=27?'Tap the <b>lines</b> at the left of Safari’s address bar, then Share '+icon+'.':
         phone&&ver>=26?'Tap <b>•••</b> by Safari’s address bar, then Share '+icon+'.':
         'Tap '+icon+' in Safari’s toolbar.';
       t.insertAdjacentHTML('beforeend','<ol><li>'+first+'</li><li>Tap <b>Add to Home Screen</b>. If it’s not there, scroll down or tap View More.</li></ol>');
