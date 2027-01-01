@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # the branch as it is now, not as it was when this run joined the queue: another refresh may have just pushed
+          ref: ${{ github.ref_name }}
           fetch-depth: 60   # earlier data.json commits are used to show forecast trends
 
       - name: Skip if the data is still fresh
@@ -73,6 +75,7 @@ jobs:
           git add data.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Refresh forecast data"
-          # main may have moved while we built (e.g. a page change): rebase, then push
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          # main may have moved while we built (e.g. a page change): rebase, then push.
+          # If data.json itself changed too, keep the copy we just built ("theirs" in a rebase).
+          for i in 1 2 3; do git pull --rebase -X theirs -q origin main && git push && exit 0; sleep 5; done
           exit 1

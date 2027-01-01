@@ -338,7 +338,8 @@ h3.h3:first-child{margin-top:4px}
   .glance .gl>#vSub{grid-area:3/1}
   .glance .gl>.conf{grid-area:4/1;align-self:end;border-top:0;padding-top:0}
   .glance .gl>#updated{grid-area:5/1}
-  .glance .gl>.totals{grid-area:1/2/6/3;margin:0;align-self:start}
+  .glance .gl>.gt{grid-area:1/2/6/3;align-self:start}
+  .glance .totals{margin:0}
   .glance .gr{grid-area:6/1/7/3;margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
   .glance h1{font-size:28px}
 
@@ -484,7 +485,24 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .linkbtn:hover,.xp-btn:hover{color:var(--accent-ink)}
 .conf-tog .i{color:var(--text)}
 
+/* on the ground now: a way in to the season section */
+.ground{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(56px,120px) 18px;gap:12px;align-items:center;width:100%;min-height:44px;margin:16px 0 0;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font:400 13px/1.35 var(--font-body);text-align:left;cursor:pointer}
+.ground[hidden]{display:none}
+.ground:hover{background:var(--paper2)}
+.ground b{font:800 34px/1 var(--font-display)}
+.ground span{color:var(--text2)}
+.ground strong{display:block;font-size:15px;font-weight:600;color:var(--text)}
+.ground svg{display:block;width:100%}
+.ground .chev{width:18px;transform:rotate(-90deg)}
+/* depth over the season, and what it is made of */
+.pgrid{margin:18px 0 22px;display:grid;gap:22px}
+.pgrid[hidden],.legend[hidden]{display:none}
+.pgrid .h3{margin-top:0}
+.chart .v{font:800 17px/1 var(--font-display);fill:var(--text)}
+.chart .k{fill:var(--text2)}
+
 /* share */
+.ground:not([hidden]){margin-bottom:-2px}
 .conf{align-items:flex-start}
 .conf .pips{margin-top:18px}
 .conf>p{flex:1;min-width:0}
@@ -547,6 +565,8 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
   .stack.two{column-gap:48px}
   .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:start}
   .wlist{margin-top:0}
+  .ground{border-bottom:1px solid var(--line)}
+  .pgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:48px}
   .wrow{padding:18px 0;grid-template-columns:140px minmax(0,1fr) 44px}
   .wrow:first-child{padding-top:4px}
   /* room for all fifteen days on one line */
@@ -587,7 +607,10 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
         <p class="eyebrow"><span>Next 10 days</span><span id="gDates"></span></p>
         <h1 id="vh"></h1>
         <p class="gsub" id="vSub" hidden></p>
-        <div class="totals" id="totals" role="group" aria-label="Most likely 10-day snow totals"></div>
+        <div class="gt">
+          <div class="totals" id="totals" role="group" aria-label="Most likely 10-day snow totals"></div>
+          <button type="button" class="ground" id="ground" hidden></button>
+        </div>
         <div class="conf" id="conf"></div>
         <div class="upd" id="updated" hidden></div>
       </div>
@@ -710,14 +733,30 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
         </button></h2>
         <div class="acc-body" id="b-season" hidden>
           <div class="tiles" id="tiles"></div>
+          <div class="pgrid" id="packGrid" hidden>
+            <div>
+              <h3 class="h3">Snow depth, day by day</h3>
+              <div class="legend" aria-hidden="true" id="dpKey">
+                <span><i style="background:var(--accent)"></i>Biggest storms</span>
+                <span><i style="background:var(--snow-hi)"></i>All other days</span>
+              </div>
+              <div class="chart" id="depthChart"></div>
+            </div>
+            <div id="partsBox">
+              <h3 class="h3" id="partsTitle"></h3>
+              <div class="chart" id="partsChart"></div>
+            </div>
+          </div>
+          <p class="note xp" id="dpNote">Depth is measured at midnight at the Thaynes Canyon station (9,260 ft), between town and the summit. It jumps in a storm, then sinks as the snow settles, so storms are compared by the water they added. A storm here is a run of snowy days that added at least 1″ of water.</p>
+          <h3 class="h3">Compared with normal</h3>
           <div class="controls">
             <div class="seg small" role="group" aria-label="Measure" id="metricSeg">
               <button type="button" data-v="swe" aria-pressed="true">Snowpack</button>
               <button type="button" data-v="prec" aria-pressed="false">Precipitation</button>
             </div>
             <div class="seg small" role="group" aria-label="Time range" id="zoomSeg">
-              <button type="button" data-v="near" aria-pressed="true">Now + forecast</button>
-              <button type="button" data-v="early" aria-pressed="false">Oct–Jan</button>
+              <button type="button" data-v="sofar" aria-pressed="true">So far</button>
+              <button type="button" data-v="near" aria-pressed="false">Now + forecast</button>
               <button type="button" data-v="full" aria-pressed="false">Full season</button>
             </div>
           </div>
@@ -760,7 +799,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 <script>
 (function(){
 'use strict';
-var D=null, site='summit', metric='swe', zoom='near';
+var D=null, site='summit', metric='swe', zoom='sofar';
 var $=function(id){return document.getElementById(id)};
 var NS='http://www.w3.org/2000/svg';
 
@@ -831,7 +870,7 @@ function setOpen(id,open,persist){
 function drawCharts(id){
   if(id==='map')drawMap();
   if(id==='storm')drawStorm(F());
-  if(id==='season')renderSeasonChart();
+  if(id==='season'){renderPack();renderSeasonChart()}
 }
 /* the button sits in the 10-day heading, so it covers that group's sections only (and not the map while it has no data) */
 function tenDay(){return ['map','days','storm','models'].filter(function(id){return !$('sec-'+id).hidden})}
@@ -998,7 +1037,7 @@ function staleNote(k){var st=D.stale&&D.stale[k];return st?' (as of '+st.replace
 function renderAll(){addExplain();
   syncSeg('siteSeg',site);
   $('updated').textContent='Updated '+D.updated_label;var ur=$('updRef');if(ur)ur.textContent='Last: '+D.updated_label+'.';
-  renderForecast();renderMap();renderSeasonBody();renderLong();
+  renderForecast();renderMap();renderGround();renderSeasonBody();renderLong();
 }
 function renderForecast(){
   var f=F();
@@ -1496,10 +1535,128 @@ function renderSeasonBody(){
   function tile(big,lab,em,cls){var d=el('div','tile'+(cls?' '+cls:''));d.appendChild(el('b',null,big));d.appendChild(el('span',null,lab));if(em)d.appendChild(el('em',null,em));tl.appendChild(d)}
   tile(t.swe+'″','water in snowpack','normal '+t.swe_med+'″','now');
   tile(t.swe_2223+'″','2022–23, same day',null,'y23');
-  tile(t.depth!=null?t.depth+'″':'–','snow depth',null,'now');
+  tile(t.depth!=null?t.depth+'″':'–','snow depth',t.depth_2223!=null?'2022–23: '+t.depth_2223+'″':null,'now');
   tile(s.peaks.median.swe+'″','normal peak','2022–23: '+s.peaks.y2223.swe+'″');
   $('seNote').textContent=isS?'The shaded wedge is the 10-day forecast at this station (middle forecast dotted; 1-in-10 low and high at its edges), assuming no melt.':'Counts all water that fell (rain and snow). A wet October can run high even if little of it stuck as snow.';
+  renderPack();
   renderSeasonChart();
+}
+
+/* ---------- snow on the ground ---------- */
+/* daily depth up to the latest reading, starting a few days before the first snow; null when there is nothing to draw */
+function depthRun(){
+  var s=D.season,a=s.series.depth&&s.series.depth.this;if(!a||!s.series.start)return null;
+  var end=Math.min(s.day_index,a.length-1),st=0;while(st<=end&&!a[st])st++;
+  if(st>=end)return null;
+  return {a:a,st:Math.max(0,st-3),end:end};
+}
+function dayAt(i){var d=new Date(D.season.series.start+'T12:00:00');d.setDate(d.getDate()+i);return d}
+function idxOf(iso){return Math.round((Date.parse(iso+'T12:00:00Z')-Date.parse(D.season.series.start+'T12:00:00Z'))/864e5)}
+/* closed area shapes under the depth line between readings i and j; a missing reading leaves a gap */
+function depthArea(a,i,j,X,Y){
+  var d='',run=[];
+  function flush(){if(run.length>1)d+='M'+X(run[0]).toFixed(1)+','+Y(0).toFixed(1)+run.map(function(k){return 'L'+X(k).toFixed(1)+','+Y(a[k]).toFixed(1)}).join('')+'L'+X(run[run.length-1]).toFixed(1)+','+Y(0).toFixed(1)+'Z';run=[]}
+  for(var k=i;k<=j;k++){if(a[k]==null)flush();else run.push(k)}
+  flush();return d;
+}
+function packStorms(){var p=D.season.pack;return p?p.parts.filter(function(q){return q.storm}).map(function(q){return {a:idxOf(q.start),b:idxOf(q.end),p:q}}):[]}
+function renderGround(){
+  var b=$('ground'),t=D.season.today,r=depthRun();clear(b);
+  b.hidden=t.depth==null||!r;if(b.hidden)return;
+  b.appendChild(el('b',null,t.depth+'″'));
+  var tx=el('span');tx.appendChild(el('strong',null,'On the ground now'));
+  tx.appendChild(document.createTextNode(nb('at 9,260 ft'+(t.swe_pct!=null?', snowpack '+t.swe_pct+'% of normal':'')+staleNote('season'))));b.appendChild(tx);
+  var mx=1;for(var i=r.st;i<=r.end;i++)mx=Math.max(mx,r.a[i]||0);
+  var X=function(i){return 120*(i-r.st)/(r.end-r.st)},Y=function(v){return 34-32*v/mx};
+  var g=sv('svg',{viewBox:'0 0 120 35',height:35,preserveAspectRatio:'none','aria-hidden':'true'});
+  g.appendChild(sv('path',{d:depthArea(r.a,r.st,r.end,X,Y),fill:'var(--accent)'}));
+  g.appendChild(sv('line',{x1:0,x2:120,y1:34.5,y2:34.5,stroke:'var(--ink-rule)'}));b.appendChild(g);
+  var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
+}
+$('ground').addEventListener('click',function(){
+  setOpen('season',true,true);
+  var h=$('sec-season'),top=document.querySelector('.top');
+  window.scrollTo({top:h.getBoundingClientRect().top+window.scrollY-(top?top.offsetHeight:0)-8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.querySelector('[aria-controls="b-season"]').focus({preventScroll:true});
+});
+function renderPack(){
+  var r=depthRun(),p=D.season.pack,grid=$('packGrid');
+  grid.hidden=!r;$('dpNote').hidden=!r;if(!r)return;
+  $('partsBox').hidden=!p||!p.parts.length;
+  $('dpKey').hidden=!packStorms().length;
+  drawDepth(r);if(!$('partsBox').hidden)drawParts(p);
+}
+function drawDepth(r){
+  var box=$('depthChart'),W=box.clientWidth;if(!W)return;clear(box);
+  var a=r.a,st=r.st,end=r.end,H=W<520?240:300,m={l:30,r:8,t:44,b:26},pw=W-m.l-m.r,ph=H-m.t-m.b,storms=packStorms();
+  var mx=0,mi=st;for(var i=st;i<=end;i++)if(a[i]!=null&&a[i]>=mx){mx=a[i];mi=i}
+  var step=niceStep(mx/4),ymax=Math.max(mx,step);
+  var X=function(i){return m.l+pw*(i-st)/(end-st)},Y=function(v){return m.t+ph*(1-v/ymax)};
+  var last=end;while(last>st&&a[last]==null)last--;
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img',tabindex:0,'aria-label':'Snow depth: '+a[last]+' inches on '+fmtDay(last)+', deepest '+mx+' inches on '+fmtDay(mi)+'. '+storms.map(function(q){return q.p.label+' added '+q.p.depth+' inches'}).join('. ')+'. Use the left and right arrow keys to read each day.'});
+  for(var v=0;v<=ymax+1e-9;v+=step){svg.appendChild(sv('line',{x1:m.l,x2:m.l+pw,y1:Y(v),y2:Y(v),stroke:'var(--line)'}));svg.appendChild(sv('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},v+(v+step>ymax+1e-9?'″':'')))}
+  svg.appendChild(sv('path',{d:depthArea(a,st,end,X,Y),fill:'var(--snow-hi)'}));
+  storms.forEach(function(q){svg.appendChild(sv('path',{d:depthArea(a,q.a,q.b,X,Y),fill:'var(--accent)'}))});
+  var ln='',pen=false;for(i=st;i<=end;i++){if(a[i]==null){pen=false;continue}ln+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(a[i]).toFixed(1);pen=true}
+  svg.appendChild(sv('path',{d:ln,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-linejoin':'round'}));
+  svg.appendChild(sv('line',{x1:m.l,x2:m.l+pw,y1:Y(0),y2:Y(0),stroke:'var(--ink-rule)','stroke-width':2}));
+  var lastTick=-99;
+  for(i=st;i<=end;i++){var dt=dayAt(i);if(dt.getDate()!==1)continue;if(X(i)-lastTick<36)continue;lastTick=X(i);
+    svg.appendChild(sv('line',{x1:X(i),x2:X(i),y1:Y(0),y2:Y(0)+5,stroke:'var(--median)'}));
+    svg.appendChild(sv('text',{x:X(i),y:H-6,'text-anchor':X(i)>m.l+pw-18?'end':X(i)<m.l+14?'start':'middle'},dt.toLocaleDateString('en-US',{month:'short'})))}
+  // storm labels: biggest first, sitting clear of the snow beneath them; one that would hit another is left to the list beside
+  var put=[];
+  storms.slice().sort(function(x,y){return y.p.water-x.p.water}).forEach(function(q){
+    if(q.p.depth==null||q.p.depth<=0)return;
+    var w=Math.max(44,q.p.label.length*7),cx=Math.min(m.l+pw-w/2,Math.max(m.l+w/2,X(q.b))),x0=cx-w/2,x1=cx+w/2,top=0;
+    if(put.some(function(z){return x0<z[1]+4&&x1>z[0]-4}))return;
+    for(var k=st;k<=end;k++)if(X(k)>=x0-2&&X(k)<=x1+2)top=Math.max(top,a[k]||0);
+    put.push([x0,x1]);var y=Y(top)-8;
+    svg.appendChild(sv('text',{x:cx,y:y-17,'text-anchor':'middle',class:'k halo'},q.p.label));
+    svg.appendChild(sv('text',{x:cx,y:y,'text-anchor':'middle',class:'v halo'},'+'+q.p.depth+'″'));
+  });
+  var cross=sv('line',{y1:m.t,y2:Y(0),stroke:'var(--text2)',opacity:0}),dot=sv('circle',{r:4,fill:'var(--accent)',stroke:'var(--card)','stroke-width':2,opacity:0});svg.appendChild(cross);svg.appendChild(dot);
+  var ov=sv('rect',{x:m.l,y:m.t,width:pw,height:ph,fill:'transparent',style:'cursor:crosshair'});svg.appendChild(ov);
+  var cur=end;
+  function showAt(i){
+    i=Math.max(st,Math.min(end,i));cur=i;var b=svg.getBoundingClientRect(),v=a[i],pv=i>0?a[i-1]:null;
+    cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('opacity',.5);
+    dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(v||0));dot.setAttribute('opacity',v==null?0:1);
+    var L=[{t:fmtDay(i)},{t:v==null?'No reading':v+'″ deep'}];
+    if(v!=null&&pv!=null&&v!==pv)L.push({t:(v>pv?'Up ':'Down ')+Math.abs(v-pv)+'″ from the day before'});
+    showTip(L,b.left+X(i)*(b.width/W),b.top+Y(v||0)*(b.height/H),svg);
+  }
+  function off(){cross.setAttribute('opacity',0);dot.setAttribute('opacity',0);hideTip()}
+  function at(e){var b=svg.getBoundingClientRect();showAt(st+Math.round(((e.clientX-b.left)*(W/b.width)-m.l)/pw*(end-st)))}
+  ov.addEventListener('pointermove',at);ov.addEventListener('pointerdown',at);
+  ov.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')off()});
+  svg._reshow=function(){showAt(cur)};
+  svg.addEventListener('focus',function(){showAt(cur)});svg.addEventListener('blur',off);
+  svg.addEventListener('keydown',function(e){
+    var n=e.shiftKey?7:1,k=e.key;
+    if(k==='ArrowLeft')showAt(cur-n);else if(k==='ArrowRight')showAt(cur+n);else if(k==='Home')showAt(st);else if(k==='End')showAt(end);else if(k==='Escape')off();else return;
+    e.preventDefault();
+  });
+  box.appendChild(svg);
+}
+function fmtDay(i){return dayAt(i).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+/* the pack as one column of water, oldest snow at the bottom, each slice named beside it */
+function drawParts(p){
+  $('partsTitle').textContent=(p.melting?'At its '+p.label+' peak: ':'What’s in it: ')+p.total+'″ of water';
+  var box=$('partsChart'),W=box.clientWidth;if(!W)return;clear(box);
+  var n=p.parts.length,H=Math.max(W<520?220:290,n*22+8),bw=56,t0=4,b0=H-4,sum=p.parts.reduce(function(x,q){return x+q.water},0)||1;
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img','aria-label':'Water in the snowpack by when it fell, newest first: '+p.parts.slice().reverse().map(function(q){return q.label+' '+q.water.toFixed(1)+' inches'}).join(', ')+'.'});
+  var y=b0,rows=p.parts.map(function(q){var h=(b0-t0)*q.water/sum;y-=h;return {q:q,y:y,h:h,c:y+h/2,ly:y+h/2}});
+  // keep names at least a line apart: push up from the bottom, then back down from the top
+  for(var i=0;i<n;i++)rows[i].ly=Math.min(rows[i].ly,i?rows[i-1].ly-20:b0-8);
+  for(i=n-1;i>=0;i--)rows[i].ly=Math.max(rows[i].ly,i<n-1?rows[i+1].ly+20:t0+8);
+  rows.forEach(function(r){
+    svg.appendChild(sv('rect',{x:0,y:r.y+1,width:bw,height:Math.max(1,r.h-2),fill:r.q.storm?'var(--accent)':'var(--snow-hi)'}));
+    svg.appendChild(sv('path',{d:'M'+(bw+3)+','+r.c.toFixed(1)+'L'+(bw+14)+','+r.ly.toFixed(1),stroke:'var(--median)',fill:'none'}));
+    svg.appendChild(sv('text',{x:bw+19,y:r.ly+6,class:'v'},r.q.water.toFixed(1)+'″'));
+    svg.appendChild(sv('text',{x:bw+58,y:r.ly+5,class:'k',style:r.q.storm?'font-weight:600;fill:var(--text)':''},r.q.label));
+  });
+  box.appendChild(svg);
 }
 function renderSeasonChart(){
   var s=D.season,ser=s.series[metric],labels=s.series.labels,box=$('seasonChart');
@@ -1507,11 +1664,11 @@ function renderSeasonChart(){
   if(!W)return; // hidden: drawn when the section opens
   clear(box);
   var mobile=W<520, H=mobile?250:320;
-  var end=zoom==='early'?Math.min(122,labels.length-1):labels.length-1, st=0;
+  var end=zoom==='sofar'?s.day_index:labels.length-1, st=0;
   var m={l:34,r:mobile?66:110,t:14,b:28}, pw=W-m.l-m.r, ph=H-m.t-m.b;
   var keys=['median','y2223','this'];
   var fc=(s.forecast&&s.forecast[metric])?s.forecast[metric]:null, f0=s.forecast?s.forecast.start_index:0;
-  if(fc&&zoom==='early')end=Math.max(end,Math.min(labels.length-1,f0+fc.p50.length-1));
+  if(fc&&zoom==='sofar')end=Math.max(end,Math.min(labels.length-1,f0+fc.p50.length-1));
   if(zoom==='near'){var ti0=s.day_index;st=Math.max(0,ti0-30);end=Math.min(labels.length-1,ti0+(fc?fc.p50.length-1:0)+4);}
   var ymax=0;keys.forEach(function(k){for(var i=st;i<=end&&i<ser[k].length;i++)if(ser[k][i]!=null)ymax=Math.max(ymax,ser[k][i])});
   if(fc)fc.p90.forEach(function(v){if(v!=null)ymax=Math.max(ymax,v)});
@@ -1603,7 +1760,7 @@ function niceTicks(mx){var st=niceStep(mx/5),out=[];for(var v=0;v<=mx+1e-9;v+=st
 
 /* resize / theme */
 var lastW=window.innerWidth,rt=null;
-window.addEventListener('resize',function(){if(!D)return;clearTimeout(rt);rt=setTimeout(function(){if(Math.abs(window.innerWidth-lastW)<2)return;lastW=window.innerWidth;hideTip();drawMap();drawStorm(F());renderSeasonChart()},120)});
+window.addEventListener('resize',function(){if(!D)return;clearTimeout(rt);rt=setTimeout(function(){if(Math.abs(window.innerWidth-lastW)<2)return;lastW=window.innerWidth;hideTip();drawMap();drawStorm(F());renderPack();renderSeasonChart()},120)});
 var mq=matchMedia('(prefers-color-scheme: dark)');
 if(mq.addEventListener)mq.addEventListener('change',function(){if(D){drawStorm(F());renderSeasonChart()}});
 
