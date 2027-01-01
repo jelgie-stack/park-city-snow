@@ -389,6 +389,68 @@ def previous_snapshot(now, min_hours=18, fallback_hours=6):
     return None, None
 
 
+LOG = 'model_log.json'   # each day's last 1-3 day summit forecast from every model, kept for the season
+
+
+def log_forecast(log, data):
+    """Save today's forecasts for the next 3 days, replacing any from earlier today."""
+    made = dt.date.fromisoformat(data['updated'][:10])
+    rows = {}
+    for d in data['forecast']['summit']['days']:
+        if 1 <= (dt.date.fromisoformat(d['iso']) - made).days <= 3:
+            rows[d['iso']] = [d['by_model'].get(m) for m in MODELS.values()]
+    log.setdefault('days', {})[str(made)] = rows
+    log['models'] = list(MODELS.values())
+
+
+def snow_that_fell(series):
+    """Estimated new snow per day (inches) at the SNOTEL station, which reports depth and water but not new snow.
+    Fresh snow settles, so take the larger of the depth gain and 10x the water. Water counts only if the
+    snowpack grew too, so rain isn't scored as snow. Readings are at midnight: a day's snow shows up in the next one."""
+    s0 = dt.date.fromisoformat(series['start'])
+    depth, swe, prec = series['depth']['this'], series['swe']['this'], series['prec']['this']
+    out = {}
+    for i in range(min(len(depth), len(swe), len(prec)) - 1):
+        if None in (depth[i], depth[i + 1], swe[i], swe[i + 1], prec[i], prec[i + 1]): continue
+        dd, ds, dp = depth[i + 1] - depth[i], swe[i + 1] - swe[i], prec[i + 1] - prec[i]
+        out[str(s0 + dt.timedelta(days=i))] = round(max(dd, 10 * dp if dd > 0 or ds > 0.05 else 0, 0), 1)
+    return out
+
+
+def model_accuracy(log, series, min_days=14, big=3, rows=8):
+    """How far off each model's 1-3 day forecasts were this season. None until there is enough to say."""
+    fell, by_day = snow_that_fell(series), {}
+    for made in log['days'].values():
+        for iso, v in made.items():
+            if iso in fell and len(v) == len(log['models']) and None not in v:   # score every model on the same forecasts
+                by_day.setdefault(iso, []).append(v)
+    isos = sorted(by_day)
+    if len(isos) < min_days: return None
+    fc = np.array([np.mean(by_day[i], axis=0) for i in isos])
+    obs = np.array([fell[i] for i in isos])
+    miss = np.array([np.abs(np.array(by_day[i]) - fell[i]).mean(axis=0) for i in isos])
+    # Name a leader only if it isn't luck: first in 90% of resampled seasons, and still first without any single day
+    avg = miss.mean(axis=0); lead = int(avg.argmin()); n = len(isos)
+    rng = np.random.default_rng(0)
+    wins = np.mean([miss[rng.integers(0, n, n)].mean(axis=0).argmin() == lead for _ in range(2000)])
+    steady = all(np.delete(miss, k, axis=0).mean(axis=0).argmin() == lead for k in range(n))
+    idx = [k for k in range(n) if obs[k] >= big or fc[k].mean() >= big]   # false alarms count too
+    return dict(models=log['models'], days=n, since=isos[0], avg=[round(float(x), 2) for x in avg],
+                leader=log['models'][lead] if wins >= 0.9 and steady else None, big=len(idx),
+                storms=[dict(iso=isos[k], fell=float(obs[k]), off=[round(float(x), 1) for x in fc[k] - obs[k]]) for k in idx[::-1][:rows]])
+
+
+def add_accuracy(data):
+    path = os.path.join(OUT, LOG)
+    log = json.load(open(path)) if os.path.exists(path) else {}
+    start = data['season']['series']['start']
+    log['days'] = {k: v for k, v in log.get('days', {}).items() if k >= start}   # a new season starts fresh
+    log_forecast(log, data)
+    with open(path, 'w') as f:
+        json.dump(log, f, separators=(',', ':'))
+    data['accuracy'] = model_accuracy(log, data['season']['series'])
+
+
 def direction(now_v, then_v, abs_th, rel_th=0.15):
     d = now_v - then_v
     if abs(d) < max(abs_th, rel_th * max(abs(then_v), 1e-9)):
@@ -547,6 +609,11 @@ def main():
         add_trends(data, now)
     except Exception as e:
         print('trend failed', e)
+    try:
+        add_accuracy(data)
+    except Exception as e:
+        print('model accuracy failed', e, file=sys.stderr)
+        data['accuracy'] = prev.get('accuracy')
     with open(os.path.join(OUT, 'data.json'), 'w') as f:
         json.dump(data, f, separators=(',', ':'))
     print('wrote', os.path.join(OUT, 'data.json'), 'storm day', sd, 'summit total', fc['summit']['total'])
