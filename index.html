@@ -11,11 +11,11 @@
 <meta property="og:title" content="Park City Snow Outlook">
 <meta property="og:description" content="How much snow is coming to the summit and town over the next 10 days, and which days look biggest.">
 <meta property="og:url" content="https://jelgie-stack.github.io/park-city-snow/">
-<meta property="og:image" content="https://jelgie-stack.github.io/park-city-snow/icons/icon-512.png">
+<meta property="og:image" content="https://jelgie-stack.github.io/park-city-snow/icons/icon-512.png?v=3">
 <meta name="twitter:card" content="summary">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -552,6 +552,17 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .retry:hover{background:var(--accent-deep)}
 .tip{background:var(--ink-rule);color:var(--bg)}
 .footer{border-top:2px solid var(--ink-rule);padding-top:12px;margin-top:28px}
+/* add to home screen: phones only, never over the first look at the forecast */
+.a2hs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 4px calc(12px + env(safe-area-inset-bottom)) 12px;background:var(--bg);border-top:2px solid var(--ink-rule)}
+.a2hs img{flex:none;width:48px;height:48px}
+.a2hs-t{flex:1;min-width:0;font-size:14px;line-height:1.35;color:var(--text2)}
+.a2hs-t b{display:block;font:800 19px/1.1 var(--font-display);color:var(--text);margin-bottom:2px}
+.a2hs-t svg{width:13px;height:16px;vertical-align:-3px;margin:0 1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+.a2hs .share{align-self:center;background:var(--ink-rule);color:var(--bg)}
+.a2hs-x{flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--text2);cursor:pointer}
+.a2hs-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;display:block;margin:auto}
+.a2hs-open .wrap#main{padding-bottom:120px}
+.a2hs-link{display:block;min-height:44px;margin:8px auto 0;padding:0 12px;border:0;background:transparent;color:var(--accent-ink);font-size:14px;text-decoration:underline;cursor:pointer}
 
 @media (max-width:370px){
   .acc-btn>span:empty{display:none}
@@ -604,9 +615,9 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
     <a href="#sec-map" data-sec="map"><span>Snow</span> <span>map</span></a>
     <a href="#sec-days" data-sec="days"><span>Day</span> <span>by day</span></a>
     <a href="#sec-storm" data-sec="storm"><span>Storm</span> <span>timing</span></a>
-    <a href="#sec-models" data-sec="models"><span>Compare</span> <span>models</span></a>
-    <a href="#sec-long" data-sec="long"><span>Next</span> <span>4 weeks</span></a>
     <a href="#sec-season" data-sec="season"><span>Season</span> <span>snowpack</span></a>
+    <a href="#sec-long" data-sec="long"><span>Next</span> <span>4 weeks</span></a>
+    <a href="#sec-models" data-sec="models"><span>Compare</span> <span>models</span></a>
   </nav>
 </header>
 
@@ -693,7 +704,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
         </div>
       </section>
 
-      <section class="card acc strip" id="sec-storm">
+      <section class="card acc strip full" id="sec-storm">
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-storm">
           <span><span class="acc-k" id="sEyebrow">Storm timing</span><span class="acc-t" id="sh"></span></span>
           <span class="acc-viz" id="vz-storm" aria-hidden="true"></span>
@@ -706,19 +717,6 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
           <div id="sCallouts" class="xp"></div>
         </div>
       </section>
-
-      <section class="card acc" id="sec-models">
-        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-models">
-          <span><span class="acc-k">Compare models</span><span class="acc-t" id="mh"></span></span>
-          <span class="acc-viz" id="vz-models" aria-hidden="true"></span>
-          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
-        </button></h2>
-        <div class="acc-body" id="b-models" hidden>
-          <p class="sub xp">10-day total from each forecast model, with its day-by-day shape underneath.</p>
-          <div id="models"></div>
-          <p class="note xp">In last season’s backtest, ECMWF, ECMWF AI and GFS ensemble were about equally accurate at 10 days out, so the headline numbers blend all four rather than trusting one.</p>
-        </div>
-      </section>
     </div>
 
     <!-- SCAN: bigger picture group -->
@@ -726,24 +724,6 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
       <h2 id="g2">Big picture <small id="g2sub">Thaynes Canyon, same for Summit and Town</small></h2>
     </div>
     <div class="stack">
-      <section class="card acc" id="sec-long">
-        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-long">
-          <span><span class="acc-k">Next 4 weeks &amp; beyond</span><span class="acc-t" id="lh"></span></span>
-          <span class="acc-viz" id="vz-long" aria-hidden="true"></span>
-          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
-        </button></h2>
-        <div class="acc-body" id="b-long" hidden>
-          <h3 class="h3">Chance of a wetter-than-normal week</h3>
-          <div class="wkhead" aria-hidden="true"><span>Week</span><span>Water vs a normal week</span><span>Wetter</span></div>
-          <div id="weeks"></div>
-          <div class="wscale" aria-hidden="true" id="wscale"></div>
-          <p class="note xp" id="wkNote"></p>
-          <h3 class="h3">NOAA’s official outlooks</h3>
-          <div id="cpc"></div>
-          <p class="note xp">From NOAA’s Climate Prediction Center: odds of a wetter, drier, warmer or colder period than normal, not amounts. “No clear signal” means the chances are equal, not that a normal period is coming.</p>
-        </div>
-      </section>
-
       <section class="card acc" id="sec-season">
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-season">
           <span><span class="acc-k" id="seEyebrow">Season snowpack</span><span class="acc-t" id="seh"></span></span>
@@ -792,6 +772,43 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
         </div>
       </section>
 
+      <section class="card acc" id="sec-long">
+        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-long">
+          <span><span class="acc-k">Next 4 weeks &amp; beyond</span><span class="acc-t" id="lh"></span></span>
+          <span class="acc-viz" id="vz-long" aria-hidden="true"></span>
+          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
+        </button></h2>
+        <div class="acc-body" id="b-long" hidden>
+          <h3 class="h3">Chance of a wetter-than-normal week</h3>
+          <div class="wkhead" aria-hidden="true"><span>Week</span><span>Water vs a normal week</span><span>Wetter</span></div>
+          <div id="weeks"></div>
+          <div class="wscale" aria-hidden="true" id="wscale"></div>
+          <p class="note xp" id="wkNote"></p>
+          <h3 class="h3">NOAA’s official outlooks</h3>
+          <div id="cpc"></div>
+          <p class="note xp">From NOAA’s Climate Prediction Center: odds of a wetter, drier, warmer or colder period than normal, not amounts. “No clear signal” means the chances are equal, not that a normal period is coming.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- SCAN: how the forecast is made -->
+    <div class="ghead">
+      <h2 id="g3">Behind the forecast <small id="g3sub"></small></h2>
+    </div>
+    <div class="stack">
+      <section class="card acc" id="sec-models">
+        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-models">
+          <span><span class="acc-k">Compare models</span><span class="acc-t" id="mh"></span></span>
+          <span class="acc-viz" id="vz-models" aria-hidden="true"></span>
+          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
+        </button></h2>
+        <div class="acc-body" id="b-models" hidden>
+          <p class="sub xp">10-day total from each forecast model, with its day-by-day shape underneath.</p>
+          <div id="models"></div>
+          <p class="note xp">In last season’s backtest, ECMWF, ECMWF AI and GFS ensemble were about equally accurate at 10 days out, so the headline numbers blend all four rather than trusting one.</p>
+        </div>
+      </section>
+
       <section class="card acc method" id="sec-method">
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-method">
           <span><span class="acc-k">Reference</span><span class="acc-t">How this works</span></span>
@@ -811,8 +828,15 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
       </section>
     </div>
     <p class="footer"><span>Forecasts: Open-Meteo ensembles</span><span>Snow map: National Weather Service</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
+    <button type="button" class="a2hs-link" id="a2hsLink" hidden>Add to home screen</button>
   </div>
 </main>
+<section class="a2hs" id="a2hs" aria-label="Add to home screen" hidden>
+  <img src="icons/icon-192.png?v=3" width="48" height="48" alt="">
+  <div class="a2hs-t" id="a2hsText"></div>
+  <button type="button" class="share" id="a2hsAdd" hidden>Add</button>
+  <button type="button" class="a2hs-x" id="a2hsX" aria-label="Not now"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>
+</section>
 <div class="tip" id="tip" role="tooltip" aria-hidden="true"></div>
 
 <script>
@@ -892,7 +916,7 @@ function drawCharts(id){
   if(id==='season'){renderPack();renderSeasonChart()}
 }
 /* the button sits in the 10-day heading, so it covers that group's sections only (and not the map while it has no data) */
-function tenDay(){return ['map','days','storm','models'].filter(function(id){return !$('sec-'+id).hidden})}
+function tenDay(){return ['map','days','storm'].filter(function(id){return !$('sec-'+id).hidden})}
 function syncAllBtn(){
   var ids=tenDay(),all=ids.every(isOpen);
   $('toggleAll').textContent=all?'Collapse all':'Expand all';
@@ -943,6 +967,54 @@ window.addEventListener('online',function(){if(D&&(fromCache||!$('offline').hidd
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){if(window.console)console.warn(e)})});
 }
+
+/* ---------- add to home screen (phones and tablets) ----------
+   Android hands the page an install event, so one tap adds it. iPhone has no such thing, so show the steps.
+   Waits until someone scrolls or stays a while; closing it hides it for 60 days, and the link at the
+   bottom of the page brings it back. */
+(function(){
+  var ua=navigator.userAgent,KEY='pcsnow-a2hs',bar=$('a2hs'),link=$('a2hsLink'),ask=null,armed=false;
+  var android=/Android/.test(ua),firefox=android&&/Firefox/.test(ua);
+  var ios=!android&&(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)); // iPads say they are Macs
+  // pages opened inside another app (Instagram, Facebook...) can't be added from there
+  var inApp=/FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|Line\/|; wv\)/.test(ua)||(ios&&!/Safari\//.test(ua));
+  var installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  if(!(ios||android)||inApp||installed)return;
+  function write(){
+    var t=$('a2hsText');clear(t);
+    t.appendChild(el('b',null,'Add to your home screen'));
+    if(ios){
+      t.appendChild(document.createTextNode('Tap Share '));
+      t.insertAdjacentHTML('beforeend','<svg viewBox="0 0 16 18" aria-hidden="true"><path d="M5 7H2v10h12V7h-3M8 12V1M4.5 4.5L8 1l3.5 3.5"/></svg>');
+      t.appendChild(document.createTextNode(' (it may be under •••), then “Add to Home Screen.”'));
+    }else if(ask)t.appendChild(document.createTextNode('Opens like an app, even with no signal.'));
+    else t.appendChild(document.createTextNode('Open the browser menu, then tap “Add to Home screen.”'));
+    $('a2hsAdd').hidden=!ask;
+  }
+  function open(){write();bar.hidden=false;document.body.classList.add('a2hs-open')}
+  function close(){bar.hidden=true;document.body.classList.remove('a2hs-open')}
+  function ready(){return ios||firefox||ask}
+  function offer(){
+    if(!armed||!ready()||!bar.hidden||Date.now()-(+lsGet(KEY)||0)<60*864e5)return;
+    open();
+  }
+  function arm(){
+    if(armed||!D)return;
+    armed=true;window.removeEventListener('scroll',onScroll);offer();
+  }
+  function onScroll(){if(window.scrollY>400)arm()}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  setTimeout(arm,15000);
+  link.hidden=!ready();
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;link.hidden=false;if(!bar.hidden)write();offer()});
+  window.addEventListener('appinstalled',function(){ask=null;link.hidden=true;close()});
+  link.addEventListener('click',function(){open();$(ask?'a2hsAdd':'a2hsX').focus()});
+  $('a2hsX').addEventListener('click',function(){lsSet(KEY,Date.now());close()});
+  $('a2hsAdd').addEventListener('click',function(){
+    if(!ask)return;
+    var e=ask;ask=null;link.hidden=true;lsSet(KEY,Date.now());close();e.prompt(); // each event works once
+  });
+})();
 
 /* ---------- controls ---------- */
 function bindSeg(id,cb){
@@ -1061,7 +1133,7 @@ function renderAll(){addExplain();
 function renderForecast(){
   var f=F();
   $('hdrSub').textContent='Updated '+D.updated_label.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 ');
-  $('g1sub').textContent=(site==='summit'?'Summit, 9,715 ft':'Town, 7,000 ft');
+  $('g1sub').textContent=$('g3sub').textContent=(site==='summit'?'Summit, 9,715 ft':'Town, 7,000 ft');
   renderGlance(f);renderDays(f);renderStorm(f);renderModels(f);
 }
 
