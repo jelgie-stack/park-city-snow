@@ -485,6 +485,17 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .linkbtn:hover,.xp-btn:hover{color:var(--accent-ink)}
 .conf-tog .i{color:var(--text)}
 
+/* jump bar: what's on the page, one tap away; the underline shows where you are */
+.top .jump{display:flex;justify-content:space-between;gap:0;padding-top:0;padding-bottom:0;overflow-x:auto;scrollbar-width:none}
+.top .jump[hidden],.jump a[hidden]{display:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 6px;border-bottom:4px solid transparent;border-top:4px solid transparent;font:700 17px/1 var(--font-display);color:var(--text2);text-decoration:none;white-space:nowrap}
+.jump a:first-child{margin-left:-6px}.jump a:last-child{margin-right:-6px}
+.jump a:hover{color:var(--accent-ink)}
+.jump a[aria-current]{color:var(--text);font-weight:800;border-bottom-color:var(--accent)}
+.jump a:focus-visible{outline-offset:-2px}
+@media (max-width:350px){.jump a{font-size:15px;padding:0 4px}.jump a:first-child{margin-left:-4px}.jump a:last-child{margin-right:-4px}}
+@media (min-width:600px){.top .jump{justify-content:flex-start;gap:16px}}
 /* on the ground now: a way in to the season section */
 .ground{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(56px,120px) 18px;gap:12px;align-items:center;width:100%;min-height:44px;margin:16px 0 0;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font:400 13px/1.35 var(--font-body);text-align:left;cursor:pointer}
 .ground[hidden]{display:none}
@@ -589,6 +600,14 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
       <button type="button" data-site="town" aria-pressed="false">Town<small>7,000 ft</small></button>
     </div>
   </div>
+  <nav class="jump wrap" id="jump" aria-label="Jump to a section" hidden>
+    <a href="#sec-map" data-sec="map">Map</a>
+    <a href="#sec-days" data-sec="days">Days</a>
+    <a href="#sec-storm" data-sec="storm">Storm</a>
+    <a href="#sec-models" data-sec="models">Models</a>
+    <a href="#sec-long" data-sec="long">Long range</a>
+    <a href="#sec-season" data-sec="season">Season</a>
+  </nav>
 </header>
 
 <main class="wrap" id="main">
@@ -832,8 +851,8 @@ function showTip(lines,x,y,owner,below){
   var r=tip.getBoundingClientRect(),vw=window.innerWidth;
   var left=Math.min(Math.max(8,x-r.width/2),vw-r.width-8);
   var top;
-  if(below){top=y+10;if(top+r.height>window.innerHeight-8)top=Math.max(64,y-r.height-14)}
-  else{top=y-r.height-14;if(top<64)top=y+18}
+  if(below){top=y+10;if(top+r.height>window.innerHeight-8)top=Math.max(headH(),y-r.height-14)}
+  else{top=y-r.height-14;if(top<headH())top=y+18}
   tip.style.left=left+'px';tip.style.top=top+'px';
 }
 function hideTip(){tip.classList.remove('on');tip.setAttribute('aria-hidden','true');tipOwner=null}
@@ -1037,7 +1056,7 @@ function staleNote(k){var st=D.stale&&D.stale[k];return st?' (as of '+st.replace
 function renderAll(){addExplain();
   syncSeg('siteSeg',site);
   $('updated').textContent='Updated '+D.updated_label;var ur=$('updRef');if(ur)ur.textContent='Last: '+D.updated_label+'.';
-  renderForecast();renderMap();renderGround();renderSeasonBody();renderLong();
+  renderForecast();renderMap();renderGround();renderSeasonBody();renderLong();showJump();
 }
 function renderForecast(){
   var f=F();
@@ -1573,12 +1592,35 @@ function renderGround(){
   g.appendChild(sv('line',{x1:0,x2:120,y1:34.5,y2:34.5,stroke:'var(--ink-rule)'}));b.appendChild(g);
   var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
 }
-$('ground').addEventListener('click',function(){
-  setOpen('season',true,true);
-  var h=$('sec-season'),top=document.querySelector('.top');
-  window.scrollTo({top:h.getBoundingClientRect().top+window.scrollY-(top?top.offsetHeight:0)-8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  document.querySelector('[aria-controls="b-season"]').focus({preventScroll:true});
-});
+$('ground').addEventListener('click',function(){goTo('season')});
+/* ---------- jump bar ---------- */
+function headH(){return document.querySelector('.top').offsetHeight}
+var jumped=null; // the section just jumped to stays marked until the reader scrolls, even if it can't reach the top
+function goTo(id){
+  hideTip();setOpen(id,true,true);jumped=id;
+  window.scrollTo({top:$('sec-'+id).getBoundingClientRect().top+window.scrollY-headH(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.querySelector('[aria-controls="b-'+id+'"]').focus({preventScroll:true});
+  markJump();
+}
+function markJump(){
+  var at=null,best=-Infinity,line=headH()+40,nav=$('jump');
+  [].forEach.call(nav.children,function(a){
+    if(a.hidden)return;
+    var t=$('sec-'+a.dataset.sec).getBoundingClientRect().top;
+    if(t<=line&&t>best+1){best=t;at=a.dataset.sec} // side by side on wide screens: the first one counts
+  });
+  if($('sec-method').getBoundingClientRect().top<=line)at=null;
+  if(jumped)at=jumped;
+  [].forEach.call(nav.children,function(a){
+    var on=a.dataset.sec===at;if(on===a.hasAttribute('aria-current'))return;
+    if(on){a.setAttribute('aria-current','location');var l=a.offsetLeft-nav.offsetLeft;if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=l-(nav.clientWidth-a.offsetWidth)/2}
+    else a.removeAttribute('aria-current');
+  });
+}
+$('jump').addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();goTo(a.dataset.sec)});
+['wheel','touchmove','pointerdown','keydown'].forEach(function(t){window.addEventListener(t,function(){jumped=null},{passive:true})});
+window.addEventListener('scroll',function(){if(D)markJump()},{passive:true});
+function showJump(){$('jump').hidden=false;[].forEach.call($('jump').children,function(a){a.hidden=$('sec-'+a.dataset.sec).hidden});markJump()}
 function renderPack(){
   var r=depthRun(),p=D.season.pack,grid=$('packGrid');
   grid.hidden=!r;$('dpNote').hidden=!r;if(!r)return;
