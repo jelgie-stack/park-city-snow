@@ -515,6 +515,12 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .share:hover{background:var(--paper2)}
 .share:active{opacity:.7}
 .share svg{width:16px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+/* stacked under "on the ground now", it is another ruled row, not a lone box */
+@media (max-width:959px){
+  .sharerow{padding:0;border-bottom:1px solid var(--line)}
+  .sharerow .share{flex:1;min-height:54px;padding:0;gap:12px;border:0;font:600 15px/1.35 var(--font-body)}
+  .sharerow .share svg{width:45px;height:22px}
+}
 
 /* where it will snow: NWS squares shaded by inches, with place signs on top and the same places ranked beside */
 .wmap{position:relative}
@@ -564,6 +570,7 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
   .cl .pc{font-size:12px;letter-spacing:-.05em}
   .glance h1{font-size:28px}
   .tot .tv{font-size:44px}
+  .tot{align-content:flex-start}.tot .tk{flex-basis:100%} /* both labels under their number, so the pair lines up */
 
 }
 @media (min-width:600px){
@@ -1228,8 +1235,8 @@ function shareCard(f,st,who){
 function shareButton(st){
   var b=el('button','share');b.type='button';
   var ic=sv('svg',{viewBox:'0 0 16 18','aria-hidden':'true'});ic.appendChild(sv('path',{d:'M8 11V2M4.5 5L8 1.5 11.5 5M4 8H2v8h12V8h-2'}));b.appendChild(ic);
-  var t=el('span',null,'Share');t.setAttribute('aria-live','polite');b.appendChild(t);
-  function say(m){t.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){t.textContent='Share'},2500)}
+  var t=el('span',null,'Share this forecast');t.setAttribute('aria-live','polite');b.appendChild(t);
+  function say(m){t.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){t.textContent='Share this forecast'},2500)}
   // drawn ahead of the tap: phones only open the share sheet right after a tap, with no waiting
   var card=null,canFile=!!(navigator.share&&navigator.canShare),who=site,f=F();
   if(canFile)setTimeout(function(){if(b.isConnected)shareCard(f,st,who).then(function(x){card=x&&navigator.canShare({files:[x]})?x:null})},250);
