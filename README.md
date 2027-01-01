@@ -1,6 +1,6 @@
 # Park City Snow Outlook
 
-A one-page, phone-friendly snow outlook for Park City, Utah: **https://jelgie-stack.github.io/park-city-snow/**
+A one-page, phone-friendly snow outlook for Park City, Utah: **https://parkcitypow.com/**
 
 - **Next 15 days:** chance of snow each day (days 11–15 marked low confidence) and storm timing at the Park City Mountain summit (9,715 ft) and in town (7,000 ft), from 154 ensemble forecasts (ECMWF, ECMWF AI, GFS ensemble, Canada GEM) via [Open-Meteo](https://open-meteo.com).
 - **Where it will snow:** a map of the National Weather Service's 1.5-mile forecast squares for about the next week, with seven places from Jupiter to Kimball Junction ranked ([api.weather.gov](https://www.weather.gov/documentation/services-web-api)). Roads, resort edges and the reservoir are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
