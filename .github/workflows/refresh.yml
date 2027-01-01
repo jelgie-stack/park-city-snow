@@ -67,6 +67,11 @@ jobs:
           assert all(v is not None for m in ('swe', 'prec') for v in sf[m]['p50']), 'season projection has empty days'
           print('OK', j['updated_label'], f['summit']['storm']['day'], f['summit']['total']['p50'])
           PY
+      - name: Write the forecast text and sitemap for search engines
+        if: steps.fresh.outputs.skip != 'true'
+        # Nice to have, like the picture below: if it fails, the last text stays.
+        continue-on-error: true
+        run: python prerender.py
       - name: Draw the link preview picture
         if: steps.fresh.outputs.skip != 'true'
         # Nice to have: if it fails, the forecast still goes out with the last picture.
@@ -78,7 +83,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json share.png model_log.json
+          git add data.json share.png model_log.json index.html sitemap.xml robots.txt
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Refresh forecast data"
           # main may have moved while we built (e.g. a page change): rebase, then push.

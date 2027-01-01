@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Park City snow outlook: the next 10 days of snow at the summit and in town, storm timing, the season’s snowpack and longer-range odds.">
-<title>Park City Snow Outlook</title>
+<meta name="description" content="How much snow Park City, Utah will get in the next 10 days, at the summit and in town, day by day. Plus storm timing, a snow map and snowpack vs normal. Free, no ads.">
+<script>document.documentElement.className='js'</script>
+<title>Park City Snow Forecast: 10-Day Totals and Snowpack</title>
 <link rel="canonical" href="https://jelgie-stack.github.io/park-city-snow/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Park City Snow Outlook">
+<meta property="og:title" content="Park City Snow Forecast">
+<meta property="og:site_name" content="Park City Snow">
 <meta property="og:description" content="How much snow is coming to the summit and town over the next 10 days, and which days look biggest.">
 <meta property="og:image" content="https://jelgie-stack.github.io/park-city-snow/share.png">
 <meta property="og:image:type" content="image/png">
@@ -16,6 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Snow forecast for the next 10 days: totals for the summit and town, and inches each day.">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Park City Snow","alternateName":"Park City Snow Outlook","url":"https://jelgie-stack.github.io/park-city-snow/"}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
@@ -411,6 +414,16 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .ghead h2{font-size:28px;line-height:1}
 .ghead h2 small{font:400 13px/1.3 var(--font-body);text-transform:none;margin-top:4px}
 .h3{font-size:19px;line-height:1.05}
+/* the forecast as text, for crawlers and visitors without JavaScript (prerender.py) */
+.js #plain{display:none}
+html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
+#plain h1{font-size:34px}#plain h2{margin:24px 0 8px}#plain table{border-collapse:collapse;width:100%;max-width:640px}
+#plain caption{text-align:left;font-size:14px;color:var(--muted);padding-bottom:6px}#plain th,#plain td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+/* tip jar */
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:28px;padding:16px 0;border-top:1px solid var(--line)}
+.tipjar[hidden]{display:none}
+.tipjar h2{margin:0}.tipjar p{margin:4px 0 0;font-size:14px;color:var(--text2)}
+.tipjar .share{flex:none;text-decoration:none}
 /* model accuracy */
 .vhide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #score:not(:empty){margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
@@ -646,6 +659,17 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 </header>
 
 <main class="wrap" id="main">
+<!-- prerender:start (written by prerender.py, do not edit) -->
+<section id="plain">
+<h1>Park City snow forecast</h1>
+<p>Updated Fri Jan 1, 4:16 PM MT. Over the next 10 days (Jan 2 to Jan 11), about 28″ of snow is expected at the Park City Mountain summit (likely 17–43″) and about 15″ in town (likely 10–21″).</p>
+<h2>Snow forecast by day</h2><table><caption>Typical snow each day, with the 1-in-10 high and the chance of at least 1 inch at the summit</caption><thead><tr><th scope="col">Day</th><th scope="col">Summit</th><th scope="col">Summit high</th><th scope="col">Chance of 1″+</th><th scope="col">Town</th></tr></thead><tbody><tr><td>Sat Jan 2</td><td>7.5″</td><td>12″</td><td>100%</td><td>4″</td></tr><tr><td>Sun Jan 3</td><td>1.5″</td><td>4″</td><td>66%</td><td>0.9″</td></tr><tr><td>Mon Jan 4</td><td>3″</td><td>6″</td><td>95%</td><td>2″</td></tr><tr><td>Tue Jan 5</td><td>0.2″</td><td>3″</td><td>32%</td><td>0.1″</td></tr><tr><td>Wed Jan 6</td><td>0″</td><td>2.5″</td><td>21%</td><td>0″</td></tr><tr><td>Thu Jan 7</td><td>3.5″</td><td>8.5″</td><td>72%</td><td>1″</td></tr><tr><td>Fri Jan 8</td><td>2″</td><td>6″</td><td>66%</td><td>1″</td></tr><tr><td>Sat Jan 9</td><td>0.1″</td><td>4.5″</td><td>28%</td><td>0″</td></tr><tr><td>Sun Jan 10</td><td>1.5″</td><td>7″</td><td>61%</td><td>1″</td></tr><tr><td>Mon Jan 11</td><td>1.5″</td><td>9″</td><td>52%</td><td>0.6″</td></tr></tbody></table>
+<p>15-day total at the summit: about 40″ (likely 23–64″). Days 11–15 are low confidence.</p>
+<h2>Park City snowpack this season</h2><p>As of Jan 1, the Thaynes Canyon snow station (9,260 ft) has 42″ of snow on the ground and 9.2″ of water in the snowpack, 108% of normal for the date.</p>
+<h2>Next 4 weeks</h2><ul><li>Jan 2–Jan 8: 87% chance of more precipitation than normal</li><li>Jan 9–Jan 15: 68% chance of more precipitation than normal</li><li>Jan 16–Jan 22: 16% chance of more precipitation than normal</li><li>Jan 23–Jan 29: 39% chance of more precipitation than normal</li></ul>
+<h2>Which forecast model has been most accurate?</h2><p>It is too close to call so far this season. Average miss per day over 40 days, from forecasts made 1–3 days ahead: ECMWF 1.1″, ECMWF AI 1.1″, GFS ensemble 1.2″, Canada GEM 1.1″.</p>
+</section>
+<!-- prerender:end -->
   <div class="state" id="loading" role="status"><div class="spinner"></div>Loading the latest forecast…</div>
   <div class="state" id="error" hidden role="alert">
     <h2>Couldn’t load the forecast</h2>
@@ -852,6 +876,10 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
         </div>
       </section>
     </div>
+    <section class="tipjar" id="tipjar" aria-labelledby="tipH" hidden>
+      <div><h2 class="h3" id="tipH">Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+      <a class="share" id="tipLink" target="_blank" rel="noopener">Leave a tip</a>
+    </section>
     <p class="footer"><span>Forecasts: Open-Meteo ensembles</span><span>Snow map: National Weather Service</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
     <button type="button" class="a2hs-link" id="a2hsLink" hidden>Add to home screen</button>
   </div>
@@ -867,6 +895,8 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 <script>
 (function(){
 'use strict';
+// The tip page's address, such as https://ko-fi.com/name. Nothing shows while this is empty.
+var TIP_URL='';
 var D=null, site='summit', metric='swe', zoom='sofar';
 var $=function(id){return document.getElementById(id)};
 var NS='http://www.w3.org/2000/svg';
@@ -966,7 +996,7 @@ function load(){
   fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);fromCache=r.headers.get('X-From-Cache')==='1';return r.json()})
   .then(function(d){
     if(!d||!d.forecast||!d.forecast.summit)throw new Error('bad data');
-    D=d;$('loading').hidden=true;$('app').hidden=false;renderAll();showFreshness();if(/[?&]card\b/.test(location.search))drawCard();
+    D=d;$('loading').hidden=true;$('app').hidden=false;var pl=$('plain');if(pl)pl.remove();renderAll();showFreshness();if(/[?&]card\b/.test(location.search))drawCard();
   }).catch(function(e){
     if(window.console)console.warn(e);
     if(D){showFreshness();return}
@@ -1718,6 +1748,7 @@ function renderGround(){
   var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
 }
 $('ground').addEventListener('click',function(){goTo('season')});
+if(TIP_URL){$('tipLink').href=TIP_URL;$('tipjar').hidden=false}
 $('extLink').addEventListener('click',function(){
   goTo('days');
   var x=[].filter.call(document.querySelectorAll('.days .xsep,.dcols .xsep'),function(n){return n.offsetParent})[0];if(!x)return;
