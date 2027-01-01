@@ -556,12 +556,13 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .a2hs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 4px calc(12px + env(safe-area-inset-bottom)) 12px;background:var(--bg);border-top:2px solid var(--ink-rule)}
 .a2hs img{flex:none;width:48px;height:48px}
 .a2hs-t{flex:1;min-width:0;font-size:14px;line-height:1.35;color:var(--text2)}
-.a2hs-t b{display:block;font:800 19px/1.1 var(--font-display);color:var(--text);margin-bottom:2px}
+.a2hs-t ol{margin:4px 0 0;padding-left:18px}.a2hs-t li b{color:var(--text)}
+.a2hs-t>b{display:block;font:800 19px/1.1 var(--font-display);color:var(--text);margin-bottom:2px}
 .a2hs-t svg{width:13px;height:16px;vertical-align:-3px;margin:0 1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
 .a2hs .share{align-self:center;background:var(--ink-rule);color:var(--bg)}
 .a2hs-x{flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--text2);cursor:pointer}
 .a2hs-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;display:block;margin:auto}
-.a2hs-open .wrap#main{padding-bottom:120px}
+.a2hs-open .wrap#main{padding-bottom:170px}
 .a2hs-link{display:block;min-height:44px;margin:8px auto 0;padding:0 12px;border:0;background:transparent;color:var(--accent-ink);font-size:14px;text-decoration:underline;cursor:pointer}
 
 @media (max-width:370px){
@@ -984,12 +985,17 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     var t=$('a2hsText');clear(t);
     t.appendChild(el('b',null,'Add to your home screen'));
     if(ios){
-      t.appendChild(document.createTextNode('Tap Share '));
-      t.insertAdjacentHTML('beforeend','<svg viewBox="0 0 16 18" aria-hidden="true"><path d="M5 7H2v10h12V7h-3M8 12V1M4.5 4.5L8 1l3.5 3.5"/></svg>');
-      t.appendChild(document.createTextNode(' (it may be under •••), then “Add to Home Screen.”'));
+      // name the browser's own button: this page has a Share button too, and that one sends a picture
+      var ver=+(/Version\/(\d+)/.exec(ua)||[])[1]||0,phone=/iPhone|iPod/.test(ua);
+      var icon='<svg viewBox="0 0 16 18" role="img" aria-label="Share"><path d="M5 7H2v10h12V7h-3M8 12V1M4.5 4.5L8 1l3.5 3.5"/></svg>';
+      var first=/CriOS/.test(ua)?'Tap '+icon+' in Chrome’s address bar.':
+        !ver?'Open your browser’s own menu and tap Share '+icon+'.':
+        phone&&ver>=26?'Tap <b>•••</b> by Safari’s address bar, then Share '+icon+'.':
+        'Tap '+icon+' in Safari’s toolbar.';
+      t.insertAdjacentHTML('beforeend','<ol><li>'+first+'</li><li>Tap <b>Add to Home Screen</b>. If it’s not there, scroll down or tap View More.</li></ol>');
     }else if(ask)t.appendChild(document.createTextNode('Opens like an app, even with no signal.'));
     else t.appendChild(document.createTextNode('Open the browser menu, then tap “Add to Home screen.”'));
-    $('a2hsAdd').hidden=!ask;
+    $('a2hsAdd').hidden=ios||!ask;
   }
   function open(){write();bar.hidden=false;document.body.classList.add('a2hs-open')}
   function close(){bar.hidden=true;document.body.classList.remove('a2hs-open')}
@@ -1004,11 +1010,11 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   }
   function onScroll(){if(window.scrollY>400)arm()}
   window.addEventListener('scroll',onScroll,{passive:true});
-  setTimeout(arm,15000);
+  setTimeout(arm,5000);
   link.hidden=!ready();
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;link.hidden=false;if(!bar.hidden)write();offer()});
   window.addEventListener('appinstalled',function(){ask=null;link.hidden=true;close()});
-  link.addEventListener('click',function(){open();$(ask?'a2hsAdd':'a2hsX').focus()});
+  link.addEventListener('click',function(){open();$(ask&&!ios?'a2hsAdd':'a2hsX').focus()});
   $('a2hsX').addEventListener('click',function(){lsSet(KEY,Date.now());close()});
   $('a2hsAdd').addEventListener('click',function(){
     if(!ask)return;

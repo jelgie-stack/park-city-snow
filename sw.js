@@ -38,7 +38,8 @@ self.addEventListener('activate', function (e) {
 });
 
 function networkFirst(req, key, markCached) {
-  return fetch(req).then(function (res) {
+  // no-cache: check with the server, or an update can stay hidden for the 10 minutes browsers may reuse a page
+  return fetch(req, { cache: 'no-cache' }).then(function (res) {
     if (res && res.ok) {
       var copy = res.clone();
       caches.open(VERSION).then(function (c) { c.put(key, copy); });
