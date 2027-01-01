@@ -173,6 +173,57 @@ def station_projection(today, swe0, prec0):
     return out
 
 
+def find_storms(swe):
+    """Storms in a daily snowpack-water series, as (first, last) reading indexes: reading last - reading first is what it added.
+    Readings are taken at midnight, so snow that fell on day k first shows in reading k + 1.
+    A storm is a run of days adding 0.3"+ of water each (one quieter day in between is allowed), stretched over
+    neighbouring days that added 0.2"+, and it has to add 1" or more in all."""
+    gain = [round(b - a, 1) for a, b in zip(swe, swe[1:])]
+    runs = []
+    for k, g in enumerate(gain):
+        if g < 0.3: continue
+        if runs and k - runs[-1][1] <= 2: runs[-1][1] = k
+        else: runs.append([k, k])
+    out = []
+    for a, b in runs:
+        while a > 0 and gain[a - 1] >= 0.2: a -= 1
+        while b < len(gain) - 1 and gain[b + 1] >= 0.2: b += 1
+        if out and a <= out[-1][1]: a = out.pop()[0]
+        out.append((a, b + 1))
+    return [(a, b) for a, b in out if swe[b] - swe[a] >= 0.95]
+
+
+def snowpack_parts(cur, top=4):
+    """What the snowpack is made of: its water split between the biggest storms and the days around them.
+    Once the pack has clearly started to melt (10% below its peak) this describes the peak instead."""
+    c = cur.dropna(subset=['swe']).reset_index(drop=True)
+    swe = [float(x) for x in c.swe]
+    end = len(swe) - 1
+    peak = max(range(len(swe)), key=lambda k: (swe[k], k))
+    melting = swe[end] < 0.9 * swe[peak]
+    if melting: end = peak
+    if swe[end] <= 0: return None
+    start = max([k for k in range(end) if swe[k] <= 0], default=0)  # the last bare-ground day before this pack
+    day = lambda k: c.date[k]
+    lbl = lambda d: d.strftime('%b %-d')
+
+    def span(a, b):  # dates the snow fell, for readings a..b
+        x, y = day(a), day(b - 1)
+        return lbl(x) if x == y else f"{lbl(x)}–{y.day if x.month == y.month else lbl(y)}"
+    storms = [(a, b) for a, b in find_storms(swe[:end + 1]) if a >= start]
+    storms = sorted(sorted(storms, key=lambda r: swe[r[0]] - swe[r[1]])[:top])
+    parts, at = [], start
+    for a, b in storms + [(end, end)]:
+        if a > at:
+            parts.append(dict(label=('Before ' + lbl(day(a))) if at == start and storms else span(at, a), water=round(swe[a] - swe[at], 1), storm=False))
+        if b > a:
+            d0, d1 = c.depth[a], c.depth[b]
+            parts.append(dict(label=span(a, b), water=round(swe[b] - swe[a], 1), storm=True, start=str(day(a).date()), end=str(day(b).date()),
+                              depth=None if pd.isna(d0) or pd.isna(d1) else int(d1 - d0)))
+        at = b
+    return dict(label=lbl(day(end)), total=round(swe[end], 1), melting=melting, parts=[p for p in parts if p['water'] > 0])
+
+
 def season(today):
     wy = today.year + 1 if today.month >= 10 else today.year
     s0 = dt.date(wy - 1, 10, 1)
@@ -193,8 +244,12 @@ def season(today):
         weeks = weekly_outlook(today, med)
     except Exception as e:
         print('weekly outlook failed', e); weeks = []
+    try:
+        pack = snowpack_parts(cur)
+    except Exception as e:
+        print('snowpack parts failed', e); pack = None
     return dict(
-        weeks=weeks,
+        weeks=weeks, pack=pack,
         forecast=dict(start_index=i, note='10-day ensemble projection from today; melt ignored', **proj),
         station='Thaynes Canyon SNOTEL', elev_ft=9260, water_year=f'{wy - 1}–{str(wy)[2:]}',
         day_index=i,
@@ -206,7 +261,8 @@ def season(today):
                    swe_2223=float(y23.swe.iloc[i]), prec_2223=float(y23.prec.iloc[i]), depth_2223=None if pd.isna(y23.depth.iloc[i]) else int(y23.depth.iloc[i])),
         peaks=dict(median=dict(swe=float(peak_med), label=lbl(med.date[med.swe_med.idxmax()])),
                    y2223=dict(swe=float(peak23), label=lbl(y23.date[y23.swe.idxmax()]))),
-        series=dict(labels=[lbl(d) for d in med.date],
+        series=dict(labels=[lbl(d) for d in med.date], start=str(s0),
+                    depth=dict(this=[None if pd.isna(x) else int(x) for x in cur.depth]),
                     swe=dict(this=clean(cur.swe), median=clean(med.swe_med), y2223=clean(y23.swe[:n])),
                     prec=dict(this=clean(cur.prec), median=clean(med.prec_med), y2223=clean(y23.prec[:n]))))
 
