@@ -2,8 +2,8 @@
    so the app still opens with no signal (e.g. on the mountain).
    - Page and data.json: network first, saved copy when offline.
    - Icons and manifest: saved copy first (they rarely change).
-   Bump VERSION when the list of static files changes. */
-var VERSION = 'pcsnow-v2';
+   Bump VERSION when a static file or this list changes. */
+var VERSION = 'pcsnow-v3';
 var STATIC = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ var STATIC = [
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
   'fonts/barlow-400.woff2',
@@ -23,7 +24,7 @@ var STATIC = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(VERSION)
-      .then(function (c) { return c.addAll(STATIC).then(function () { return c.add('data.json').catch(function () {}); }); })
+      .then(function (c) { return c.addAll(STATIC.map(function (u) { return new Request(u, { cache: 'reload' }); })).then(function () { return c.add('data.json').catch(function () {}); }); })
       .then(function () { return self.skipWaiting(); })
   );
 });
