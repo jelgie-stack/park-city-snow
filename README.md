@@ -18,8 +18,9 @@ The Share button sends a link to the page. Messaging apps show `share.png`, a pi
 - `fonts/`: Barlow and Barlow Condensed (SIL Open Font License, see `fonts/OFL.txt`), served from the site so they work offline.
 - `build.py`: pulls the data and writes `data.json`.
 - `model_log.json`: each day's 1–3 day summit forecast from every model this season. `build.py` adds to it and scores it against the Thaynes Canyon station for the model accuracy table.
+- `prerender.py`: writes the latest forecast into `index.html` as text, for search engines and visitors without JavaScript, and updates `sitemap.xml` and `robots.txt`. The site's address is set by the canonical link in `index.html`.
 - `preview.py`: saves `share.png` by opening `index.html?card` in headless Chrome. If it fails, the refresh still goes ahead with the last picture.
-- `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json`, `share.png` and `model_log.json`. GitHub Pages serves the result.
+- `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json`, `share.png`, `model_log.json`, page text and sitemap. GitHub Pages serves the result.
 
 Run it locally:
 

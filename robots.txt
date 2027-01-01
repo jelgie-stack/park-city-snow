@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jelgie-stack.github.io/park-city-snow/sitemap.xml
