@@ -551,6 +551,59 @@ def where_it_falls(today):
                 squares=[dict(q=s['q'], e=s['e'], s=[round(s['days'][d][0], 1) for d in days]) for s in sq])
 
 
+# ---------- snow on the ground (NOAA SNODAS, a daily 1 km model of the snowpack, corrected with station readings) ----------
+SNODAS = 'https://noaadata.apps.nsidc.org/NOAA/G02158/masked/'
+SN_SHAPE, SN_WEST, SN_NORTH, SN_PER_DEG = (3351, 6935), -124.7333333, 52.875, 120   # its grid: 120 squares to a degree
+MAP_FRAME = (-111.625, -111.415, 40.585, 40.745)                                       # same as the page's map
+THAYNES = (40.623, -111.533)
+
+
+def snodas_depth(day):
+    """The whole country's snow depth in mm for one day (about 11 PM Mountain the night before). None if it isn't out yet."""
+    import gzip, tarfile, time
+    url = f"{SNODAS}{day:%Y}/{day:%m_%b}/SNODAS_{day:%Y%m%d}.tar"
+    for i in range(3):
+        try:
+            r = requests.get(url, timeout=(10, 60))
+            if r.status_code == 404: return None
+            if r.ok:
+                with tarfile.open(fileobj=io.BytesIO(r.content)) as tar:
+                    m = next(n for n in tar.getnames() if 'ssmv11036' in n and n.endswith('.dat.gz'))
+                    return np.frombuffer(gzip.decompress(tar.extractfile(m).read()), '>i2').reshape(SN_SHAPE)
+            print(f'fetch {url} -> HTTP {r.status_code}', file=sys.stderr)
+        except requests.RequestException as e:
+            print(f'fetch {url} -> {e}', file=sys.stderr)
+        time.sleep(3 * (i + 1))
+    raise RuntimeError('fetch failed: ' + url)
+
+
+def on_the_ground(today, prev, series):
+    """Snow depth in inches for each SNODAS square in the map frame, by row from the northwest. The file is 18 MB and comes
+    out once a day, so a day we already have is kept. None when nothing from the last three days can be had."""
+    for back in range(3):
+        day = today - dt.timedelta(days=back)
+        if prev and prev.get('day') == str(day): return prev
+        try: g = snodas_depth(day)
+        except Exception as e:
+            print('snow depth map:', e, file=sys.stderr)
+            return prev if prev and prev['day'] >= str(today - dt.timedelta(days=3)) else None
+        if g is None: continue
+        w, e, s, n = MAP_FRAME
+        col = lambda lon: int((lon - SN_WEST) * SN_PER_DEG)
+        row = lambda lat: int((SN_NORTH - lat) * SN_PER_DEG)
+        c0, r0 = col(w), row(n)
+        cut = g[r0:row(s) + 1, c0:col(e) + 1]
+        if (cut < 0).any() or (cut > 20000).any(): raise RuntimeError('snow depth map has gaps')
+        out = dict(day=str(day), west=round(SN_WEST + c0 / SN_PER_DEG, 5), north=round(SN_NORTH - r0 / SN_PER_DEG, 5), per_deg=SN_PER_DEG,
+                   cols=cut.shape[1], depth=[int(round(v / 25.4)) for v in cut.ravel()])
+        # the same spot and night at the snow station, so the page can say how close the estimate is
+        try: real = series['depth']['this'][(day - dt.date.fromisoformat(series['start'][:10])).days]
+        except (KeyError, IndexError, TypeError): real = None
+        if real is not None: out['station'] = dict(est=int(round(g[row(THAYNES[0]), col(THAYNES[1])] / 25.4)), real=int(round(real)))
+        return out
+    return None
+
+
 def main():
     now = pd.Timestamp.now(tz=TZ)
     today = now.date()
@@ -604,6 +657,11 @@ def main():
             data['where'] = prev['where']
         else:
             print('where failed', e, file=sys.stderr)
+    try:
+        data['ground'] = on_the_ground(today, prev.get('ground'), data['season'].get('series') or {})
+    except Exception as e:
+        print('snow depth map failed', e, file=sys.stderr)
+        data['ground'] = None
     try:
         add_trends(data, now)
     except Exception as e:

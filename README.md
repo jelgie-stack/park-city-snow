@@ -3,7 +3,7 @@
 A one-page, phone-friendly snow outlook for Park City, Utah: **https://parkcitypow.com/**
 
 - **Next 15 days:** chance of snow each day (days 11–15 marked low confidence) and storm timing at the Park City Mountain summit (9,715 ft) and in town (7,000 ft), from 154 ensemble forecasts (ECMWF, ECMWF AI, GFS ensemble, Canada GEM) via [Open-Meteo](https://open-meteo.com).
-- **Where it will snow:** a map of the National Weather Service's 1.5-mile forecast squares for about the next week, with seven places from Jupiter to Kimball Junction ranked ([api.weather.gov](https://www.weather.gov/documentation/services-web-api)). Roads, resort edges and the reservoir are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- **Where it will snow:** a map of the National Weather Service's 1.5-mile forecast squares for about the next week, with seven places from Jupiter to Kimball Junction ranked ([api.weather.gov](https://www.weather.gov/documentation/services-web-api)). A switch shows estimated snow depth on the ground instead, from NOAA's daily [SNODAS](https://nsidc.org/data/g02158) model (about 0.6-mile squares). Roads, resort edges and the reservoir are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - **This season:** Thaynes Canyon SNOTEL snowpack vs the 1991–2020 normal and the 2022–23 record year, with a 10-day projection ([NRCS](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814)).
 - **Snow on the ground:** daily snow depth at the same station, and how much of the snowpack’s water each of the biggest storms brought.
 - **Trends:** arrows show how the forecast has moved since about a day earlier, using past `data.json` commits.
@@ -13,7 +13,7 @@ The Share button sends a link to the page. Messaging apps show `share.png`, a pi
 
 ## How it works
 
-- `index.html`: the page (vanilla JS, no dependencies). It reads `data.json`. Google Analytics (`GA_ID`) counts page views, Share and tip-link clicks, sections seen and opened (`section_view`, `section_open`) and clicks to the data pages (`data_link_click`) on parkcitypow.com only, with no analytics cookies in the EEA, UK or Switzerland.
+- `index.html`: the page (vanilla JS, no dependencies). It reads `data.json`. Google Analytics (`GA_ID`) counts page views, Share and tip-link clicks, sections seen and opened (`section_view`, `section_open`), switches of the snow map (`map_view`) and clicks to the data pages (`data_link_click`) on parkcitypow.com only, with no analytics cookies in the EEA, UK or Switzerland.
 - `count.js`: the same counts for the data pages, plus clicks back to the forecast (`forecast_link_click`). Each data page loads it. The details sent (`section`, `place`, `target`) need custom dimensions in Google Analytics to show in reports.
 - `sw.js`: service worker that saves the page and the last `data.json`, so the app still opens offline and says so. Bump `VERSION` in it if you add static files.
 - `fonts/`: Barlow and Barlow Condensed (SIL Open Font License, see `fonts/OFL.txt`), served from the site so they work offline.
