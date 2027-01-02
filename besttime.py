@@ -24,9 +24,9 @@ SHEETS = ['1uJrkkmtuF1iwhbDiCP31X4pGbTiv8yJ1Q7prXyTxya4', '1fY2-2js4qjY2PuEdy48x
           '1S3Ah2Qj7nObAQ3B5IT2Vi49CQDJkfj1jwO8-fBU3a2Y', '1SHGRaOZfBJmCjOMnbp0r2PaTxkwBo7iyUj3a1y9j7OM',
           '1YGtU_NlKSPI5jOl8kSIeQiqb5lh5xr6431xXVYk2fSI', '19SCDgp7Sh4boJbSSh4ONVqS9Zff8TVXjXxcgmYpLlhA',
           '1EWZkg9pg7Xrw9Cz1CyuWyNPbyruvNxuiLhiDYnITLU8', '15I8iy2_koM96rxy4ZZe5cRVUm8qgaOg39esyKvRpBtE']
-# the ones that get a button on the chart, with a shorter name
-BUTTONS = {'Early December': 'Early Dec', 'Christmas and New Year': 'Christmas', 'Mid to late January': 'Late Jan',
-           'Around Presidents’ Day': 'Presidents’ Day', 'Mid-March': 'Mid-March', 'Mid-April': 'Mid-April'}
+# the buttons above the chart, in season order, as week numbers. The best weeks go in before Spring break.
+BUTTONS = [['Thanksgiving', 1, 1], ['Early Dec', 2, 3], ['Christmas', 5, 6], ['MLK Day', 9, 9], ['Late Jan', 10, 10],
+           ['Presidents’ Day', 13, 13], ['Spring break', 16, 17], ['Mid-April', 21, 21]]
 PANDEMIC = (2020, 2021)          # road counts from these winters say nothing about a normal one
 FIRST, WEEKS = 1998, 23          # first winter with depth; weeks run from Nov 15 to Apr 24
 DEEP, BIG, MILD = 40, 6, 35      # inches on the ground; inches deeper in a day; a typical high (F) that keeps snow wintry
@@ -55,14 +55,25 @@ def readings(a, b):
 
 def season(y, r):
     """One winter, day by day: depth, whether the snow got BIG deeper, high and low"""
-    none = (None,) * 4; depth, big, hi, lo = [], [], [], []
+    none = (None,) * 4; depth, big, gap, hi, lo = [], [], [], [], []      # gap: days with a missing reading, so no way to tell
     for k, d in enumerate(days(y)):
         a, b = r.get(d, none), r.get(d + DAY, none)
         depth.append(None if a[0] is None else int(a[0]))
         # the water must rise too, or it is wind or a bad reading
-        if None not in (a[0], a[1], b[0], b[1]) and b[0] - a[0] >= BIG and b[1] - a[1] >= .15: big.append(k)
+        if None in (a[0], a[1], b[0], b[1]): gap.append(k)
+        elif b[0] - a[0] >= BIG and b[1] - a[1] >= .15: big.append(k)
         hi.append(a[2]); lo.append(a[3])
-    return dict(y=y, name=name(y), depth=depth, big=big, hi=hi, lo=lo)
+    return dict(y=y, name=name(y), depth=depth, big=big, gap=gap, hi=hi, lo=lo)
+
+
+def history(rows, a, b):
+    """Weeks a to b as one stretch of dates, winter by winter: how many winters had a powder day in it, and how deep the
+    snow averaged in the middle, leanest and deepest winter. A winter with a gap in those dates is left out of the powder count."""
+    i, j = a * 7, b * 7 + 7; inside = lambda v: any(i <= k < j for k in v)
+    known = [p for p in rows if not inside(p['gap'])]
+    cut = [[v for v in p['depth'][i:j] if v is not None] for p in rows]
+    deep = [statistics.mean(v) for v in cut if len(v) > (j - i) / 2]
+    return dict(depth=half(statistics.median(deep)), lean=half(min(deep)), most=half(max(deep)), pow=sum(inside(p['big']) for p in known), of=len(known))
 
 
 def week(rows, w, traffic):
@@ -70,8 +81,9 @@ def week(rows, w, traffic):
     cut = lambda p, k: [v for v in p[k][w * 7:w * 7 + 7] if v is not None]
     deep = [statistics.mean(cut(p, 'depth')) for p in rows if len(cut(p, 'depth')) > 3]
     med = lambda k: statistics.median(v for p in rows for v in cut(p, k))
-    return dict(depth=half(statistics.median(deep)), sure=round(sum(v >= DEEP for v in deep) / len(deep), 3),
-                big=round(sum(any(w * 7 <= k < w * 7 + 7 for k in p['big']) for p in rows) / len(rows), 3),
+    h = history(rows, w, w)
+    return dict(depth=h['depth'], sure=round(sum(v >= DEEP for v in deep) / len(deep), 3),
+                big=round(h['pow'] / h['of'], 3),
                 hi=half(med('hi')), lo=half(med('lo')), cars=traffic['weeks'][w])
 
 
@@ -105,9 +117,9 @@ def window(weeks):
 
 
 def pool(rows, weeks, a, b):
-    """Several weeks as one: odds are per week, the rest is the middle"""
+    """Several weeks as one: depth is for the whole stretch, the rest is the average week"""
     s = weeks[a:b + 1]; n = len(s); mean = lambda k: sum(x[k] for x in s) / n
-    return dict(depth=half(mean('depth')), sure=mean('sure'), big=mean('big'), hi=half(mean('hi')), lo=half(mean('lo')), cars=mean('cars'))
+    return dict(depth=history(rows, a, b)['depth'], sure=mean('sure'), big=mean('big'), hi=half(mean('hi')), lo=half(mean('lo')), cars=mean('cars'))
 
 
 def main():
@@ -124,12 +136,14 @@ def main():
         short = [p['name'] for p in past if sum(v is None for v in p['depth']) > 10]
         if short: sys.exit(f'winters with missing days: {short}; nothing written')
         weeks = [week(past, w, road) for w in range(WEEKS)]
-        rows = [dict(name=p['name'], depth=p['depth'], big=p['big']) for p in past]
+        rows = [dict(name=p['name'], depth=p['depth'], big=p['big'], gap=p['gap']) for p in past]
     else:
         rows = old['winters']; weeks = [dict(x, cars=c) for x, c in zip(old['weeks'], road['weeks'])]
     now = season(this, r)
     a, b = window(weeks)
-    d = dict(this=this, window=[a, b], deep=DEEP, picks=[['Best weeks', a, b]] + [[BUTTONS[n], t[0], t[-1]] for n, t in TRIPS if n in BUTTONS], weeks=weeks, winters=rows, now=dict(name=now['name'], depth=now['depth'], big=now['big']))
+    picks = BUTTONS[:6] + [['Best weeks', a, b]] + BUTTONS[6:]
+    past = {f'{x}-{y}': history(rows, x, y) for x, y in [(w, w) for w in range(WEEKS)] + [p[1:] for p in picks]}      # the summary above the chart
+    d = dict(this=this, window=[a, b], deep=DEEP, picks=picks, past=past, weeks=weeks, winters=rows, now=dict(name=now['name'], depth=now['depth'], big=now['big']))
 
     page_path = os.path.join(ROOT, 'index.html')
     page = open(page_path, encoding='utf-8').read()
@@ -157,7 +171,7 @@ def answer(rows, weeks, a, b):
             + tile('Snow depth', 'typical', f'{w["depth"]}″', f'vs. {xm["depth"]}″ in Christmas week')
             + tile('Deep snow', f'{DEEP}″ or more', f'{pct:.0f}%', 'of those weeks')
             + tile('High', 'typical', f'{w["hi"]}°', f'low of {w["lo"]}°')
-            + tile('Powder', f'a day with {BIG}″ or more', f'{100 * w["big"]:.0f}%', 'of weeks had one') + '</ul>')
+            + tile('Powder', f'a day with {BIG}″ or more', f'{100 * w["big"]:.0f}%', 'in any one week') + '</ul>')
 
 
 def facts(rows, weeks, road, a, b):
@@ -168,7 +182,7 @@ def facts(rows, weeks, road, a, b):
         out += (f'<tr{best}><th scope="row">{label}<small>{span(i, j)}</small></th><td>{t["depth"]}″</td><td>{100 * t["sure"]:.0f}%</td>'
                 f'<td>{100 * t["big"]:.0f}%</td><td>{t["hi"]}°</td><td>{cars(t["cars"])}</td></tr>')
     trips = ('<div class="scroll" tabindex="0" role="region" aria-label="Popular trips compared"><table class="trips"><thead><tr><th scope="col">Trip</th><th scope="col">Depth</th>'
-             f'<th scope="col">{DEEP}″ deep</th><th scope="col">{BIG}″ day</th><th scope="col">High</th><th scope="col">Traffic</th></tr></thead><tbody>{out}</tbody></table></div>')
+             f'<th scope="col">{DEEP}″ deep</th><th scope="col">{BIG}″ day in a week</th><th scope="col">High</th><th scope="col">Traffic</th></tr></thead><tbody>{out}</tbody></table></div>')
 
     ski = range(2, 22)                                         # December to mid-April, when lifts usually run
     deepest = max(ski, key=lambda w: weeks[w]['depth']); coldest = min(ski, key=lambda w: weeks[w]['hi'])
@@ -187,7 +201,7 @@ def facts(rows, weeks, road, a, b):
 </section>
 <section>
 <h2>Compare popular trips</h2>
-<p class="sub">“{DEEP}″ deep” is the share of winters with at least that much on the ground. “{BIG}″ day” is the share that got a powder day in a given week. Traffic is compared with the busiest week on the main road into town.</p>
+<p class="sub">“{DEEP}″ deep” is the share of winters with at least that much on the ground. “{BIG}″ day in a week” is the share that got a powder day in any one week, so a two-week trip has better odds. Traffic is compared with the busiest week on the main road into town.</p>
 {trips}
 </section>
 <section>
