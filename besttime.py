@@ -129,7 +129,7 @@ def main():
     this = winter(today)
     road = json.load(open(os.path.join(ROOT, 'traffic.json'), encoding='utf-8'))
     old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) and '--all' not in sys.argv else {}
-    full = old.get('this') != this
+    full = old.get('this') != this or 'gap' not in old['winters'][0]      # a new winter, or a file from before gaps were kept
     r = readings(f'{FIRST - 1}-11-01' if full else f'{this - 1}-10-01', today)
     if full:
         past = [season(y, r) for y in range(FIRST, this)]
