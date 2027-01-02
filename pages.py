@@ -219,7 +219,15 @@ def models():
     return svg(out)
 
 
-PICTURES = {'snow-forecast-models': models, 'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt, 'slc-flight-delays': planes}
+def warmer():
+    d = data('park-city-vs-salt-lake-city-weather')['days'][-20:]; h = 138 / len(d); out = ''
+    for i, r in enumerate(reversed(d)):
+        out += f'<rect x="0" y="{i * h:.1f}" width="320" height="{h - 1.5:.1f}" style="fill:var(--link);opacity:.15"/>'
+        out += ''.join(f'<rect x="{k * 320 / 90:.1f}" y="{i * h:.1f}" width="3.6" height="{h - 1.5:.1f}"/>' for k, v in enumerate(r) if v)
+    return svg(f'<g class="nino" style="stroke:none">{out}</g>')
+
+
+PICTURES = {'snow-forecast-models': models, 'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt, 'slc-flight-delays': planes, 'park-city-vs-salt-lake-city-weather': warmer}
 
 
 def hub(d):
