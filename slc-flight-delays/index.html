@@ -81,6 +81,8 @@ footer p{max-width:74ch;margin:0 0 10px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:599px){.bars tbody th{width:7.6em}}
 @media (min-width:860px){.ways{grid-template-columns:1fr 1fr}.way p{min-height:4.5em}.heat{font-size:14px}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}}
 </style>
 </head>
 <body>
