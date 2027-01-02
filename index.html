@@ -742,8 +742,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
         <div class="acc-body" id="b-map" hidden>
           <p class="sub" id="wSub"></p>
           <div class="controls" id="wCtl"><div class="seg small" role="group" aria-label="What the map shows" id="wMode" hidden>
-            <button type="button" data-v="fc" aria-pressed="true">Forecast</button>
-            <button type="button" data-v="now" aria-pressed="false">On the ground</button>
+            <button type="button" data-v="now" aria-pressed="true">On the ground</button>
+            <button type="button" data-v="fc" aria-pressed="false">Forecast</button>
           </div><div class="seg small" role="group" aria-label="Period shown on the map" id="wSeg"></div></div>
           <div class="wgrid" id="wGrid">
             <div>
@@ -1443,7 +1443,7 @@ var WM={w:1593,h:1600,x:function(lon){return (lon+111.625)*7585.7},y:function(la
   road:'M609 205l9 -27M617 178l-8 27M613 509l-2 -51 -17 -63 14 -64 1 -126M613 509l0 66 8 14 22 13M643 602l-27 -24 -3 -69M758 672l-115 -70M758 672l25 16M783 688l-23 -15 -2 -1M803 706l-20 -18M803 706l13 23M816 729l-4 -11 -9 -12M816 730l0 -1M816 730l10 25M826 755l-7 -19 -3 -6M984 988l-40 -46 -19 -57 -26 0 -20 -37 -20 -9 -33 -84M984 988l1 6M988 994l-4 -6M876 847l57 -19 63 -55 82 -10 85 -36 18 -19 33 -78 43 -21 46 20 120 15 27 12 53 81 55 47 58 108M446 -30l133 183 69 43 113 37 20 3 38 -10 293 -180 52 -43 7 -33M1163 -30l-35 55 -26 25 -287 175 -35 8 -124 -36 -70 -41 -137 -186M967 136l-1 -2M967 136l168 290 41 85 51 91 12 45 33 251 35 140 35 90 57 72 29 62 39 61 19 49 -2 35 -52 96 -6 18 4 109M1432 1630l-3 -108 57 -114 1 -39 -18 -49 -38 -58 -32 -66 -55 -69 -33 -83 -36 -143 -33 -255 -12 -46 -93 -176 -170 -288',
   resorts:'M826 1209l-12 37 -72 72 -10 21 -84 -12 -48 24 -55 11 -11 -18 -59 -10 -8 -12 19 -24 4 -28 -2 -255 -64 0 -61 -36 -5 -21 -47 -27 -7 -11 19 -27 -48 -21 -52 0 -11 -37 27 -69 -19 -30 -9 -50 2 -129 -25 -28 42 -49 9 -19 20 -7 28 8 27 24 93 53 126 4 2 -34 33 -2 20 9 1 34 20 6 2 20 15 18 -16 8 -4 15 -55 28 5 86 31 35 22 42 7 42 -11 11 13 33 22 16 29 -6 -38 71 59 33 42 -85 22 -17 36 0 8 -38 13 -5 17 6 5 17 -9 17 20 26 32 -19 4 32 8 -2 40 45 21 5 12 -15 -9 17 10 25 -26 16 -23 45 -49 60 -8 22 -30 26 0 23zM1072 1103l10 -50 20 -4 -4 -7 11 -1 -2 -18 11 0 -1 43 8 6 53 -37 31 0 26 26 35 -16 26 26 19 9 6 12 -2 13 -38 15 15 16 55 17 83 159 -44 107 -148 211 -175 0 -63 -171 -103 -82 -54 -18 -25 16 -91 -23 11 -34 72 -72 12 -37 12 -7 35 12 14 -11 32 9 35 -21 12 31 45 25 29 -11 14 -42 0 -35 -25 -33 5 -6 18 2 20 -19z',
   lake:'M1614 1466l-13 15 -8 -7 -25 9 -85 -42 20 0 2 -24 10 -15 -14 -24 9 -12 -13 -18 7 -9 -3 -11 8 -7 -10 -9 1 -12 -18 -11 5 -5 -4 -11 31 -3 29 12 13 -21 4 11 15 3 13 -42 14 18 -7 -23 -26 -13 -43 7 11 -10 -21 -15 25 -7 3 -13 8 -3 4 -23 -41 15 14 -13 5 -16 -36 7 8 -11 -60 -11 51 -6 1 -6 -50 -13 28 -20 47 -1 0 -16 -8 -5 -47 8 -29 -10 17 -3 24 -20 3 -10 -7 -8 6 -2 -9 -10 21 -7 -3 -15 10 2 0 -10 8 -1 24 -42 -3 -12 6 -14 20 -19 7 18 11 -4 0 29 7 1 11 46 10 7 -8 15 -1 22 13 23 10 5 -2 422z'};
-var W_STEPS=[1,3,6,10,15,20], W_SIDE={'Jupiter':'l','Deer Valley East':'t'}, wDay='all', wMode='fc', wDry=false;
+var W_STEPS=[1,3,6,10,15,20], W_SIDE={'Jupiter':'l','Deer Valley East':'t'}, wDay='all', wMode='now', wDry=false, wFc=null; // opens on the ground; with no depth data it shows the forecast
 var G_STEPS=[1,12,24,36,60,90]; // inches on the ground; one scale all winter, so maps from different weeks compare
 function wNow(){return wMode==='now'&&!!D.ground}
 function gAt(lon,lat){var G=D.ground,c=Math.floor((lon-G.west)*G.per_deg),r=Math.floor((G.north-lat)*G.per_deg);return G.depth[r*G.cols+c]}
@@ -1460,8 +1460,7 @@ function renderMap(){
   sec.hidden=!(W&&W.days.length>=3);syncAllBtn();if(sec.hidden)return;
   wDay='all';
   var n=W.days.length,end=fmtRangeDate(W.days[n-1]),pl=wPlaces(),hi=pl[0],lo=pl[pl.length-1],dry=hi.v<0.5;
-  $('wh').textContent=nb(dry?'Little or no snow anywhere through '+end:hi.n+' '+inch(hi.v)+', '+lo.n+' '+inch(lo.v)+' by '+end)+staleNote('where');
-  setViz('map',miniBars(pl.map(function(p){return p.v}),Math.max(hi.v,1),function(i){return i===0}));
+  wFc={t:nb(dry?'Little or no snow anywhere through '+end:hi.n+' '+inch(hi.v)+', '+lo.n+' '+inch(lo.v)+' by '+end)+staleNote('where'),v:pl.map(function(p){return p.v})};
   wDry=dry;
   // the whole period, plus up to three days that bring the most
   var tot=W.days.map(function(d,i){return {d:d,i:i,v:W.places.reduce(function(a,p){return a+W.squares[p.c].s[i]},0)/W.places.length,m:Math.max.apply(null,W.places.map(function(p){return W.squares[p.c].s[i]}))}});
@@ -1474,6 +1473,9 @@ function renderMap(){
 // everything around the map that depends on the Forecast / On the ground switch
 function syncMapMode(){
   var G=D.ground,now=wNow(),st=G&&G.station;
+  var pl=now?wPlaces(true):null,lo=pl&&pl[pl.length-1],vals=now?pl.map(function(p){return p.v}):wFc.v;
+  $('wh').textContent=now?nb(pl[0].v<1?'No snow on the ground':pl[0].n+' '+pl[0].v+'″, '+lo.n+' '+lo.v+'″ on the ground'):wFc.t; // the headline says what the map shows
+  setViz('map',miniBars(vals,Math.max(vals[0],1),function(i){return i===0}));
   $('wMode').hidden=!G;syncSeg('wMode',now?'now':'fc');
   $('wSeg').hidden=now||wDry;$('wCtl').hidden=!G&&wDry;$('wGrid').hidden=wDry&&!now;
   $('wNoteNow').hidden=!now;$('wNoteFc').hidden=now;
