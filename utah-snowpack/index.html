@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Utah Snowpack Today: Map, Levels and Every Winter Since 1981</title>
+<meta name="description" content="See Utah’s snowpack today against every winter since 1980–81, with a map of every SNOTEL station and levels for 15 regions and Park City. Updated daily.">
+<link rel="canonical" href="https://parkcitypow.com/utah-snowpack/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="Utah snowpack vs. every winter since 1981">
+<meta property="og:description" content="Pick a winter or a region and see how this year compares.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the home page and snow-totals/: white paper, cold ink, square corners, 2px rules.
+   --p0 to --p4 run from far below normal to far above it. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--land:#eceff5;--link:#1f50f5;--focus:#df2321;--past:#a3b5ea;
+  --p0:#8f2d04;--p1:#d96f22;--p2:#838b97;--p3:#527bf7;--p4:#122a8f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--land:#14181f;--link:#86acff;--focus:#ff4a3d;--past:#2b4287;
+  --p0:#ff8a4c;--p1:#b8602f;--p2:#6b7380;--p3:#5d83f5;--p4:#b9cdff}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:24ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+#chart{border:0;padding:0;margin:0;scroll-margin-top:12px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul,ol{list-style:none;padding:0;margin:0}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px}
+.picks label{font-size:14px;color:var(--muted);min-width:0}
+select{display:block;width:100%;height:46px;margin-top:3px;padding:0 30px 0 10px;border:2px solid var(--text);border-radius:0;font:600 16px var(--body);color:var(--text);
+  -webkit-appearance:none;appearance:none;background:linear-gradient(45deg,transparent 50%,var(--text) 50%) calc(100% - 17px) 18px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--text) 50%) calc(100% - 11px) 18px/6px 6px no-repeat,var(--bg);text-overflow:ellipsis}
+.pick{display:inline-flex;margin-top:8px;border:2px solid var(--text)}
+.pick button{font:800 18px/1 var(--display);min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
+.pick button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.read{min-height:52px;margin:12px 0 4px;font-size:16px;line-height:1.4;color:var(--text2);max-width:74ch}
+.read b{font:800 22px/1.1 var(--display);color:var(--text);margin-right:8px}
+.plot svg{display:block;width:100%;touch-action:pan-y;outline-offset:3px}
+#lines svg{cursor:crosshair}#dots svg{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus)}
+svg text{font-family:var(--body);font-size:13px;fill:var(--muted)}
+svg .strong{fill:var(--text);font-weight:600}
+svg .big{font:800 20px var(--display);fill:var(--text)}
+.past{fill:none;stroke:var(--past);stroke-width:1.2;opacity:.75}
+.edge{fill:none;stroke:var(--muted);stroke-width:1.8}
+.normal{fill:none;stroke:var(--text);stroke-width:1.6;stroke-dasharray:5 4}
+.sel{fill:none;stroke:var(--text);stroke-width:3;stroke-linejoin:round}
+.now{fill:none;stroke:var(--link);stroke-width:4.5;stroke-linejoin:round}
+.halo{fill:none;stroke:var(--bg);stroke-width:8;stroke-linejoin:round}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted);margin:6px 0 10px}
+.key svg{width:24px;height:8px;margin-right:6px;vertical-align:middle;display:inline-block}
+.parts{display:grid;gap:22px}
+#dots{max-width:520px}
+.land{fill:var(--land);stroke:var(--muted);stroke-width:1}
+.scale{display:flex;gap:2px;margin:12px 0 4px;max-width:520px}
+.scale li{flex:1;border-top:10px solid var(--c);padding-top:3px;font-size:13px;color:var(--muted);white-space:nowrap}
+.bars li{display:grid;grid-template-columns:minmax(0,9.4em) 1fr 3em 3.2em;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.bars a{padding:10px 0;line-height:1.25;font-weight:600}
+.bars i{position:relative;height:16px;background:linear-gradient(var(--text),var(--text)) 50% 0/2px 100% no-repeat}
+.bars i::after{content:"";position:absolute;top:0;bottom:0;left:var(--a);width:var(--w);background:var(--p2)}
+.bars .lo::after{background:var(--p1)}.bars .hi::after{background:var(--p3)}
+.bars b{font:800 20px/1 var(--display);text-align:right}.bars small{font-size:15px;color:var(--muted);text-align:right}
+.two{display:grid;gap:20px;max-width:900px}
+.two h3{font:600 16px/1.3 var(--body);margin:0 0 2px}
+.two li{display:grid;grid-template-columns:3.1em 1fr auto;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.two b{font:800 24px/1.1 var(--display)}.two small{font-size:15px;color:var(--muted)}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+.all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:640px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}.this td{font-weight:600}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+html:not(.js) .needs-js{display:none}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}.two{grid-template-columns:1fr 1fr;gap:40px}
+  .bars li{grid-template-columns:minmax(0,15em) 1fr 3em 3.2em}}
+@media (min-width:960px){h1{font-size:84px}.parts{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}.bars li{grid-template-columns:minmax(0,14em) 1fr 3em 3.2em}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>Utah snowpack vs. every winter since 1981</h1>
+<!-- now:start (written by utahsnowpack.py, do not edit) -->
+<p class="lede">On Jan 1, the snow in Utah’s mountains holds 5.4″ of water on average, 5% less than normal for the date. That’s more than 21 of the past 46 winters.</p>
+<!-- now:end -->
+
+<section id="chart" class="needs-js">
+<div class="picks"><label>Place<select id="place"></select></label><label>Compare with<select id="year"></select></label></div>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="plot" id="lines"></div>
+<p class="key"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path class="now" d="M0 4H24"/></svg><b>This winter</b></span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path class="normal" d="M0 4H24"/></svg>Normal</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path class="past" d="M0 4H24"/></svg>Every past winter</span></p>
+</section>
+
+<section>
+<h2>Utah snowpack map: percent of normal</h2>
+<div class="parts">
+<div class="needs-js" id="map">
+<div class="pick" role="group" aria-label="Map area"><button type="button" data-z="utah" aria-pressed="true">All of Utah</button><button type="button" data-z="near" aria-pressed="false">Near Park City</button></div>
+<ul class="scale" id="scale" aria-label="Colors show percent of normal"></ul>
+<p class="read" id="spot" aria-live="polite"></p>
+<div class="plot" id="dots"></div>
+</div>
+<div>
+<!-- regions:start (written by utahsnowpack.py, do not edit) -->
+<p class="sub">Snowpack as a percent of normal for Jan 1, with inches of water. Choose a region to see all its winters.</p>
+<ul class="bars"><li><a href="#chart" data-p="tooele-valley-vernon-creek">Tooele Valley</a><i class="hi" style="--a:50.0%;--w:23.0%"></i><b>123%</b><small>6.9″</small></li><li><a href="#chart" data-p="duchesne">Duchesne</a><i class="hi" style="--a:50.0%;--w:23.0%"></i><b>123%</b><small>6.5″</small></li><li><a href="#chart" data-p="beaver">Beaver</a><i class="hi" style="--a:50.0%;--w:19.0%"></i><b>119%</b><small>7.0″</small></li><li><a href="#chart" data-p="northeastern-uintas">Northeastern Uintas</a><i class="hi" style="--a:50.0%;--w:18.0%"></i><b>118%</b><small>4.8″</small></li><li><a href="#chart" data-p="escalante-paria">Escalante and Paria</a><i class="mid" style="--a:50.0%;--w:4.0%"></i><b>104%</b><small>4.0″</small></li><li><a href="#chart" data-p="southeastern-utah">Southeastern Utah</a><i class="mid" style="--a:50.0%;--w:2.0%"></i><b>102%</b><small>4.2″</small></li><li><a href="#chart" data-p="southwestern-utah">Southwestern Utah</a><i class="mid" style="--a:44.0%;--w:6.0%"></i><b>94%</b><small>3.8″</small></li><li><a href="#chart" data-p="bear">Bear River</a><i class="mid" style="--a:41.0%;--w:9.0%"></i><b>91%</b><small>6.1″</small></li><li><a href="#chart" data-p="price-san-rafael">Price and San Rafael</a><i class="lo" style="--a:38.0%;--w:12.0%"></i><b>88%</b><small>4.7″</small></li><li><a href="#chart" data-p="provo-utah-lake-jordan">Provo, Utah Lake and Jordan</a><i class="lo" style="--a:37.0%;--w:13.0%"></i><b>87%</b><small>6.1″</small></li><li><a href="#chart" data-p="upper-sevier">Upper Sevier</a><i class="lo" style="--a:36.0%;--w:14.0%"></i><b>86%</b><small>4.2″</small></li><li><a href="#chart" data-p="weber-ogden">Weber and Ogden</a><i class="lo" style="--a:32.0%;--w:18.0%"></i><b>82%</b><small>6.1″</small></li><li><a href="#chart" data-p="dirty-devil">Dirty Devil</a><i class="lo" style="--a:32.0%;--w:18.0%"></i><b>82%</b><small>3.4″</small></li><li><a href="#chart" data-p="lower-sevier">Lower Sevier</a><i class="lo" style="--a:29.0%;--w:21.0%"></i><b>79%</b><small>4.2″</small></li><li><a href="#chart" data-p="san-pitch">San Pitch</a><i class="lo" style="--a:26.0%;--w:24.0%"></i><b>76%</b><small>4.2″</small></li></ul>
+<!-- regions:end -->
+</div>
+</div>
+</section>
+
+<section>
+<h2>Utah’s biggest and smallest snowpacks</h2>
+<p class="sub">The most water the snowpack held each winter, averaged across the state.</p>
+<!-- table:start (written by utahsnowpack.py, do not edit) -->
+<div class="two"><div><h3>Biggest</h3><ol><li><b>30.0″</b><span>2022–23</span><small>Apr 7</small></li><li><b>26.0″</b><span>1982–83</span><small>Apr 16</small></li><li><b>25.5″</b><span>1981–82</span><small>Apr 10</small></li><li><b>25.2″</b><span>1983–84</span><small>Apr 13</small></li><li><b>24.3″</b><span>2010–11</span><small>Apr 11</small></li></ol></div><div><h3>Smallest</h3><ol><li><b>8.3″</b><span>2025–26</span><small>Mar 7</small></li><li><b>10.2″</b><span>2014–15</span><small>Mar 7</small></li><li><b>10.3″</b><span>2017–18</span><small>Mar 28</small></li><li><b>11.2″</b><span>2006–07</span><small>Mar 11</small></li><li><b>11.2″</b><span>1991–92</span><small>Mar 28</small></li></ol></div></div>
+<details class="all"><summary>See every winter as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Every winter in numbers"><table><thead><tr><th scope="col">Winter</th><th scope="col">Peak water</th><th scope="col">Peak date</th><th scope="col">Water Jan 1</th></tr></thead><tbody><tr class="this"><th scope="row">2026–27 so far</th><td>5.4″</td><td>Jan 1</td><td>5.4″</td></tr><tr><th scope="row">2025–26</th><td>8.3″</td><td>Mar 7</td><td>3.2″</td></tr><tr><th scope="row">2024–25</th><td>14.2″</td><td>Mar 23</td><td>5.4″</td></tr><tr><th scope="row">2023–24</th><td>18.8″</td><td>Apr 2</td><td>4.0″</td></tr><tr><th scope="row">2022–23</th><td>30.0″</td><td>Apr 7</td><td>8.9″</td></tr><tr><th scope="row">2021–22</th><td>12.0″</td><td>Mar 22</td><td>7.6″</td></tr><tr><th scope="row">2020–21</th><td>12.1″</td><td>Mar 27</td><td>3.7″</td></tr><tr><th scope="row">2019–20</th><td>16.2″</td><td>Mar 31</td><td>7.4″</td></tr><tr><th scope="row">2018–19</th><td>20.7″</td><td>Apr 17</td><td>5.3″</td></tr><tr><th scope="row">2017–18</th><td>10.3″</td><td>Mar 28</td><td>3.0″</td></tr><tr><th scope="row">2016–17</th><td>21.1″</td><td>Mar 9</td><td>7.4″</td></tr><tr><th scope="row">2015–16</th><td>14.6″</td><td>Apr 1</td><td>6.5″</td></tr><tr><th scope="row">2014–15</th><td>10.2″</td><td>Mar 7</td><td>6.3″</td></tr><tr><th scope="row">2013–14</th><td>14.6″</td><td>Apr 7</td><td>4.8″</td></tr><tr><th scope="row">2012–13</th><td>11.4″</td><td>Apr 21</td><td>6.1″</td></tr><tr><th scope="row">2011–12</th><td>11.2″</td><td>Mar 21</td><td>3.9″</td></tr><tr><th scope="row">2010–11</th><td>24.3″</td><td>Apr 11</td><td>12.5″</td></tr><tr><th scope="row">2009–10</th><td>16.1″</td><td>Apr 8</td><td>5.0″</td></tr><tr><th scope="row">2008–09</th><td>18.8″</td><td>Apr 17</td><td>6.4″</td></tr><tr><th scope="row">2007–08</th><td>20.0″</td><td>Apr 12</td><td>6.1″</td></tr><tr><th scope="row">2006–07</th><td>11.2″</td><td>Mar 11</td><td>5.5″</td></tr><tr><th scope="row">2005–06</th><td>22.0″</td><td>Apr 7</td><td>7.7″</td></tr><tr><th scope="row">2004–05</th><td>23.6″</td><td>Apr 2</td><td>9.8″</td></tr><tr><th scope="row">2003–04</th><td>16.3″</td><td>Mar 8</td><td>8.6″</td></tr><tr><th scope="row">2002–03</th><td>12.9″</td><td>Apr 8</td><td>5.1″</td></tr><tr><th scope="row">2001–02</th><td>13.0″</td><td>Mar 27</td><td>6.8″</td></tr><tr><th scope="row">2000–01</th><td>13.9″</td><td>Apr 15</td><td>5.8″</td></tr><tr><th scope="row">1999–00</th><td>15.7″</td><td>Mar 23</td><td>3.1″</td></tr><tr><th scope="row">1998–99</th><td>14.7″</td><td>Apr 12</td><td>4.5″</td></tr><tr><th scope="row">1997–98</th><td>21.3″</td><td>Apr 19</td><td>4.8″</td></tr><tr><th scope="row">1996–97</th><td>23.7″</td><td>Apr 13</td><td>12.4″</td></tr><tr><th scope="row">1995–96</th><td>18.3″</td><td>Mar 31</td><td>4.9″</td></tr><tr><th scope="row">1994–95</th><td>19.1″</td><td>Apr 24</td><td>7.0″</td></tr><tr><th scope="row">1993–94</th><td>13.4″</td><td>Apr 11</td><td>3.8″</td></tr><tr><th scope="row">1992–93</th><td>22.4″</td><td>Apr 8</td><td>7.6″</td></tr><tr><th scope="row">1991–92</th><td>11.2″</td><td>Mar 28</td><td>5.2″</td></tr><tr><th scope="row">1990–91</th><td>14.3″</td><td>Mar 31</td><td>5.2″</td></tr><tr><th scope="row">1989–90</th><td>13.1″</td><td>Mar 19</td><td>3.5″</td></tr><tr><th scope="row">1988–89</th><td>16.0″</td><td>Apr 4</td><td>7.4″</td></tr><tr><th scope="row">1987–88</th><td>13.0″</td><td>Apr 1</td><td>4.9″</td></tr><tr><th scope="row">1986–87</th><td>13.0″</td><td>Mar 31</td><td>3.5″</td></tr><tr><th scope="row">1985–86</th><td>22.1″</td><td>Mar 20</td><td>9.4″</td></tr><tr><th scope="row">1984–85</th><td>19.6″</td><td>Apr 2</td><td>10.8″</td></tr><tr><th scope="row">1983–84</th><td>25.2″</td><td>Apr 13</td><td>14.6″</td></tr><tr><th scope="row">1982–83</th><td>26.0″</td><td>Apr 16</td><td>10.0″</td></tr><tr><th scope="row">1981–82</th><td>25.5″</td><td>Apr 10</td><td>8.9″</td></tr><tr><th scope="row">1980–81</th><td>12.5″</td><td>Apr 7</td><td>3.5″</td></tr></tbody></table></div></details>
+<!-- table:end -->
+</section>
+
+<section>
+<h2>What does snowpack measure?</h2>
+<p class="note">It’s the depth of water you’d get if all the snow on the ground melted. Forecasters call it snow water equivalent. Fresh snow settles within days, but the water in it stays put until it melts, so it’s a fairer way to compare winters than inches of snow.</p>
+</section>
+
+<section>
+<h2>What’s coming next?</h2>
+<p class="note"><a class="next" href="../">See Park City’s 10-day snow forecast</a></p>
+</section>
+
+<!-- snow data:start (written by pages.py, do not edit) -->
+<section>
+<h2>More snow data</h2>
+<ul style="list-style:none;padding:0;margin:0 0 14px"><li><a class="next" href="../snow-totals/">How much snow has Park City had?</a></li><li><a class="next" href="../el-nino/">Does El Niño bring Park City more snow?</a></li><li><a class="next" href="../snow-data/">See all snow data</a></li></ul>
+</section>
+<!-- snow data:end -->
+
+<footer>
+<p>Source: the USDA NRCS SNOTEL network, automatic stations that weigh the snow in Utah’s mountains. Readings are from the start of each day and can be revised. They show the mountains, not the valleys.</p>
+<p>The state and region figures are the USDA’s own averages across their stations. The network has grown from 59 stations in 1980–81 to about 114 now, so the oldest winters aren’t an exact match for recent ones. “Normal” is the USDA’s own middle value for the date, from the winters of 1991–2020. Two small regions, the Raft River and Deep Creek mountains, are left out of the list because their records are short. Park City is the station at Thaynes Canyon, 9,260 ft, with records since 1988–89.</p>
+</footer>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,P,cur=null,years={},hover=null,pick=0,when=null,raf=0,late=0,paint=function(){},END=288;
+var MON=[['Oct',0],['Nov',31],['Dec',61],['Jan',92],['Feb',123],['Mar',152],['Apr',183],['May',213],['Jun',244],['Jul',274]];
+function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function f1(v){return (v/10).toFixed(1)+'″'}
+function nm(y){return (y-1)+'–'+String(y%100).padStart(2,'0')}
+function on(k){for(var i=MON.length-1;MON[i][1]>k;)i--;return MON[i][0]+' '+(k-MON[i][1]+1)}
+function at(c,k){return c[k]!=null?c[k]:k&&c[k-1]!=null?c[k-1]:null}
+function peak(c){var b=0,i;for(i=0;i<c.length;i++)if(c[i]>c[b]||c[b]==null)b=i;return b}
+function halo(g,x,y,s,cls,anchor){return S(g,'text',{x:x,y:y,'class':cls||'','text-anchor':anchor||'middle',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'},s)}
+/* ---------- every winter ---------- */
+function read(){
+  var r=$('read'),b=document.createElement('b'),y=hover||pick;r.textContent='';
+  if(!y){if(P!==D.places[0]){b.textContent=nm(D.this);r.append(b)}r.append(P===D.places[0]?'Each faint line is one past winter. Touch or hover over the chart to see it.':f1(P.water)+' of water on '+D.on+(P.pct!=null?', '+P.pct+'% of normal':'')+(P.beats?', more than '+P.beats+' of '+P.of+' past winters.':'.'));return}
+  var c=years[y],k=peak(c),d=hover&&when!=null?when:Math.min(D.day,END),v=at(c,d),n=at(cur.normal,d);b.textContent=nm(y);
+  r.append(b,'Peaked at '+f1(c[k])+' on '+on(cur.peaks[cur.years.indexOf(y)])+'. '+(v==null?'':'On '+on(d)+' it held '+f1(v)+(d<=D.day&&at(P.curve,d)!=null?'; this winter '+(d===D.day?'has ':'had ')+f1(at(P.curve,d)):'')+(n!=null?'. Normal is '+f1(n):'')+'.'));
+}
+function draw(from){
+  var box=$('lines'),W=Math.max(280,box.clientWidth),small=W<600,H=small?380:560,L=small?22:28,T=24,B=H-26;box.textContent='';
+  var ys=cur.years,N=peak(ys.map(function(y){return years[y][peak(years[y])]})),most=ys[N],least=ys[peak(ys.map(function(y){return -years[y][peak(years[y])]}))];
+  var top=Math.max(years[most][peak(years[most])],P.peak)*1.04,step=top>260?100:50,a=from?from.top:top,y=function(v){return B-v/top*(B-T)},x=function(k){return L+k/END*(W-L)};
+  var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img',tabindex:0,'aria-label':P.name+': water in the snowpack from October to July, one line for each of '+ys.length+' past winters, with this winter in blue. Use the left and right arrow keys to read each winter.'});
+  for(var q=0;q<top;q+=step){S(v,'line',{x1:L,x2:W,y1:y(q),y2:y(q),stroke:'var(--line)'});S(v,'text',{x:L-5,y:y(q)+4,'text-anchor':'end'},q/10)}
+  S(v,'text',{x:0,y:12},'inches of water');
+  MON.forEach(function(m,i){if(i<9&&!(small&&i%2))S(v,'text',{x:x(m[1]),y:B+19,'text-anchor':i?'middle':'start'},m[0])});
+  function path(c,old,q){var d='',pen=0,i,w;for(i=0;i<=END&&i<c.length;i+=(i+2<c.length-1&&q<1?3:1)){w=c[i];if(w==null)continue;if(old&&q<1){var o=old[i]==null?0:old[i];w=(o/from.top*(1-q)+w/top*q)*top}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(w).toFixed(1);pen=1}return d}
+  var g=S(v,'g',{}),over=S(v,'g',{});
+  function base(q){g.textContent='';var o=from||{years:{}};
+    ys.forEach(function(k){if(k!==most&&k!==least)S(g,'path',{'class':'past',d:path(years[k],o.years[k],q)})});
+    [most,least].forEach(function(k){S(g,'path',{'class':'edge',d:path(years[k],o.years[k],q)})});
+    S(g,'path',{'class':'normal',d:path(cur.normal,o.normal,q)});
+    var d=path(P.curve,o.now,q);S(g,'path',{'class':'halo',d:d});S(g,'path',{'class':'now',d:d})}
+  paint=function(){
+    over.textContent='';var s=hover||pick,dx=x(Math.min(D.day,END)),dy=y(P.water);g.setAttribute('opacity',1);
+    Array.prototype.forEach.call(g.querySelectorAll('.past,.edge'),function(e){e.style.opacity=s?.35:''});
+    function tag(k,word){var c=years[k],i=peak(c),e=halo(over,0,y(c[i])-7,nm(k)+word,''),w=e.getComputedTextLength()/2;e.setAttribute('x',Math.min(W-w,x(i)))}
+    if(s){var c=years[s],i=peak(c),d=path(c,null,1);S(over,'path',{'class':'halo',d:d,style:'stroke-width:6'});S(over,'path',{'class':'sel',d:d});
+      var nowd=path(P.curve,null,1);S(over,'path',{'class':'halo',d:nowd});S(over,'path',{'class':'now',d:nowd});
+      halo(over,Math.min(W-38,x(i)),y(c[i])-8,nm(s),'big');
+      if(hover&&when!=null&&at(c,when)!=null){S(over,'line',{x1:x(when),x2:x(when),y1:T,y2:B,stroke:'var(--muted)','stroke-dasharray':'2 3'});S(over,'circle',{cx:x(when),cy:y(at(c,when)),r:5,fill:'var(--text)',stroke:'var(--bg)','stroke-width':2})}
+    }else{if(D.day>END||dy>T+40||Math.abs(dx-x(peak(years[most])))>150)tag(most,', the most');tag(least,', the least')}
+    if(D.day<=END){S(over,'circle',{cx:dx,cy:dy,r:7,fill:'var(--link)',stroke:'var(--bg)','stroke-width':2.5});
+      if(!(hover&&Math.abs(x(when)-dx)<70))halo(over,Math.max(L+4,dx-12),dy-12,'This winter','strong',dx<L+80?'start':'end')}
+  };
+  function done(){clearTimeout(late);cancelAnimationFrame(raf);base(1);paint()}
+  cancelAnimationFrame(raf);clearTimeout(late);
+  if(!from||matchMedia('(prefers-reduced-motion:reduce)').matches)done();
+  else{var t0=null;base(0);late=setTimeout(done,1000); // in case the browser pauses the animation
+    raf=requestAnimationFrame(function go(t){t0=t0||t;var q=(t-t0)/550;if(q>=1)return done();base(1-Math.pow(1-q,3));raf=requestAnimationFrame(go)})}
+  function near(e){var r=v.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height,k=Math.max(0,Math.min(END,Math.round((px-L)/(W-L)*END))),b=null,m=1e9;
+    ys.forEach(function(q){var w=at(years[q],k);if(w==null)return;var z=Math.abs(y(w)-py);if(z<m){m=z;b=q}});return [b,k]}
+  function move(e){var n=near(e);if(n[0]===hover&&n[1]===when)return;hover=n[0];when=n[1];read();paint()}
+  v.addEventListener('pointermove',move);v.addEventListener('pointerdown',move);
+  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')clear()});
+  v.addEventListener('click',function(e){setYear(near(e)[0],true)});
+  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape'){clear();return setYear(0)}if(!d)return;e.preventDefault();
+    var i=ys.indexOf(pick),n=ys.length;hover=null;setYear(ys[i<0?(d>0?0:n-1):(i+d+n)%n])});
+}
+function clear(){hover=null;when=null;read();paint()}
+function setYear(y,keep){pick=y;$('year').value=y;if(!keep){hover=null;when=null}read();paint()}
+function go(id){
+  return fetch(id+'/data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+    if($('place').value!==id)return;
+    var from=null;if(cur){var t=0,k;for(k in years)t=Math.max(t,years[k][peak(years[k])]);from={top:Math.max(t,P.peak)*1.04,years:years,normal:cur.normal,now:P.curve}}
+    cur=d;P=D.places.filter(function(p){return p.id===id})[0];years={};d.years.forEach(function(y,i){years[y]=d.curves[i]});
+    var s=$('year');s.textContent='';s.append(new Option('All winters',0));d.years.slice().reverse().forEach(function(y){s.append(new Option(nm(y),y))});
+    if(!years[pick])pick=0;s.value=pick;hover=null;when=null;read();draw(from);
+  })}
+function choose(id){var was=P.id;$('place').value=id;return go(id).catch(function(){$('place').value=was;$('read').textContent='That place didn’t load. Check your connection and try again.'})}
+/* ---------- the map ---------- */
+var CUTS=[50,90,110.5,150],NAMES=['Under 50%','50–89%','90–110%','111–150%','Over 150%'],LAND=[[-114.05,42],[-111.05,42],[-111.05,41],[-109.05,41],[-109.05,37],[-114.05,37]];
+var TOWNS=[['Salt Lake City',40.76,-111.89,'end'],['Park City',40.65,-111.5,'start'],['Logan',41.735,-111.835,'end'],['Vernal',40.455,-109.53,'middle'],['Moab',38.573,-109.55,'middle'],['St. George',37.096,-113.57,'start']];
+var NEAR=[['Park City',40.646,-111.498,'start'],['Salt Lake City',40.76,-111.89,'start'],['Heber City',40.507,-111.413,'start'],['Kamas',40.643,-111.28,'start']];
+var ZOOM={utah:[-114.1,-109,36.96,42.04],near:[-112,-110.8,40.3,41.12]},zoom='utah',dot=null;
+function pct(s){return s[5]>=10?Math.round(100*s[4]/s[5]):null}
+function tone(p){for(var i=0;i<4;i++)if(p<CUTS[i])return i;return 4}
+function spot(){var r=$('spot'),b=document.createElement('b');r.textContent='';if(!dot){r.textContent='Each dot is a snow station. Touch or hover for its numbers. Hollow dots have no normal to compare with.';return}
+  var p=pct(dot);b.textContent=dot[0];r.append(b,f1(dot[4])+' of water at '+dot[3].toLocaleString('en-US')+' ft, '+(p==null?(dot[5]==null?'with no normal set yet.':'too early to compare with normal.'):p+'% of normal.'))}
+function map(){
+  var box=$('dots'),z=ZOOM[zoom],W=Math.max(260,box.clientWidth),K=Math.cos((z[2]+z[3])/2*Math.PI/180),u=W/((z[1]-z[0])*K),H=Math.round((z[3]-z[2])*u);box.textContent='';
+  var X=function(l){return (l-z[0])*K*u},Y=function(l){return (z[3]-l)*u},R=zoom==='near'?10:W<420?5.5:7;
+  var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img',tabindex:0,'aria-label':'Map of snow stations in '+(zoom==='near'?'the mountains near Park City':'Utah')+', colored by percent of normal. Use the left and right arrow keys to read each one. The region list has the averages.'});
+  S(v,'path',{'class':'land',d:'M'+LAND.map(function(p){return X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)}).join('L')+'Z'});
+  var list=D.stations.filter(function(s){return s[2]>z[0]&&s[2]<z[1]&&s[1]>z[2]&&s[1]<z[3]}).sort(function(a,b){return (pct(a)==null?0:1)-(pct(b)==null?0:1)});
+  list.forEach(function(s){var p=pct(s);S(v,'circle',p==null?{cx:X(s[2]),cy:Y(s[1]),r:R-1.5,fill:'var(--bg)',stroke:'var(--p2)','stroke-width':1.5}:{cx:X(s[2]),cy:Y(s[1]),r:R,fill:'var(--p'+tone(p)+')',stroke:'var(--bg)','stroke-width':1.2})});
+  (zoom==='near'?NEAR:TOWNS).forEach(function(t){var x=X(t[2]),y=Y(t[1]),d=t[3]==='start'?7:t[3]==='end'?-7:0;S(v,'rect',{x:x-3,y:y-3,width:6,height:6,fill:'var(--text)',stroke:'var(--bg)','stroke-width':1.5});halo(v,x+d,y+(d?5:17),t[0],'strong',t[3])});
+  var g=S(v,'g',{});
+  function show(s){dot=s;g.textContent='';if(s){var p=pct(s);S(g,'circle',{cx:X(s[2]),cy:Y(s[1]),r:R+2.5,fill:p==null?'var(--bg)':'var(--p'+tone(p)+')',stroke:'var(--text)','stroke-width':2.5})}spot()}
+  function hit(e){var r=v.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height,b=null,m=30*30;list.forEach(function(s){var q=Math.pow(X(s[2])-px,2)+Math.pow(Y(s[1])-py,2);if(q<m){m=q;b=s}});if(b!==dot)show(b)}
+  v.addEventListener('pointermove',hit);v.addEventListener('pointerdown',hit);
+  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')show(null)});
+  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape')return show(null);if(!d)return;e.preventDefault();var i=list.indexOf(dot),n=list.length;show(list[i<0?(d>0?0:n-1):(i+d+n)%n])});
+  show(list.indexOf(dot)<0?null:dot);
+}
+document.querySelectorAll('.pick button').forEach(function(b){b.addEventListener('click',function(){zoom=b.dataset.z;document.querySelectorAll('.pick button').forEach(function(o){o.setAttribute('aria-pressed',o===b)});map()})});
+document.addEventListener('click',function(e){var a=e.target.closest('a[data-p]');if(!a||!D)return;e.preventDefault();choose(a.dataset.p);
+  $('chart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('place').focus({preventScroll:true})});
+$('place').addEventListener('change',function(){choose(this.value)});
+$('year').addEventListener('change',function(){setYear(+this.value)});
+NAMES.forEach(function(s,i){var l=document.createElement('li');l.textContent=s;l.style.setProperty('--c','var(--p'+i+')');$('scale').appendChild(l)});
+fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  D=d;P=d.places[0];d.places.forEach(function(p){$('place').append(new Option(p.name,p.id))});
+  return Promise.all([go('utah'),document.fonts&&document.fonts.ready]);
+}).then(function(){
+  var w=0;function all(){var c=$('lines').clientWidth;if(!c||c===w)return;w=c;draw();map()}
+  all();if(window.ResizeObserver)new ResizeObserver(all).observe($('lines'));else addEventListener('resize',all);
+}).catch(function(){$('chart').hidden=$('map').hidden=true;document.querySelector('.all').open=true});
+})();
+</script>
+<script src="../count.js" defer></script>
+</body>
+</html>

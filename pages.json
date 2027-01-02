@@ -11,6 +11,14 @@
       "related": ["el-nino", "best-time-to-ski"]
     },
     {
+      "slug": "utah-snowpack",
+      "topic": "Past winters",
+      "label": "Utah snowpack",
+      "title": "How does Utah’s snowpack compare with past winters?",
+      "about": "Each line is one winter since 1980–81. Pick the whole state, a region or Park City, and see every snow station on a map.",
+      "related": ["snow-totals", "el-nino"]
+    },
+    {
       "slug": "el-nino",
       "topic": "Past winters",
       "label": "El Niño",

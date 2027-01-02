@@ -156,7 +156,16 @@ def weeks():
     return svg(out + '<path class="base" d="M0 70H320"/>')
 
 
-PICTURES = {'30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
+def lines():
+    with open(os.path.join(ROOT, 'utah-snowpack', 'utah', 'data.json'), encoding='utf-8') as f: old = json.load(f)
+    now = data('utah-snowpack')['places'][0]['curve']
+    top = max(v or 0 for c in old['curves'] + [now] for v in c)
+    def path(c): return 'M' + 'L'.join(f'{k / DAYS * 320:.0f} {136 - c[k] / top * 130:.0f}' for k in range(0, len(c), 6) if c[k] is not None)
+    return svg(f'<path d="{"".join(map(path, old["curves"]))}" style="fill:none;stroke:var(--link);opacity:.4"/>'
+               f'<path d="{path(now)}" style="fill:none;stroke:var(--bg);stroke-width:8"/><path d="{path(now)}" style="fill:none;stroke:var(--text);stroke-width:4"/><path class="base" d="M0 139H320"/>')
+
+
+PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
 
 
 def hub(d):

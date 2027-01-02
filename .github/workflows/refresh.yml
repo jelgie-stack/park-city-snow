@@ -84,6 +84,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python snowtotals.py
+      - name: Update the Utah snowpack page
+        if: steps.fresh.outputs.skip != 'true'
+        # Nice to have: if it fails, the page keeps its last numbers. After the snow totals, whose past winters it reads.
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python utahsnowpack.py
       - name: Update the best time to ski page
         if: steps.fresh.outputs.skip != 'true'
         # Nice to have: if it fails, the page keeps its last numbers.
@@ -118,7 +124,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json share.png model_log.json index.html sitemap.xml robots.txt el-nino/data.json el-nino/index.html snow-totals/data.json snow-totals/index.html best-time-to-ski/data.json best-time-to-ski/index.html snow-data/index.html deer-valley/data.json deer-valley/index.html 30-day-forecast/data.json 30-day-forecast/history.json 30-day-forecast/index.html
+          git add data.json share.png model_log.json index.html sitemap.xml robots.txt el-nino/data.json el-nino/index.html snow-totals/data.json snow-totals/index.html best-time-to-ski/data.json best-time-to-ski/index.html snow-data/index.html deer-valley/data.json deer-valley/index.html 30-day-forecast/data.json 30-day-forecast/history.json 30-day-forecast/index.html utah-snowpack
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Refresh forecast data"
           # main may have moved while we built (e.g. a page change): rebase, then push.
