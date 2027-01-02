@@ -9,7 +9,7 @@ Department of Transportation's counter 605 on SR-224, the main road into Park Ci
 traffic.json and are not downloaded here. UDOT puts each year in a new Google Sheet, so once a year add its id to
 SHEETS (from the CCS Hourly Volumes folder on UDOT's Traffic Statistics page) and run:  python besttime.py --traffic
 """
-import csv, datetime as dt, json, os, statistics, sys
+import csv, datetime as dt, json, os, re, statistics, sys
 from zoneinfo import ZoneInfo
 
 from elnino import get, name, save, winter
@@ -134,6 +134,8 @@ def main():
         x, y = mark(k)
         if page.count(x) != 1 or page.count(y) != 1: sys.exit(f'best-time-to-ski/index.html has lost its {k} comments; nothing written')
         page = page[:page.index(x)] + x + '\n' + body + '\n' + page[page.index(y):]
+    top, rest = page.split('</head>', 1)                        # the count in the title and descriptions
+    page = re.sub(r'\d+ ([Ww])inters', rf'{len(rows)} \1inters', top) + '</head>' + rest
     save(path, json.dumps(d, ensure_ascii=False, separators=(',', ':')))
     save(page_path, page)
     print('best-time:', len(rows), 'winters, best', span(a, b))
@@ -144,12 +146,12 @@ def part(d): return ('early ' if d.day <= 10 else 'mid-' if d.day <= 20 else 'la
 
 def answer(rows, weeks, a, b):
     w = pool(rows, weeks, a, b); x = part(CAL[a * 7]); y = part(CAL[b * 7 + 6]); pct = 100 * w['sure']
-    often = 'nearly every winter' if pct >= 95 else 'most winters'
+    held = [statistics.mean(v for v in p['depth'][a * 7:b * 7 + 7] if v is not None) >= DEEP for p in rows]
     tile = lambda h, s, v, t: f'<li><h2>{h}</h2><small>{s}</small><b>{v}</b><span>{t}</span></li>'
     xm = weeks[5]
-    return (f'<p class="lede"><strong>{x[0].upper() + x[1:]} to {y}.</strong> From {nice(CAL[a * 7])} to {nice(CAL[b * 7 + 6])}, the snow above Park City is at least {DEEP}″ deep in {often}, '
-            f'and the days are still cold.</p>\n<ul class="tiles">'
-            + tile('Snow depth', 'typical', f'{w["depth"]}″', f'against {xm["depth"]}″ in Christmas week')
+    return (f'<p class="lede"><strong>{x[0].upper() + x[1:]} to {y}.</strong> From {nice(CAL[a * 7])} to {nice(CAL[b * 7 + 6])}, the snow above Park City averaged at least {DEEP}″ deep in {"each" if all(held) else sum(held)} of the past {len(rows)} winters. '
+            f'The typical high is {w["hi"]}°, so it’s still cold.</p>\n<ul class="tiles">'
+            + tile('Snow depth', 'typical', f'{w["depth"]}″', f'vs. {xm["depth"]}″ in Christmas week')
             + tile('Deep snow', f'{DEEP}″ or more', f'{pct:.0f}%', 'of those weeks')
             + tile('High', 'typical', f'{w["hi"]}°', f'low of {w["lo"]}°')
             + tile('Powder', f'a day with {BIG}″ or more', f'{100 * w["big"]:.0f}%', 'of weeks had one') + '</ul>')
@@ -170,10 +172,10 @@ def facts(rows, weeks, road, a, b):
     odds = sorted(weeks[w]['big'] for w in ski)
     core = [weeks[w]['cars'] for w in range(7, 18)]            # Jan 3 to Mar 20
     quiet = weeks[20]['cars']
-    picks = [('The deepest snow', f'{span(deepest, deepest)}. Typical depth peaks at {weeks[deepest]["depth"]}″, but highs reach about {weeks[deepest]["hi"]}°, so expect softer snow in the afternoon.'),
-             ('The coldest days', f'{span(coldest, coldest)}, with a typical high of {weeks[coldest]["hi"]}°. Only {100 * weeks[coldest]["sure"]:.0f}% of winters had {DEEP}″ on the ground by then.'),
-             ('A powder day', f'Don’t plan around it. In most weeks, {100 * odds[2]:.0f}% to {100 * odds[-3]:.0f}% of winters had a day when the snow got {BIG}″ deeper, and no month clearly wins.'),
-             ('A quieter town', f'Early April, when traffic runs about {100 - 100 * quiet / max(core):.0f}% below the winter peak. From January to mid-March it barely changes: every week is within {100 - 100 * min(core) / max(core):.0f}% of the busiest.')]
+    picks = [('The deepest snow', f'Go {span(deepest, deepest)}. The snow is typically {weeks[deepest]["depth"]}″ deep, about as deep as it gets. Highs run about {weeks[deepest]["hi"]}°, so expect soft snow by afternoon.'),
+             ('The coldest days', f'Go {span(coldest, coldest)}. The typical high is {weeks[coldest]["hi"]}°. The snow is usually thinner then. {round(weeks[coldest]["sure"] * len(rows))} of the past {len(rows)} winters had {DEEP}″ on the ground that week.'),
+             ('A powder day', f'Don’t plan around it. In most weeks, {100 * odds[2]:.0f}% to {100 * odds[-3]:.0f}% of winters got a {BIG}″ day. No month stands out.'),
+             ('A quieter town', f'Go in early April. Traffic runs about {100 - 100 * quiet / max(core):.0f}% below the winter peak. Check that the lifts are still running. From January to mid-March, traffic stays within {100 - 100 * min(core) / max(core):.0f}% of the busiest week.')]
     want = ''.join(f'<li><h3>{h}</h3><p>{t}</p></li>' for h, t in picks)
     full = ''.join(f'<tr{" class=best" if a <= w <= b else ""}><th scope="row">{span(w, w)}</th><td>{x["depth"]}″</td><td>{100 * x["sure"]:.0f}%</td><td>{100 * x["big"]:.0f}%</td>'
                    f'<td>{x["hi"]}°</td><td>{x["lo"]}°</td><td>{x["cars"]:,}</td></tr>' for w, x in enumerate(weeks))
@@ -182,11 +184,11 @@ def facts(rows, weeks, road, a, b):
 </section>
 <section>
 <h2>Compare popular trips</h2>
-<p class="sub">The share of winters with at least {DEEP}″ on the ground, the chance of a {BIG}″ day in a week, and traffic on the main road into town against its busiest week.</p>
+<p class="sub">“{DEEP}″ deep” is the share of winters with at least that much on the ground. “{BIG}″ day” is the share that got a powder day in a given week. Traffic is compared with the busiest week on the main road into town.</p>
 {trips}
 </section>
 <section>
-<h2>What matters most to you?</h2>
+<h2>Pick a week by what you want</h2>
 <ul class="want">{want}</ul>
 </section>'''
 
