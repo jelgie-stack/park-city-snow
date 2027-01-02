@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Draws the 1080 x 1350 picture for a social post from spec.json. Opened by render.py in headless Chrome; not part of the site. -->
+<html lang="en"><head><meta charset="utf-8"><title>drawing</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(/fonts/barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(/fonts/barlow-600.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(/fonts/barlow-condensed-800.woff2)}
+body{margin:0}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1350"></canvas>
+<script>
+(async function(){
+  var P=await (await fetch('/spec.json')).json();
+  var C={bg:'#f8fafe',ink:'#0a0d12',text2:'#2a2e35',muted:'#585e67',line:'#d4d8de',blue:'#1f50f5',hi:'#c4d8ff'},W=1080,H=1350,M=72,R=W-M;
+  var disp=function(px){return '800 '+px+'px "Barlow Condensed"'},body=function(px,w){return (w||400)+' '+px+'px Barlow'};
+  await Promise.all([disp(90),body(30),body(30,600)].map(function(x){return document.fonts.load(x,'A″')}));
+  var g=document.getElementById('c').getContext('2d');
+  function put(t,x,y,font,col,al){g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)}
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  put('Park City Pow',M,112,disp(60),C.ink);
+  put('as of '+P.asof.replace(/,[^,]*$/,''),R,110,body(32),C.muted,'right');
+  g.fillStyle=C.ink;g.fillRect(M,138,R-M,5);
+  // the joke: as large as fits its box
+  var box=[176,596],lines,px=118;
+  for(;;px-=2){g.font=disp(px);lines=[''];
+    P.text.split(' ').forEach(function(w){var l=lines[lines.length-1],t=l?l+' '+w:w;if(l&&g.measureText(t).width>R-M)lines.push(w);else lines[lines.length-1]=t});
+    if(lines.length*px*1.04<=box[1]-box[0]||px<=50)break}
+  lines.forEach(function(l,i){put(l,M,box[0]+px*.8+i*px*1.04,disp(px),C.ink)});
+  // two numbers
+  var top=640,cw=(R-M-48)/2;
+  P.stats.forEach(function(s,i){
+    var x=M+i*(cw+48),n=170;
+    g.fillStyle=s.blue?C.ink:C.line;g.fillRect(x,top,cw,5);
+    put(s.label,x,top+48,body(34,600),C.text2);
+    for(g.font=disp(n);g.measureText(s.big).width>cw;)g.font=disp(n-=4);
+    put(s.big,x,top+194,disp(n),s.blue?C.blue:C.ink);
+    put(s.sub,x,top+242,body(32),C.text2);
+  });
+  // columns
+  var ch=P.chart,b=ch.bars,subs=b.some(function(d){return d.sub}),ct=956,base=H-(subs?172:140),n=b.length,gap=n>10?8:10,bw=(R-M-gap*(n-1))/n,fs=n>10?34:44;
+  var ph=base-ct-26-fs,mx=b.reduce(function(m,d){return Math.max(m,d.hi||0,d.v||0)},6);
+  put(ch.title,M,ct,disp(38),C.ink);
+  b.forEach(function(d,i){
+    var x=M+i*(bw+gap),c=x+bw/2,th=ph*d.v/mx;
+    if(d.hi>=0.1){g.fillStyle=C.hi;g.fillRect(x,base-ph*d.hi/mx,bw,ph*d.hi/mx)}
+    g.fillStyle=ch.key||d.on?C.blue:C.hi;g.fillRect(x,base-th,bw,th);
+    put(d.text,c,base-th-8,disp(fs),d.v<0.05?C.muted:C.ink,'center');
+    if(d.on){g.fillStyle=C.ink;g.fillRect(x,base+10,bw,38)}
+    put(d.label,c,base+39,body(28,600),d.on?C.bg:C.ink,'center');
+    if(d.sub)put(d.sub,c,base+76,body(26),C.muted,'center');
+  });
+  g.fillStyle=C.ink;g.fillRect(M,base,R-M,5);
+  var ky=H-44;
+  if(ch.key){g.fillStyle=C.blue;g.fillRect(M,ky-22,24,24);put('typical',M+34,ky,body(28),C.text2);
+    g.fillStyle=C.hi;g.fillRect(M+150,ky-22,24,24);put('1-in-10 high',M+184,ky,body(28),C.text2)}
+  put('parkcitypow.com',R,ky,body(28,600),C.ink,'right');
+  document.title='drawn';
+})();
+</script></body></html>

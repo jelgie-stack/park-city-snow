@@ -1,0 +1,65 @@
+name: Draft social posts
+
+# After each forecast refresh, puts a post in Buffer as drafts if the forecast deserves one. A person approves it there.
+# Off unless the repository variable SOCIAL_DRAFTS is "on". Needs the secret BUFFER_API_KEY.
+on:
+  workflow_run:
+    workflows: [Refresh forecast data]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only show what it would draft
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.dry_run) ||
+      (vars.SOCIAL_DRAFTS == 'on' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 60   # earlier data.json commits say what we had forecast
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Show what it would draft
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        run: python social/draft.py --dry-run
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        with:
+          name: picture
+          path: social/preview/draft.jpg
+          if-no-files-found: ignore
+      - name: Make the drafts
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        # most refresh runs skip because the data is still fresh; --fresh makes this one skip with them
+        run: python social/draft.py ${{ github.event_name == 'workflow_run' && '--fresh 30' || '' }}
+      - name: Remember what was drafted
+        if: ${{ always() && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          [ -f social/log.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add social/log.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "Update social post log"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          exit 1
