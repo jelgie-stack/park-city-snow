@@ -25,6 +25,7 @@ The Share button sends a link to the page. Messaging apps show `share.png`, a pi
 - `deervalley.py`: writes the Deer Valley forecast in `deer-valley/`. The 10-day range takes one extra Open-Meteo call per refresh; the slice through the mountain reuses the National Weather Service squares in `data.json`.
 - `roadtraffic.py`: writes the traffic page in `park-city-traffic/` from the state’s hourly counts on SR-224. Run it by hand once a year, after adding UDOT’s new sheet to `SHEETS` in `besttime.py`. It isn’t part of the refresh.
 - `snowmelt.py`: writes the snow melt page in `snow-melt/` from four USDA stations. It adds each spring on its own, in mid-August.
+- `live/`: a small Cloudflare Worker that gives the home page live drive times and the FAA’s airport status. It is set up by hand; see `live/README.md`.
 - `preview.py`: saves `share.png` by opening `index.html?card` in headless Chrome. If it fails, the refresh still goes ahead with the last picture.
 - `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json`, `share.png`, `model_log.json`, page text and sitemap. GitHub Pages serves the result.
 

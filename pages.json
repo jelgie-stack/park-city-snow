@@ -1,6 +1,6 @@
 {
   "topics": ["Past winters", "Plan your trip", "Forecast accuracy"],
-  "featured": ["utah-snowpack", "snow-totals", "el-nino", "30-day-forecast", "best-time-to-ski", "deer-valley", "park-city-traffic"],
+  "featured": ["utah-snowpack", "snow-totals", "el-nino", "park-city-traffic", "30-day-forecast", "best-time-to-ski", "deer-valley"],
   "pages": [
     {
       "slug": "snow-totals",
