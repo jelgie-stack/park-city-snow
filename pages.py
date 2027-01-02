@@ -135,7 +135,15 @@ def lines():
                f'<path d="{path(now)}" style="fill:none;stroke:var(--bg);stroke-width:8"/><path d="{path(now)}" style="fill:none;stroke:var(--text);stroke-width:4"/><path class="base" d="M0 139H320"/>')
 
 
-PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
+def rush():
+    d = data('park-city-traffic'); a, b = d['hours']; w, h = 320 / (b - a + 1), 138 / 7; out = ''
+    for i, v in enumerate(d['into']):
+        for k in range(a, b + 1):
+            out += f'<rect opacity="{.1 + .9 * min(1, v[k] / 1900) ** 1.5:.2f}" x="{(k - a) * w:.1f}" y="{i * h:.1f}" width="{w - 1.5:.1f}" height="{h - 1.5:.1f}"/>'
+    return svg(f'<g style="fill:var(--link)">{out}</g>')
+
+
+PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush}
 
 
 def hub(d):
