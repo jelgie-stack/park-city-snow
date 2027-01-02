@@ -1,6 +1,6 @@
 {
-  "topics": ["Past winters", "Planning a trip", "Places", "Forecast accuracy"],
-  "featured": ["utah-snowpack", "snow-totals", "el-nino", "best-time-to-ski"],
+  "topics": ["Past winters", "Plan your trip", "Forecast accuracy"],
+  "featured": ["utah-snowpack", "snow-totals", "el-nino", "30-day-forecast", "best-time-to-ski", "deer-valley"],
   "pages": [
     {
       "slug": "snow-totals",
@@ -28,7 +28,7 @@
     },
     {
       "slug": "best-time-to-ski",
-      "topic": "Planning a trip",
+      "topic": "Plan your trip",
       "label": "Best time to ski",
       "title": "When’s the best time to ski Park City?",
       "about": "Each row is one winter, colored by how deep the snow was. Compare weeks by depth, cold, powder and traffic.",
@@ -36,7 +36,7 @@
     },
     {
       "slug": "30-day-forecast",
-      "topic": "Planning a trip",
+      "topic": "Plan your trip",
       "label": "Next 4 weeks",
       "title": "What’s the 30-day snow forecast for Park City?",
       "about": "Every run of the forecast model for the next four weeks, next to what past winters got in the same weeks.",
@@ -44,7 +44,7 @@
     },
     {
       "slug": "deer-valley",
-      "topic": "Places",
+      "topic": "Plan your trip",
       "label": "Deer Valley",
       "title": "How much snow is Deer Valley getting?",
       "about": "The next 10 days, and how much snow falls from the top of Empire down to East Village.",
