@@ -1,0 +1,22 @@
+{
+  "topics": ["Past winters", "Planning a trip", "Places", "Forecast accuracy"],
+  "featured": ["snow-totals", "el-nino"],
+  "pages": [
+    {
+      "slug": "snow-totals",
+      "topic": "Past winters",
+      "label": "Snow totals",
+      "title": "How much snow has Park City had?",
+      "about": "Each column is one winter’s snow, stacked up by when it fell. See the last few days and this winter’s storms too.",
+      "related": ["el-nino"]
+    },
+    {
+      "slug": "el-nino",
+      "topic": "Past winters",
+      "label": "El Niño",
+      "title": "Does El Niño bring Park City more snow?",
+      "about": "Each dot is one winter, from strong La Niña on the left to strong El Niño on the right.",
+      "related": ["snow-totals"]
+    }
+  ]
+}

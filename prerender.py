@@ -8,6 +8,8 @@ The site's address comes from the canonical link in index.html, so change it the
 """
 import datetime as dt, html, json, os, re, sys
 
+from pages import HUB, HUB_NAME, paths
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 START, END = '<!-- prerender:start (written by prerender.py, do not edit) -->', '<!-- prerender:end -->'
 esc = html.escape
@@ -57,6 +59,7 @@ def text(d):
                    + (f'{esc(m["leader"])} has been closest so far this season.' if m.get('leader') else 'It is too close to call so far this season.')
                    + f' Average miss per day over {m["days"]} days, from forecasts made 1–3 days ahead: '
                    + ', '.join(f'{esc(k)} {v:.1f}″' for k, v in zip(m['models'], m['avg'])) + '.</p>')
+    out.append(f'<p><a href="{HUB}/">{HUB_NAME}</a></p>')
     return '<section id="plain">\n' + '\n'.join(out) + '\n</section>'
 
 
@@ -73,12 +76,12 @@ def main():
         sys.exit('index.html has lost its prerender comments; nothing written')
     url = re.search(r'<link rel="canonical" href="(https://[^"]+/)">', page)
     if not url: sys.exit('no canonical link in index.html; nothing written')
+    places = paths()
     block = text(d)   # build everything first, so an error leaves every file as it was
     save('index.html', page[:page.index(START)] + START + '\n' + block + '\n' + page[page.index(END):])
     save('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          f'  <url><loc>{esc(url[1])}</loc><lastmod>{dt.datetime.fromisoformat(d["updated"]).isoformat()}</lastmod></url>\n'
-         f'  <url><loc>{esc(url[1])}el-nino/</loc></url>\n'
-         f'  <url><loc>{esc(url[1])}snow-totals/</loc></url>\n</urlset>\n')
+         + ''.join(f'  <url><loc>{esc(url[1] + p)}</loc></url>\n' for p in places) + '</urlset>\n')
     save('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {url[1]}sitemap.xml\n')
     print('wrote the forecast text,', len(block), 'characters')
 

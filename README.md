@@ -19,6 +19,7 @@ The Share button sends a link to the page. Messaging apps show `share.png`, a pi
 - `build.py`: pulls the data and writes `data.json`.
 - `model_log.json`: each day's 1–3 day summit forecast from every model this season. `build.py` adds to it and scores it against the Thaynes Canyon station for the model accuracy table.
 - `prerender.py`: writes the latest forecast into `index.html` as text, for search engines and visitors without JavaScript, and updates `sitemap.xml` and `robots.txt`. The site's address is set by the canonical link in `index.html`.
+- `pages.json`: the list of data pages (`el-nino/`, `snow-totals/`): title, topic, related pages, and which ones the home page features. `pages.py` turns it into the home page’s snow data group, the index at `snow-data/`, and the links at the end of each data page. `prerender.py` uses it for the sitemap. To add a page, see the top of `pages.py`, then add the page’s files to the `git add` line in `refresh.yml` if they update themselves.
 - `preview.py`: saves `share.png` by opening `index.html?card` in headless Chrome. If it fails, the refresh still goes ahead with the last picture.
 - `.github/workflows/refresh.yml`: runs `build.py` several times a day (scheduled every 3 hours, though GitHub skips some runs) and commits the new `data.json`, `share.png`, `model_log.json`, page text and sitemap. GitHub Pages serves the result.
 
