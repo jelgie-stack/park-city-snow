@@ -1,6 +1,6 @@
 {
   "topics": ["Past winters", "Plan your trip", "Forecast accuracy"],
-  "featured": ["utah-snowpack", "snow-totals", "el-nino", "30-day-forecast", "best-time-to-ski", "deer-valley"],
+  "featured": ["utah-snowpack", "snow-totals", "el-nino", "30-day-forecast", "best-time-to-ski", "deer-valley", "park-city-traffic"],
   "pages": [
     {
       "slug": "snow-totals",
@@ -32,7 +32,7 @@
       "label": "Best time to ski",
       "title": "When’s the best time to ski Park City?",
       "about": "Each row is one winter, colored by how deep the snow was. Compare weeks by depth, cold, powder and traffic.",
-      "related": ["snow-totals", "el-nino"]
+      "related": ["snow-totals", "el-nino", "park-city-traffic"]
     },
     {
       "slug": "30-day-forecast",
@@ -49,6 +49,14 @@
       "title": "How much snow is Deer Valley getting?",
       "about": "The next 10 days, and how much snow falls from the top of Empire down to East Village.",
       "related": ["best-time-to-ski", "snow-totals"]
+    },
+    {
+      "slug": "park-city-traffic",
+      "topic": "Plan your trip",
+      "label": "Traffic",
+      "title": "When should you drive into Park City?",
+      "about": "Cars an hour into and out of town, for every day of the week in ski season, and what a storm changes.",
+      "related": ["best-time-to-ski", "30-day-forecast"]
     }
   ]
 }

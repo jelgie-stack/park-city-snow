@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Park City Traffic: The Best Times to Drive In and Out</title>
+<meta name="description" content="When is traffic worst in Park City? See cars per hour into and out of town for every day of the week in ski season, from nine winters of public road counts.">
+<link rel="canonical" href="https://parkcitypow.com/park-city-traffic/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="When should you drive into Park City?">
+<meta property="og:description" content="Cars per hour into and out of town, for every day of the week in ski season.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the other data pages. --d0 to --d4 are cars an hour, few to many, and --t0 to --t4 the text on them. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#dde1e8;--link:#1f50f5;--focus:#df2321;
+  --d0:#e3e9f8;--d1:#a9bdfb;--d2:#6087f9;--d3:#1d49dc;--d4:#0b1a55;--snow:#e0430a;--t0:#0a0d12;--t1:#0a0d12;--t2:#0a0d12;--t3:#fff;--t4:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#262b33;--link:#86acff;--focus:#ff4a3d;
+  --d0:#141b2e;--d1:#24409c;--d2:#4470f5;--d3:#8fadff;--d4:#e2eaff;--snow:#ff7a40;--t0:#f4f6fa;--t1:#f4f6fa;--t2:#07090d;--t3:#07090d;--t4:#07090d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul{list-style:none;padding:0;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;margin-bottom:8px}
+.tiles li{border-top:4px solid var(--link);padding-top:8px;display:flex;flex-direction:column}
+.tiles h2{font:600 15px/1.25 var(--body);margin:0}
+.tiles small{font-size:13px;color:var(--muted)}
+.tiles b{font:800 42px/1 var(--display);margin:8px 0 2px}
+.tiles span{font-size:15px;line-height:1.35;color:var(--text2)}
+:focus-visible{outline:2px solid var(--focus)}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;padding:2px 0 16px;border-bottom:1px solid var(--line)}
+.tipjar h2{font-size:22px;line-height:1.05;margin:0;color:var(--text)}.tipjar p{margin:4px 0 0;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--text);color:var(--text);font:800 18px/1 var(--display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--text);color:var(--bg)}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:20px}.tiles b{font-size:44px}}
+@media (min-width:960px){h1{font-size:84px}.tiles b{font-size:64px}}
+.ways{display:grid;gap:28px 40px;margin-bottom:12px}
+.way h3,figcaption{font:800 23px/1.1 var(--display);margin:0 0 4px;color:var(--text)}.way p{margin:0 0 10px;color:var(--text2);max-width:52ch;text-wrap:pretty}
+.heat{border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:13px}
+.heat th,.heat td{border:0;padding:0;text-align:center;height:27px}
+.heat th{position:static;color:var(--muted);font-weight:400;font-size:13px}.heat th:first-child{width:44px;text-align:left}
+.heat abbr{text-decoration:none}
+.c0{background:var(--d0);color:var(--t0)}.c1{background:var(--d1);color:var(--t1)}.c2{background:var(--d2);color:var(--t2)}.c3{background:var(--d3);color:var(--t3)}.c4{background:var(--d4);color:var(--t4)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--text2);margin:0 0 14px}.key li{display:flex;align-items:center;gap:6px}
+.key i{width:18px;height:14px}.key .k-snow,.key .k-dry{height:4px}.k-snow{background:var(--snow)}.k-dry{background:var(--link)}
+figure{margin:0}figure svg{display:block;width:100%}svg text{font:13px var(--body);fill:var(--muted)}
+.gl{stroke:var(--line)}.dry,.snow{fill:none;stroke-width:3;stroke-linejoin:round}.dry{stroke:var(--link)}.snow{stroke:var(--snow)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:599px){figure svg text{font-size:19px}}
+@media (min-width:860px){.ways{grid-template-columns:1fr 1fr}.way p{min-height:3em}.heat{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>When should you drive into Park City?</h1>
+<!-- answer:start (written by roadtraffic.py, do not edit) -->
+<p class="lede"><strong>Drive in after 6 pm, and out before 11 am.</strong> In ski season, traffic into Park City peaks at 8 am and traffic out peaks at 4 pm. The middle of the day is steady, with no quiet gap to aim for.</p>
+<ul class="tiles"><li><h2>Busiest into town</h2><small>weekdays</small><b>8–9 am</b><span>1,900 cars an hour</span></li><li><h2>Busiest into town</h2><small>Saturdays</small><b>8–9 am</b><span>1,650 cars an hour</span></li><li><h2>Busiest out of town</h2><small>every day</small><b>4–5 pm</b><span>1,850 cars an hour</span></li><li><h2>Big snow days</h2><small>6″ or more</small><b>−10%</b><span>fewer cars, at the same hours</span></li></ul>
+<!-- answer:end -->
+
+<section>
+<h2>Cars an hour, every day of the week</h2>
+<p class="sub">This is a typical December to March week on SR-224, the main road into town. Each row is the hour starting at that time.</p>
+<ul class="key" aria-label="Cars an hour"><li><i class="c0"></i>Under 400</li><li><i class="c1"></i>400–799</li><li><i class="c2"></i>800–1,199</li><li><i class="c3"></i>1,200–1,599</li><li><i class="c4"></i>1,600 or more</li></ul>
+<!-- hours:start (written by roadtraffic.py, do not edit) -->
+<div class="ways"><div class="way"><h3>Into town</h3><p>From 11 am to 5 pm it holds near 1,200 an hour, about 63% of the weekday peak.</p><table class="heat"><thead><tr><th scope="col"><span class="vh">Hour starting</span></th><th scope="col"><abbr title="Monday">Mon</abbr></th><th scope="col"><abbr title="Tuesday">Tue</abbr></th><th scope="col"><abbr title="Wednesday">Wed</abbr></th><th scope="col"><abbr title="Thursday">Thu</abbr></th><th scope="col"><abbr title="Friday">Fri</abbr></th><th scope="col"><abbr title="Saturday">Sat</abbr></th><th scope="col"><abbr title="Sunday">Sun</abbr></th></tr></thead><tbody><tr><th scope="row">5 am</th><td class="c0">200</td><td class="c0">150</td><td class="c0">150</td><td class="c0">150</td><td class="c0">150</td><td class="c0">150</td><td class="c0">150</td></tr><tr><th scope="row">6 am</th><td class="c1">600</td><td class="c1">600</td><td class="c1">600</td><td class="c1">600</td><td class="c1">600</td><td class="c1">450</td><td class="c1">400</td></tr><tr><th scope="row">7 am</th><td class="c3">1,550</td><td class="c4">1,600</td><td class="c3">1,550</td><td class="c4">1,600</td><td class="c4">1,650</td><td class="c2">1,150</td><td class="c2">1,000</td></tr><tr><th scope="row">8 am</th><td class="c4">1,850</td><td class="c4">1,900</td><td class="c4">1,950</td><td class="c4">1,900</td><td class="c4">1,950</td><td class="c4">1,650</td><td class="c3">1,450</td></tr><tr><th scope="row">9 am</th><td class="c4">1,600</td><td class="c3">1,550</td><td class="c3">1,550</td><td class="c4">1,600</td><td class="c4">1,700</td><td class="c3">1,350</td><td class="c3">1,250</td></tr><tr><th scope="row">10 am</th><td class="c3">1,250</td><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,250</td><td class="c3">1,350</td><td class="c3">1,250</td><td class="c3">1,250</td></tr><tr><th scope="row">11 am</th><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,250</td><td class="c3">1,300</td><td class="c3">1,350</td><td class="c3">1,350</td><td class="c3">1,250</td></tr><tr><th scope="row">12 pm</th><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,250</td><td class="c3">1,400</td><td class="c3">1,300</td><td class="c3">1,250</td></tr><tr><th scope="row">1 pm</th><td class="c2">1,100</td><td class="c2">1,100</td><td class="c2">1,150</td><td class="c3">1,200</td><td class="c3">1,300</td><td class="c3">1,250</td><td class="c2">1,150</td></tr><tr><th scope="row">2 pm</th><td class="c2">1,150</td><td class="c2">1,150</td><td class="c3">1,200</td><td class="c3">1,250</td><td class="c3">1,350</td><td class="c3">1,350</td><td class="c3">1,200</td></tr><tr><th scope="row">3 pm</th><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,300</td><td class="c3">1,300</td><td class="c3">1,300</td><td class="c2">1,150</td></tr><tr><th scope="row">4 pm</th><td class="c2">1,150</td><td class="c2">1,150</td><td class="c2">1,150</td><td class="c3">1,250</td><td class="c3">1,250</td><td class="c3">1,200</td><td class="c2">1,050</td></tr><tr><th scope="row">5 pm</th><td class="c2">1,050</td><td class="c2">1,100</td><td class="c2">1,150</td><td class="c3">1,200</td><td class="c3">1,200</td><td class="c3">1,200</td><td class="c2">1,000</td></tr><tr><th scope="row">6 pm</th><td class="c2">850</td><td class="c2">900</td><td class="c2">950</td><td class="c2">1,000</td><td class="c2">1,050</td><td class="c2">1,000</td><td class="c1">750</td></tr><tr><th scope="row">7 pm</th><td class="c1">600</td><td class="c1">650</td><td class="c1">650</td><td class="c1">700</td><td class="c2">800</td><td class="c2">800</td><td class="c1">550</td></tr><tr><th scope="row">8 pm</th><td class="c1">450</td><td class="c1">450</td><td class="c1">550</td><td class="c1">600</td><td class="c1">650</td><td class="c1">600</td><td class="c1">450</td></tr><tr><th scope="row">9 pm</th><td class="c0">350</td><td class="c0">350</td><td class="c1">450</td><td class="c1">500</td><td class="c1">550</td><td class="c1">500</td><td class="c0">350</td></tr><tr><th scope="row">10 pm</th><td class="c0">250</td><td class="c0">250</td><td class="c0">350</td><td class="c1">400</td><td class="c1">500</td><td class="c1">400</td><td class="c0">250</td></tr></tbody></table></div><div class="way"><h3>Out of town</h3><p>It builds all day, then drops after 6 pm. Weekends peak at the same time as weekdays.</p><table class="heat"><thead><tr><th scope="col"><span class="vh">Hour starting</span></th><th scope="col"><abbr title="Monday">Mon</abbr></th><th scope="col"><abbr title="Tuesday">Tue</abbr></th><th scope="col"><abbr title="Wednesday">Wed</abbr></th><th scope="col"><abbr title="Thursday">Thu</abbr></th><th scope="col"><abbr title="Friday">Fri</abbr></th><th scope="col"><abbr title="Saturday">Sat</abbr></th><th scope="col"><abbr title="Sunday">Sun</abbr></th></tr></thead><tbody><tr><th scope="row">5 am</th><td class="c0">150</td><td class="c0">100</td><td class="c0">100</td><td class="c0">100</td><td class="c0">100</td><td class="c0">100</td><td class="c0">100</td></tr><tr><th scope="row">6 am</th><td class="c0">250</td><td class="c0">250</td><td class="c0">200</td><td class="c0">200</td><td class="c0">200</td><td class="c0">200</td><td class="c0">200</td></tr><tr><th scope="row">7 am</th><td class="c1">600</td><td class="c1">600</td><td class="c1">600</td><td class="c1">600</td><td class="c1">550</td><td class="c1">400</td><td class="c1">400</td></tr><tr><th scope="row">8 am</th><td class="c2">800</td><td class="c2">800</td><td class="c2">800</td><td class="c2">800</td><td class="c1">750</td><td class="c1">600</td><td class="c1">550</td></tr><tr><th scope="row">9 am</th><td class="c2">850</td><td class="c2">800</td><td class="c2">800</td><td class="c2">800</td><td class="c2">850</td><td class="c2">800</td><td class="c1">750</td></tr><tr><th scope="row">10 am</th><td class="c2">950</td><td class="c2">900</td><td class="c2">900</td><td class="c2">900</td><td class="c2">1,000</td><td class="c2">950</td><td class="c2">950</td></tr><tr><th scope="row">11 am</th><td class="c2">1,150</td><td class="c2">1,100</td><td class="c2">1,100</td><td class="c2">1,150</td><td class="c3">1,250</td><td class="c2">1,150</td><td class="c2">1,100</td></tr><tr><th scope="row">12 pm</th><td class="c3">1,300</td><td class="c3">1,250</td><td class="c3">1,250</td><td class="c3">1,250</td><td class="c3">1,400</td><td class="c3">1,300</td><td class="c3">1,200</td></tr><tr><th scope="row">1 pm</th><td class="c3">1,300</td><td class="c3">1,350</td><td class="c3">1,300</td><td class="c3">1,350</td><td class="c3">1,450</td><td class="c3">1,350</td><td class="c3">1,300</td></tr><tr><th scope="row">2 pm</th><td class="c3">1,550</td><td class="c3">1,500</td><td class="c3">1,550</td><td class="c3">1,550</td><td class="c3">1,550</td><td class="c3">1,450</td><td class="c3">1,500</td></tr><tr><th scope="row">3 pm</th><td class="c4">1,700</td><td class="c4">1,750</td><td class="c4">1,750</td><td class="c4">1,750</td><td class="c4">1,800</td><td class="c4">1,800</td><td class="c4">1,750</td></tr><tr><th scope="row">4 pm</th><td class="c4">1,850</td><td class="c4">1,850</td><td class="c4">1,850</td><td class="c4">1,850</td><td class="c4">2,000</td><td class="c4">1,850</td><td class="c4">1,800</td></tr><tr><th scope="row">5 pm</th><td class="c4">1,750</td><td class="c4">1,700</td><td class="c4">1,700</td><td class="c4">1,750</td><td class="c4">1,800</td><td class="c3">1,550</td><td class="c3">1,400</td></tr><tr><th scope="row">6 pm</th><td class="c2">1,100</td><td class="c2">1,100</td><td class="c2">1,150</td><td class="c3">1,200</td><td class="c3">1,250</td><td class="c3">1,200</td><td class="c2">1,000</td></tr><tr><th scope="row">7 pm</th><td class="c1">750</td><td class="c1">750</td><td class="c2">800</td><td class="c2">850</td><td class="c2">900</td><td class="c2">850</td><td class="c1">700</td></tr><tr><th scope="row">8 pm</th><td class="c1">550</td><td class="c1">600</td><td class="c1">600</td><td class="c1">700</td><td class="c1">750</td><td class="c1">700</td><td class="c1">600</td></tr><tr><th scope="row">9 pm</th><td class="c1">450</td><td class="c1">500</td><td class="c1">550</td><td class="c1">600</td><td class="c1">700</td><td class="c1">700</td><td class="c1">500</td></tr><tr><th scope="row">10 pm</th><td class="c0">350</td><td class="c0">350</td><td class="c1">450</td><td class="c1">500</td><td class="c1">600</td><td class="c1">600</td><td class="c0">350</td></tr></tbody></table></div></div>
+<!-- hours:end -->
+</section>
+
+<section>
+<h2>Does a storm change the rush?</h2>
+<!-- snow:start (written by roadtraffic.py, do not edit) -->
+<p class="sub">We compared 52 days when at least 6″ of snow piled up at Parleys Summit with dry days on the same weekday that winter. The snow days had fewer cars 46 times out of 52. Rush hour didn’t move.</p>
+<ul class="key"><li><i class="k-snow"></i>Big snow day</li><li><i class="k-dry"></i>Dry day</li></ul>
+<div class="ways"><figure><figcaption>Into town</figcaption><svg viewBox="0 0 520 250" role="img" aria-label="Into town: cars an hour from 5 am to 10 pm. The snow day line sits just under the dry day line and peaks at the same time."><path class="gl" d="M56 222.0H510"/><text x="50" y="226.0" text-anchor="end">0</text><path class="gl" d="M56 118.0H510"/><text x="50" y="122.0" text-anchor="end">1,000</text><path class="gl" d="M56 14.0H510"/><text x="50" y="18.0" text-anchor="end">2,000</text><text x="82.7" y="244" text-anchor="middle">6 am</text><text x="162.8" y="244" text-anchor="middle">9 am</text><text x="242.9" y="244" text-anchor="middle">12 pm</text><text x="323.1" y="244" text-anchor="middle">3 pm</text><text x="403.2" y="244" text-anchor="middle">6 pm</text><text x="483.3" y="244" text-anchor="middle">9 pm</text><path class="dry" d="M56.0 205.3L82.7 163.0L109.4 66.2L136.1 27.1L162.8 58.0L189.5 86.7L216.2 85.8L242.9 87.3L269.6 94.0L296.4 90.3L323.1 92.4L349.8 97.9L376.5 102.5L403.2 124.9L429.9 150.8L456.6 163.8L483.3 175.1L510.0 185.4"/><path class="snow" d="M56.0 204.3L82.7 168.0L109.4 86.8L136.1 47.8L162.8 79.1L189.5 100.6L216.2 100.6L242.9 102.1L269.6 107.7L296.4 104.8L323.1 106.0L349.8 114.6L376.5 121.1L403.2 138.1L429.9 162.3L456.6 174.2L483.3 182.8L510.0 190.8"/></svg></figure><figure><figcaption>Out of town</figcaption><svg viewBox="0 0 520 250" role="img" aria-label="Out of town: cars an hour from 5 am to 10 pm. The snow day line sits just under the dry day line and peaks at the same time."><path class="gl" d="M56 222.0H510"/><text x="50" y="226.0" text-anchor="end">0</text><path class="gl" d="M56 118.0H510"/><text x="50" y="122.0" text-anchor="end">1,000</text><path class="gl" d="M56 14.0H510"/><text x="50" y="18.0" text-anchor="end">2,000</text><text x="82.7" y="244" text-anchor="middle">6 am</text><text x="162.8" y="244" text-anchor="middle">9 am</text><text x="242.9" y="244" text-anchor="middle">12 pm</text><text x="323.1" y="244" text-anchor="middle">3 pm</text><text x="403.2" y="244" text-anchor="middle">6 pm</text><text x="483.3" y="244" text-anchor="middle">9 pm</text><path class="dry" d="M56.0 211.1L82.7 198.7L109.4 165.4L136.1 145.6L162.8 137.1L189.5 123.2L216.2 101.0L242.9 87.0L269.6 80.7L296.4 58.3L323.1 35.6L349.8 26.2L376.5 45.4L403.2 98.3L429.9 136.4L456.6 153.0L483.3 162.4L510.0 172.9"/><path class="snow" d="M56.0 210.9L82.7 199.0L109.4 170.9L136.1 154.5L162.8 146.0L189.5 129.6L216.2 110.2L242.9 96.7L269.6 91.6L296.4 76.6L323.1 58.2L349.8 48.2L376.5 68.6L403.2 114.4L429.9 148.6L456.6 164.4L483.3 171.4L510.0 179.0"/></svg></figure></div>
+<!-- snow:end -->
+<p class="note">Fewer cars doesn’t mean a faster drive. Snow slows everyone down, and these counts don’t measure speed. Check <a href="https://udottraffic.utah.gov/">UDOT Traffic</a> for closures and tire rules before you leave.</p>
+</section>
+
+<section>
+<h2>Flying into Salt Lake City</h2>
+<p class="sub">The counter is near the end of the drive from the airport, which takes about 40 minutes in good conditions. Add time for bags and a car, and you’ll reach it well over an hour after you land.</p>
+<p class="note">This page doesn’t cover the airport or I-80 through Parleys Canyon. Both can back up when SR-224 is clear.</p>
+</section>
+
+<!-- snow data:start (written by pages.py, do not edit) -->
+<section>
+<h2>More snow data</h2>
+<ul style="list-style:none;padding:0;margin:0 0 14px"><li><a class="next" href="../best-time-to-ski/">When’s the best time to ski Park City?</a></li><li><a class="next" href="../30-day-forecast/">What’s the 30-day snow forecast for Park City?</a></li><li><a class="next" href="../snow-data/">See all snow data</a></li></ul>
+</section>
+<!-- snow data:end -->
+
+<footer>
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
+<p>Traffic: the Utah Department of Transportation’s counter 605 on SR-224, at milepost 8.9. It covers December to March in nine winters from 2014–15 to 2025–26. The two pandemic winters are left out, and so is 2023–24, when the lanes look mislabeled. It counts everyone on the road, including locals and commuters. Each number is the middle of all the days.</p>
+<p>The counter counts cars, not delays. In a jam, fewer cars get through each hour, so a very slow hour can look quieter than it was. Drivers who come in on SR-248 aren’t counted.</p>
+<p>Snow: the USDA NRCS SNOTEL station at Parleys Summit, near the top of I-80. A big snow day is one when the snow there got at least 6″ deeper and held more water.</p>
+</footer>
+</main>
+<script src="../count.js" defer></script>
+</body>
+</html>
