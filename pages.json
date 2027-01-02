@@ -1,6 +1,6 @@
 {
   "topics": ["Past winters", "Planning a trip", "Places", "Forecast accuracy"],
-  "featured": ["snow-totals", "el-nino", "best-time-to-ski"],
+  "featured": ["utah-snowpack", "snow-totals", "el-nino", "best-time-to-ski"],
   "pages": [
     {
       "slug": "snow-totals",
