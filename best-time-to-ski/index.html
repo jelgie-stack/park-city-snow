@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Best Time to Ski Park City, From 29 Winters of Snow Data</title>
+<meta name="description" content="When is the best time to ski Park City? See snow depth, powder days, temperatures and traffic for every week of the season, from 29 winters of public records.">
+<link rel="canonical" href="https://parkcitypow.com/best-time-to-ski/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="When’s the best time to ski Park City?">
+<meta property="og:description" content="Every week of the season compared, from 29 winters of public records.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the other data pages. --d0 to --d4 are snow depth, shallow to deep; --pow marks a powder day. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#dde1e8;--link:#1f50f5;--focus:#df2321;
+  --d0:#e3e9f8;--d1:#a9bdfb;--d2:#6087f9;--d3:#1d49dc;--d4:#0b1a55;--pow:#ff5a1f;--win:#0a0d12}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#262b33;--link:#86acff;--focus:#ff4a3d;
+  --d0:#141b2e;--d1:#24409c;--d2:#4470f5;--d3:#8fadff;--d4:#e2eaff;--pow:#ff6a2b;--win:#f4f6fa}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul{list-style:none;padding:0;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;margin-bottom:8px}
+.tiles li{border-top:4px solid var(--link);padding-top:8px;display:flex;flex-direction:column}
+.tiles h2{font:600 15px/1.25 var(--body);margin:0}
+.tiles small{font-size:13px;color:var(--muted)}
+.tiles b{font:800 52px/1 var(--display);margin:8px 0 2px}
+.tiles span{font-size:15px;line-height:1.35;color:var(--text2)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.picks button{font:800 18px/1 var(--display);min-height:44px;padding:0 12px;border:2px solid var(--text);background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
+.picks button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.scale{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 6px}
+.scale li{display:flex;align-items:center;gap:6px}.scale i{width:16px;height:12px;background:var(--c)}
+.scale .p{width:4px;height:14px}
+.read{position:sticky;top:0;z-index:1;background:var(--bg);min-height:58px;padding:6px 0;margin:0;font-size:15px;line-height:1.4;color:var(--text2)}
+.read b{font:800 21px/1.1 var(--display);color:var(--text);margin-right:8px}
+.chart svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;outline-offset:3px}
+:focus-visible{outline:2px solid var(--focus)}
+svg text{font-family:var(--body);font-size:13px;fill:var(--muted)}
+svg .strong{fill:var(--text);font-weight:600}
+svg .big{font:800 21px var(--display);fill:var(--text)}
+.want{display:grid;gap:0 32px}
+.want li{border-top:1px solid var(--line);padding:12px 0 14px}
+.want h3{font:800 23px/1.1 var(--display);margin:0 0 4px}.want p{margin:0;color:var(--text2);max-width:56ch;text-wrap:pretty}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+.all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
+.best th,.best td{font-weight:600;border-bottom-color:var(--link);box-shadow:inset 0 1px var(--link)}
+.trips{max-width:860px}.trips th small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+html:not(.js) .needs-js{display:none}
+@media (max-width:599px){.trips{font-size:14px}.trips td,.trips th{padding-left:9px}.trips th:first-child{padding-left:0;white-space:normal;min-width:86px}.trips thead th{font-size:12px;white-space:normal;vertical-align:bottom}}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:20px}.tiles b{font-size:68px}.want{grid-template-columns:1fr 1fr}}
+@media (min-width:960px){h1{font-size:84px}.tiles b{font-size:80px}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>When’s the best time to ski Park City?</h1>
+<!-- answer:start (written by besttime.py, do not edit) -->
+<p class="lede"><strong>Mid-February to early March.</strong> From Feb 14 to Mar 6, the snow above Park City averaged at least 40″ deep in each of the past 29 winters. The typical high is 32°, so it’s still cold.</p>
+<ul class="tiles"><li><h2>Snow depth</h2><small>typical</small><b>56″</b><span>vs. 29″ in Christmas week</span></li><li><h2>Deep snow</h2><small>40″ or more</small><b>99%</b><span>of those weeks</span></li><li><h2>High</h2><small>typical</small><b>32°</b><span>low of 15°</span></li><li><h2>Powder</h2><small>a day with 6″ or more</small><b>39%</b><span>of weeks had one</span></li></ul>
+<!-- answer:end -->
+
+<section>
+<h2>Every winter day since 1997</h2>
+<p class="sub">Each row is a winter and each step across is a day. The color shows how deep the snow was. The outlined weeks are the ones to book. Press a button, or touch the chart, to see any other part of the season.</p>
+<div class="needs-js" id="charts">
+<div class="picks" id="picks" role="group" aria-label="Show a part of the season"></div>
+<ul class="scale" id="scale" aria-label="Snow depth colors"></ul>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="chart" id="cal"></div>
+</div>
+<!-- facts:start (written by besttime.py, do not edit) -->
+<details class="all"><summary>See every week as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Every week in numbers"><table><thead><tr><th scope="col">Week</th><th scope="col">Depth</th><th scope="col">40″ deep</th><th scope="col">6″ day</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Vehicles a day</th></tr></thead><tbody><tr><th scope="row">Nov 15–21</th><td>12″</td><td>0%</td><td>21%</td><td>37°</td><td>24°</td><td>29,000</td></tr><tr><th scope="row">Nov 22–28</th><td>16″</td><td>0%</td><td>38%</td><td>34°</td><td>18°</td><td>27,200</td></tr><tr><th scope="row">Nov 29–Dec 5</th><td>18″</td><td>3%</td><td>24%</td><td>32°</td><td>18°</td><td>31,000</td></tr><tr><th scope="row">Dec 6–12</th><td>23″</td><td>7%</td><td>38%</td><td>31°</td><td>19°</td><td>33,300</td></tr><tr><th scope="row">Dec 13–19</th><td>26″</td><td>10%</td><td>41%</td><td>29°</td><td>15°</td><td>35,200</td></tr><tr><th scope="row">Dec 20–26</th><td>29″</td><td>7%</td><td>34%</td><td>29°</td><td>17°</td><td>36,500</td></tr><tr><th scope="row">Dec 27–Jan 2</th><td>34″</td><td>21%</td><td>28%</td><td>26°</td><td>13°</td><td>40,000</td></tr><tr><th scope="row">Jan 3–9</th><td>34″</td><td>34%</td><td>28%</td><td>29°</td><td>16°</td><td>36,900</td></tr><tr><th scope="row">Jan 10–16</th><td>39″</td><td>48%</td><td>38%</td><td>30°</td><td>16°</td><td>36,500</td></tr><tr><th scope="row">Jan 17–23</th><td>42″</td><td>55%</td><td>38%</td><td>30°</td><td>16°</td><td>39,700</td></tr><tr><th scope="row">Jan 24–30</th><td>44″</td><td>69%</td><td>28%</td><td>30°</td><td>16°</td><td>41,300</td></tr><tr><th scope="row">Jan 31–Feb 6</th><td>48″</td><td>72%</td><td>28%</td><td>31°</td><td>16°</td><td>38,600</td></tr><tr><th scope="row">Feb 7–13</th><td>49″</td><td>79%</td><td>34%</td><td>30°</td><td>15°</td><td>38,400</td></tr><tr class=best><th scope="row">Feb 14–20</th><td>54″</td><td>97%</td><td>48%</td><td>31°</td><td>14°</td><td>36,700</td></tr><tr class=best><th scope="row">Feb 21–27</th><td>56″</td><td>100%</td><td>34%</td><td>31°</td><td>14°</td><td>38,100</td></tr><tr class=best><th scope="row">Feb 28–Mar 6</th><td>59″</td><td>100%</td><td>34%</td><td>35°</td><td>18°</td><td>38,000</td></tr><tr><th scope="row">Mar 7–13</th><td>60″</td><td>100%</td><td>31%</td><td>39°</td><td>21°</td><td>38,900</td></tr><tr><th scope="row">Mar 14–20</th><td>61″</td><td>97%</td><td>34%</td><td>41°</td><td>21°</td><td>38,200</td></tr><tr><th scope="row">Mar 21–27</th><td>58″</td><td>93%</td><td>41%</td><td>39°</td><td>19°</td><td>35,500</td></tr><tr><th scope="row">Mar 28–Apr 3</th><td>59″</td><td>93%</td><td>55%</td><td>40°</td><td>20°</td><td>33,100</td></tr><tr><th scope="row">Apr 4–10</th><td>61″</td><td>93%</td><td>31%</td><td>44°</td><td>23°</td><td>28,900</td></tr><tr><th scope="row">Apr 11–17</th><td>59″</td><td>90%</td><td>17%</td><td>44°</td><td>22°</td><td>25,000</td></tr><tr><th scope="row">Apr 18–24</th><td>53″</td><td>86%</td><td>14%</td><td>46°</td><td>27°</td><td>24,500</td></tr></tbody></table></div></details>
+</section>
+<section>
+<h2>Compare popular trips</h2>
+<p class="sub">“40″ deep” is the share of winters with at least that much on the ground. “6″ day” is the share that got a powder day in a given week. Traffic is compared with the busiest week on the main road into town.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Popular trips compared"><table class="trips"><thead><tr><th scope="col">Trip</th><th scope="col">Depth</th><th scope="col">40″ deep</th><th scope="col">6″ day</th><th scope="col">High</th><th scope="col">Traffic</th></tr></thead><tbody><tr><th scope="row">Early December<small>Nov 29–Dec 12</small></th><td>21″</td><td>5%</td><td>31%</td><td>32°</td><td>78%</td></tr><tr><th scope="row">Christmas and New Year<small>Dec 20–Jan 2</small></th><td>32″</td><td>14%</td><td>31%</td><td>28°</td><td>93%</td></tr><tr><th scope="row">Mid to late January<small>Jan 17–30</small></th><td>43″</td><td>62%</td><td>33%</td><td>30°</td><td>98%</td></tr><tr class="best"><th scope="row">Around Presidents’ Day<small>Feb 14–20</small></th><td>54″</td><td>97%</td><td>48%</td><td>31°</td><td>89%</td></tr><tr class="best"><th scope="row">Early March<small>Feb 28–Mar 6</small></th><td>59″</td><td>100%</td><td>34%</td><td>35°</td><td>92%</td></tr><tr><th scope="row">Mid-March<small>Mar 7–20</small></th><td>61″</td><td>98%</td><td>33%</td><td>40°</td><td>93%</td></tr><tr><th scope="row">Late March<small>Mar 21–Apr 3</small></th><td>59″</td><td>93%</td><td>48%</td><td>40°</td><td>83%</td></tr><tr><th scope="row">Mid-April<small>Apr 11–17</small></th><td>59″</td><td>90%</td><td>17%</td><td>44°</td><td>61%</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Pick a week by what you want</h2>
+<ul class="want"><li><h3>The deepest snow</h3><p>Go Mar 14–20. The snow is typically 61″ deep, about as deep as it gets. Highs run about 41°, so expect soft snow by afternoon.</p></li><li><h3>The coldest days</h3><p>Go Dec 27–Jan 2. The typical high is 26°. The snow is usually thinner then. 6 of the past 29 winters had 40″ on the ground that week.</p></li><li><h3>A powder day</h3><p>Don’t plan around it. In most weeks, 28% to 41% of winters got a 6″ day. No month stands out.</p></li><li><h3>A quieter town</h3><p>Go in early April. Traffic runs about 30% below the winter peak. Check that the lifts are still running. From January to mid-March, traffic stays within 12% of the busiest week.</p></li></ul>
+</section>
+<!-- facts:end -->
+
+<section>
+<h2>Sundance has left town</h2>
+<p class="note">Jan 24–30 had the most traffic of any week in these counts, and the Sundance Film Festival was usually in town around then. Starting in 2027, the festival is in Boulder, Colorado. Late January could be quieter than these numbers show.</p>
+</section>
+
+<!-- snow data:start (written by pages.py, do not edit) -->
+<section>
+<h2>More snow data</h2>
+<ul style="list-style:none;padding:0;margin:0 0 14px"><li><a class="next" href="../snow-totals/">How much snow has Park City had?</a></li><li><a class="next" href="../el-nino/">Does El Niño bring Park City more snow?</a></li><li><a class="next" href="../snow-data/">See all snow data</a></li></ul>
+</section>
+<!-- snow data:end -->
+
+<footer>
+<p>Snow and temperature: the USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. This is one government station. It isn’t a resort’s snow report. Depth has been measured there since 1997–98 and temperature since 2003–04. Expect less snow and warmer days lower on the mountain.</p>
+<p>A powder day here is one when the snow got at least 6″ deeper and held more water. New snow settles as it falls, so more may have come down. “Typical” is the middle of all the past winters.</p>
+<p>Traffic: the Utah Department of Transportation’s counter on SR-224, the main road into Park City, over nine winters from 2015–16. The two pandemic winters are left out. It counts both directions and everyone on the road, including locals and commuters. It can’t tell you how long the lift lines are.</p>
+<p>The outlined weeks are the longest run with at least 40″ on the ground in 9 of 10 winters and a typical high of 35° or colder. Those cutoffs are a judgment call. Resorts set their own opening and closing dates, so check them before you book November, December or April.</p>
+</footer>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,base=null,sel=null,paint=function(){}; // base: the button pressed, sel: what the chart shows, both [first week, last week]
+var STEPS=[[0,'Under 20″'],[20,'20–39″'],[40,'40–59″'],[60,'60–79″'],[80,'80″ or more']],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function day(k){return new Date(Date.UTC(2026,10,15+k))}
+function nice(k){var d=day(k);return M[d.getUTCMonth()]+' '+d.getUTCDate()}
+function span(a,b){var x=day(a*7),y=day(b*7+6);return nice(a*7)+'–'+(x.getUTCMonth()===y.getUTCMonth()?y.getUTCDate():nice(b*7+6))}
+function pc(v){return Math.round(v*100)+'%'}
+function band(v){return v>=80?4:v>=60?3:v>=40?2:v>=20?1:0}
+function mean(k){var t=0;for(var w=sel[0];w<=sel[1];w++)t+=D.weeks[w][k];return t/(sel[1]-sel[0]+1)}
+function read(){
+  var r=$('read'),b=document.createElement('b'),n=D.winters.length;r.textContent='';b.textContent=span(sel[0],sel[1]);r.append(b);
+  r.append('Typically '+Math.round(mean('depth'))+'″ deep with a high of '+Math.round(mean('hi'))+'°. '+(sel[0]===sel[1]
+    ?Math.round(mean('sure')*n)+' of '+n+' winters had '+D.deep+'″, and '+Math.round(mean('big')*n)+' had a powder day.'
+    :'Chance of '+D.deep+'″ on the ground: '+pc(mean('sure'))+'. Chance of a powder day in a week: '+pc(mean('big'))+'.'));
+}
+function show(s){if(sel&&s[0]===sel[0]&&s[1]===sel[1])return;sel=s;read();paint()}
+function press(s){base=s;document.querySelectorAll('#picks button').forEach(function(b,i){var q=D.picks[i];b.setAttribute('aria-pressed',q[1]===s[0]&&q[2]===s[1])});show(s)}
+function draw(){
+  var box=$('cal'),W=Math.max(280,box.clientWidth),small=W<600,L=small?32:56,N=D.weeks.length,dw=(W-L-2)/(N*7),ww=dw*7,rows=D.winters.concat([D.now]);box.textContent='';
+  var rh=small?10:14,T=22,gap=8,bottom=T+(rows.length-1)*rh+gap+rh+4,bh=small?54:66,step=bh+62,H=bottom+4*step+30;
+  var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img',tabindex:0,'aria-label':'Snow depth on every day from mid-November to late April in each winter since '+D.winters[0].name+', with weekly odds of deep snow and powder, temperature and traffic below. Use the left and right arrow keys to read each week. The table below has every value.'});
+  var x=function(k){return L+k*dw},a=D.window[0],b=D.window[1];
+  for(var k=0;k<N*7;k++){var d=day(k);if(d.getUTCDate()===1){S(v,'text',{x:x(k)+2,y:14},M[d.getUTCMonth()]);S(v,'line',{x1:x(k),x2:x(k),y1:3,y2:T-2,stroke:'var(--line)'})}}
+  rows.forEach(function(p,i){
+    var me=p===D.now,y=T+i*rh+(me?gap:0),h=rh-1.2,s=0,c=null;
+    for(var k=0;k<=N*7;k++){var q=k<N*7&&p.depth[k]!=null?band(p.depth[k]):null;
+      if(q!==c){if(c!==null)S(v,'rect',{x:x(s),y:y,width:(k-s)*dw+.15,height:h,fill:'var(--d'+c+')'});s=k;c=q}}
+    if(me)S(v,'rect',{x:x(0),y:y,width:N*ww,height:h,fill:'none',stroke:'var(--line)'});
+    p.big.forEach(function(k){S(v,'rect',{x:x(k),y:y,width:Math.max(1.8,dw*.8),height:h,fill:'var(--pow)'})});
+    if(me)S(v,'text',{x:L-5,y:y+h-(small?0:1),'text-anchor':'end','class':'strong'},small?'Now':'Now');
+    else if(i===0||(+p.name.slice(0,4))%5===0)S(v,'text',{x:L-5,y:y+h+1,'text-anchor':'end'},small?'’'+p.name.slice(2,4):p.name);
+  });
+  function bars(i,title,val,max,fmt,lines){
+    var y0=bottom+i*step+step-8,top=y0-bh;S(v,'text',{x:0,y:top-31,'class':'strong'},title);
+    S(v,'line',{x1:L,x2:W-2,y1:y0,y2:y0,stroke:'var(--text)','stroke-width':1.5});
+    return {y0:y0,top:top,val:val,max:max,fmt:fmt}}
+  var st=[bars(0,'Winters with '+D.deep+'″ on the ground',function(q){return q.sure},1,pc),
+    bars(1,'Winters with a powder day that week',function(q){return q.big},1,pc),
+    bars(2,'Typical high and low',null,0,null),
+    bars(3,'Traffic on the main road, vehicles a day',function(q){return q.cars},Math.max.apply(null,D.weeks.map(function(q){return q.cars})),function(n){return (Math.round(n/100)*100).toLocaleString('en-US')})];
+  var lo=Math.min.apply(null,D.weeks.map(function(q){return q.lo}))-2,hi=Math.max.apply(null,D.weeks.map(function(q){return q.hi}))+2,g=S(v,'g',{});
+  function label(s,cx,y,t){var e=S(g,'text',{x:cx,y:y,'class':'big','text-anchor':'middle',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke'},t),h=e.getComputedTextLength()/2;e.setAttribute('x',Math.min(W-h,Math.max(L+h,cx)))}
+  paint=function(){
+    g.textContent='';var p=sel[0],q=sel[1],best=p===a&&q===b,mid=x((p+q+1)/2*7);
+    st.forEach(function(s,i){
+      if(i===2){var ty=function(t){return s.y0-(t-lo)/(hi-lo)*bh};
+        D.weeks.forEach(function(r,w){S(g,'rect',{x:x(w*7)+1,y:ty(r.hi),width:ww-2,height:ty(r.lo)-ty(r.hi),fill:w>=p&&w<=q?'var(--link)':'var(--ghost)'})});
+        S(g,'line',{x1:L,x2:W-2,y1:ty(32),y2:ty(32),stroke:'var(--text)','stroke-dasharray':'4 3'});S(g,'text',{x:L-4,y:ty(32)+4,'text-anchor':'end'},'32°');
+        var m=0;for(var w=p;w<=q;w++)m+=D.weeks[w].hi;label(s,mid,ty(Math.max.apply(null,D.weeks.slice(p,q+1).map(function(r){return r.hi})))-6,Math.round(m/(q-p+1))+'°');return}
+      var t=0,mx=0;D.weeks.forEach(function(r,w){var h=s.val(r)/s.max*bh,on=w>=p&&w<=q;if(on){t+=s.val(r);mx=Math.max(mx,h)}
+        S(g,'rect',{x:x(w*7)+1,y:s.y0-h,width:ww-2,height:h,fill:on?'var(--link)':'var(--ghost)'})});
+      label(s,mid,s.y0-mx-5,s.fmt(t/(q-p+1)))});
+    S(g,'rect',{x:x(a*7)-1,y:T-3,width:(b-a+1)*ww+2,height:bottom-T+3,fill:'none',stroke:'var(--bg)','stroke-width':5});
+    S(g,'rect',{x:x(a*7)-1,y:T-3,width:(b-a+1)*ww+2,height:bottom-T+3,fill:'none',stroke:'var(--win)','stroke-width':2.5});
+    if(!best)S(g,'rect',{x:x(p*7),y:T-3,width:(q-p+1)*ww,height:bottom-T+3,fill:'none',stroke:'var(--pow)','stroke-width':2.5});
+  };
+  paint();
+  for(k=0;k<N*7;k++){d=day(k);if(d.getUTCDate()===1)S(v,'text',{x:x(k)+2,y:H-16},M[d.getUTCMonth()])}
+  function at(e){var r=v.getBoundingClientRect(),w=Math.floor(((e.clientX-r.left)*W/r.width-L)/ww);w=Math.max(0,Math.min(N-1,w));e.pointerType==='mouse'&&e.type==='pointermove'?show([w,w]):press([w,w])}
+  v.addEventListener('pointermove',at);v.addEventListener('pointerdown',at);
+  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')show(base)});
+  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape')return press([a,b]);if(!d)return;e.preventDefault();
+    var w=Math.max(0,Math.min(N-1,sel[0]===sel[1]?sel[0]+d:d>0?sel[0]:sel[1]));press([w,w])});
+}
+fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  D=d;STEPS.forEach(function(s,i){var l=document.createElement('li'),c=document.createElement('i');c.style.setProperty('--c','var(--d'+i+')');l.append(c,s[1]);$('scale').appendChild(l)});
+  var l=document.createElement('li'),c=document.createElement('i');c.className='p';c.style.setProperty('--c','var(--pow)');l.append(c,'Powder day (6″ deeper)');$('scale').appendChild(l);
+  d.picks.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',function(){press([q[1],q[2]])});$('picks').appendChild(b)});
+  press(d.window);var w=0;function all(){var c=$('cal').clientWidth;if(!c||w===c)return;w=c;draw()}
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){all();
+    if(window.ResizeObserver)new ResizeObserver(all).observe($('cal'));else addEventListener('resize',all)});
+}).catch(function(){$('charts').hidden=true;document.querySelector('.all').open=true});
+})();
+</script>
+</body>
+</html>

@@ -125,7 +125,17 @@ def columns():
     return svg(out + '<path class="base" d="M0 139H320"/>')
 
 
-PICTURES = {'el-nino': dots, 'snow-totals': columns}
+def calendar():
+    d = data('best-time-to-ski'); rows = d['winters']; n = len(d['weeks']); w, h = 320 / n, 138 / len(rows); out = ''
+    for i, p in enumerate(rows):
+        for k in range(n):
+            v = p['depth'][k * 7 + 3] or 0
+            out += f'<rect opacity="{.1 + .9 * min(1, v / 90):.2f}" x="{k * w:.1f}" y="{i * h:.1f}" width="{w:.1f}" height="{h - .6:.1f}"/>'
+    a, b = d['window']
+    return svg(f'<g style="fill:var(--link)">{out}</g><rect x="{a * w:.1f}" y="1" width="{(b - a + 1) * w:.1f}" height="137" style="fill:none;stroke:var(--text);stroke-width:2.5"/>')
+
+
+PICTURES = {'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar}
 
 
 def hub(d):
