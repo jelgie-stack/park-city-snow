@@ -3,7 +3,7 @@
    - Page and data.json: network first, saved copy when offline.
    - Icons and manifest: saved copy first (they rarely change).
    Bump VERSION when a static file or this list changes. */
-var VERSION = 'pcsnow-v4';
+var VERSION = 'pcsnow-v5';
 var STATIC = [
   './',
   'index.html',
@@ -64,6 +64,12 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Pages in their own folder (el-nino/) keep their own saved copies, or they would replace the home page's.
+  var inside = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+  if (inside.indexOf('/') > 0 && (req.mode === 'navigate' || url.pathname.endsWith('/data.json'))) {
+    e.respondWith(networkFirst(req, url.origin + url.pathname, false));
+    return;
+  }
   if (req.mode === 'navigate') {
     e.respondWith(networkFirst(req, 'index.html', false));
     return;
