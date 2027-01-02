@@ -27,6 +27,14 @@
       "related": ["snow-totals", "el-nino"]
     },
     {
+      "slug": "30-day-forecast",
+      "topic": "Planning a trip",
+      "label": "Next 4 weeks",
+      "title": "What’s the 30-day snow forecast for Park City?",
+      "about": "Every run of the forecast model for the next four weeks, next to what past winters got in the same weeks.",
+      "related": ["best-time-to-ski", "snow-totals"]
+    },
+    {
       "slug": "deer-valley",
       "topic": "Places",
       "label": "Deer Valley",

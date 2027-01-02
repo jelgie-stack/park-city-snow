@@ -7,6 +7,7 @@ Needs: requests, numpy, pandas, pyshp, shapely.
 """
 import json, os, re, sys, io, datetime as dt
 import numpy as np, pandas as pd, requests
+import nextweeks
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 TZ = 'America/Denver'
@@ -252,7 +253,7 @@ def season(today):
     peak_med = med.swe_med.max(); peak23 = y23.swe.max()
     proj = station_projection(last.date.date(), float(last.swe), float(last.prec))
     try:
-        weeks = weekly_outlook(today, med)
+        weeks = weekly_outlook(today)
     except Exception as e:
         print('weekly outlook failed', e); weeks = []
     try:
@@ -347,28 +348,25 @@ def cpc_outlooks():
     return out
 
 
-def weekly_outlook(today, med):
-    """Weeks 1-4 water totals at the SNOTEL site from the 31-member GFS ensemble (35-day runs), vs 1991-2020 normal."""
+def weekly_outlook(today):
+    """Weeks 1-4 water totals at the SNOTEL site from the 31-member GFS ensemble (35-day runs), vs a typical week in past
+    winters. Not the station's 1991-2020 medians: the gain in a median running total is not the middle week's gain."""
     h = get('https://ensemble-api.open-meteo.com/v1/ensemble', params=dict(
         latitude=STATION['lat'], longitude=STATION['lon'], elevation=STATION['elev_m'], hourly='precipitation',
         models='gfs05', forecast_days=35, timezone=TZ)).json()['hourly']
     t = pd.to_datetime(h['time'])
     p = pd.DataFrame({k: h[k] for k in h if k.startswith('precipitation')}, index=t).astype(float) / 25.4 * BIAS['summit']['ncep_gefs025']
-    medp = med.set_index(med.date.dt.date).prec_med
     weeks = []
-    for w in range(5):
+    for w in range(4):
         a = pd.Timestamp(today) + pd.Timedelta(days=1 + 7 * w); b = a + pd.Timedelta(days=7)
         x = p[(p.index >= a) & (p.index < b)]
         if len(x) < 24 * 7 or not x.notna().all(axis=1).all(): break
         v = x.sum().values
-        try:
-            normal = float(medp[b.date()] - medp[a.date()])
-        except KeyError:
-            normal = None
-        weeks.append(dict(label=f"{a.strftime('%b %-d')}–{(b - pd.Timedelta(days=1)).strftime('%b %-d')}", week=w + 1,
+        typical = nextweeks.typical(a.date())
+        above = None if typical is None else round(100 * float((v.round(2) > typical).mean()))
+        weeks.append(dict(label=f"{a.strftime('%b %-d')}–{(b - pd.Timedelta(days=1)).strftime('%b %-d')}", week=w + 1, start=str(a.date()),
                           p10=round(float(np.percentile(v, 10)), 2), p50=round(float(np.median(v)), 2), p90=round(float(np.percentile(v, 90)), 2),
-                          normal=None if normal is None else round(normal, 2),
-                          p_above=None if normal is None else round(100 * float((v > normal).mean()))))
+                          runs=[round(float(x), 2) for x in v], typical=typical, p_above=above, says=nextweeks.verdict(w + 1, above)))
     return weeks
 
 
@@ -492,16 +490,6 @@ def add_trends(data, now):
             storm = dict(day=sd, p1_now=nd['p']['1'], p1_then=pd_[sd]['p']['1'])
         f['trend'] = dict(since, days=days, n_days=len(days), total_now=round(tn, 1), total_then=round(tt, 1),
                           dir=direction(tn, tt, 1.0), storm=storm)
-    pw = prev.get('longrange', {}).get('weeks') or []
-    weeks = []
-    for i, w in enumerate(data['longrange'].get('weeks', [])):
-        if i < len(pw) and w.get('p_above') is not None and pw[i].get('p_above') is not None:
-            weeks.append(dict(week=w['week'], d_above=w['p_above'] - pw[i]['p_above'],
-                              dir=direction(w['p_above'], pw[i]['p_above'], 10, 0)))
-        else:
-            weeks.append(None)
-    if any(weeks):
-        data['longrange']['trend'] = dict(since, weeks=weeks)
 
 
 # ---------- where the snow falls (National Weather Service 2.5 km forecast grid) ----------
@@ -607,7 +595,7 @@ def main():
     except Exception as e:
         cpc = (prev.get('longrange') or {}).get('cpc', [])
         if cpc: keep_previous('cpc', e)
-    data['longrange'] = dict(weeks=weeks, cpc=cpc)
+    data['longrange'] = dict(weeks=weeks, cpc=cpc, lead=nextweeks.lead([w for w in weeks if 'start' in w]))
     try:
         data['where'] = where_it_falls(today)
     except Exception as e:
