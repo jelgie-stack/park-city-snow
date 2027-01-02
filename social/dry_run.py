@@ -67,14 +67,16 @@ def page(done, n, first, last):
     cards = ''
     for i, p in enumerate(done):
         when = dt.datetime.fromisoformat(p['at']).astimezone(posts.MT)
+        pic = embed(f'{i:02d}.jpg', 'image/jpeg')
         cards += (f'<article><p class="k">{NAMES[p["kind"]]}<br><span class="m">{when:%a %b} {when.day}, {when.hour % 12 or 12}:{when:%M %p} · line {p["line"]}</span></p>'
-                  f'<img src="{embed(f"{i:02d}.jpg", "image/jpeg")}" alt="{esc(p["alt"])}" loading="lazy"><p class="c">{esc(p["captions"]["instagram"])}</p></article>')
+                  f'<img src="{pic}" alt="{esc(p["alt"])}" loading="lazy"><p class="c">{esc(p["captions"]["instagram"])}</p></article>')
     bank = ''
     for k, ls in posts.load_lines().items():
         bank += f'<h3>{BANKS[k]} ({len(ls)})</h3>' + ''.join(
             f'<label><input type="checkbox" value="{l["id"]}"><span>{esc(l["text"].format(**EXAMPLE[k]))}</span></label>' for l in ls)
+    css = re.sub(r'url[(](.+?)[)]', lambda m: 'url(' + embed(m[1], 'font/woff2') + ')', CSS)
     total = sum(map(len, posts.load_lines().values()))
-    return (f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Park City Pow: social dry run</title><style>{re.sub(r'url[(](.+?)[)]', lambda m: 'url(' + embed(m[1], 'font/woff2') + ')', CSS)}</style>'
+    return (f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Park City Pow: social dry run</title><style>{css}</style>'
             f'<main><h1>Social dry run</h1><p>What would have gone out between {first} and {last}: {len(done)} posts from {n} saved forecasts. Nothing was posted.</p>'
             f'<p class="m">The caption shown is for Instagram and Facebook. X gets the same without the last line.</p><h2>The posts</h2><div class="g">{cards}</div>'
             f'<h2>All {total} lines</h2><p>Tick anything that isn’t funny, then copy your cuts and paste them to Claude. The numbers here are examples.</p>{bank}</main>'
