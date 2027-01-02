@@ -1,7 +1,8 @@
 """Link the data pages together, from the one list in pages.json. Run after elnino.py and snowtotals.py:  python pages.py
 
 Writes the part between the "snow data" comments in three kinds of place:
-  index.html             the Park City snow data group: up to four featured pages
+  index.html             the Past winters group: this winter's chart, its featured pages, up to four, and a link to the index
+                         (the "trip" comments hold the Plan your trip group, made the same way)
   snow-data/index.html   every page, by topic, each with a small picture of its chart
   <page>/index.html      links to the page's related pages and to the index
 It also writes the tip jar into the footer of all of them, between the "tip jar" comments.
@@ -17,9 +18,13 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 START, END = '<!-- snow data:start (written by pages.py, do not edit) -->', '<!-- snow data:end -->'
 TIP_START, TIP_END = '<!-- tip jar:start (written by pages.py, do not edit) -->', '<!-- tip jar:end -->'
 TIP_URL = 'https://ko-fi.com/parkcitypow'   # empty takes the tip jar off every page
+TRIP_START, TRIP_END = '<!-- trip:start (written by pages.py, do not edit) -->', '<!-- trip:end -->'
+TRIP, PAST = 'Plan your trip', 'Past winters'   # the topics with a group on the home page
 HUB, HUB_NAME = 'snow-data', 'Park City snow data'
 MOST_FEATURED, MOST_RELATED = 4, 3
 DAYS = 288                     # the winter curves run from Oct 1 to mid-July
+STEP = 5                       # a point every 5 days is plenty for the home page's chart
+MONTHS = [('Oct', 0), ('Dec', 61), ('Feb', 123), ('Apr', 182), ('Jun', 243)]
 CHEV = '<svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>'
 esc = html.escape
 
@@ -30,7 +35,11 @@ def load():
     slugs = [p['slug'] for p in d['pages']]
     bad = []
     if len(set(slugs)) < len(slugs): bad.append('a slug is listed twice')
-    if len(d['featured']) > MOST_FEATURED: bad.append(f'more than {MOST_FEATURED} featured pages')
+    topic = {p['slug']: p['topic'] for p in d['pages']}
+    for g in (TRIP, PAST):
+        n = sum(topic.get(s) == g for s in d['featured'])
+        if not 0 < n <= MOST_FEATURED: bad.append(f'{g}: {n} featured pages, should be 1 to {MOST_FEATURED}')
+    bad += [f'featured page {s} is in a topic the home page does not show' for s in d['featured'] if s in topic and topic[s] not in (TRIP, PAST)]
     bad += [f'featured page {s} is not in the list' for s in d['featured'] if s not in slugs]
     for p in d['pages']:
         if p['topic'] not in d['topics']: bad.append(f'{p["slug"]}: unknown topic {p["topic"]}')
@@ -50,13 +59,60 @@ def data(slug):
     with open(os.path.join(ROOT, slug, 'data.json'), encoding='utf-8') as f: return json.load(f)
 
 
+# ---------- this winter against all the others (home page) ----------
+def line(curve, top, last=None):
+    """A curve as an SVG path in a 288 x 100 box"""
+    last = len(curve) - 1 if last is None else last
+    days = sorted(set(range(0, last + 1, STEP)) | {last})
+    out, pen = '', False
+    for d in days:
+        if curve[d] is None: pen = False; continue
+        out += f'{"L" if pen else "M"}{d} {100 - curve[d] / top * 100:.0f}'; pen = True
+    return out
+
+
+def melted(curve):
+    """The day the snow was gone, or the last day if it never was"""
+    day = max(range(len(curve)), key=lambda i: curve[i] or 0)
+    return next((i for i in range(day, len(curve)) if curve[i] == 0), len(curve) - 1)
+
+
+def standing(now, total):
+    if now['water'] < 1 and now['day'] < 60: return 'The snowpack is just getting started'
+    n = now['beats']
+    who = f'all {total}' if n == total else f'{n or "none"} of the past {total}'
+    return f'Ahead of {who} {"past " if n == total else ""}winters on {now["on"]}'
+
+
+def chart():
+    d = data('el-nino'); now, past = d['now'], d['winters']
+    best = max(past, key=lambda p: p['peak'])
+    top = max(best['peak'], max(v or 0 for v in now['curve']))
+    at = lambda day: round(day / DAYS * 100, 1)
+    day = min(now['day'], DAYS); x, y = at(day), round(100 - now['water'] / top * 100, 1)
+    bx = min(80, max(20, at(best['curve'].index(best['peak']))))
+    left = 'left:0' if day < 60 else f'right:{100 - x:.1f}%'   # early in the winter there is no room to the left of the dot
+    ghosts = ''.join(line(p['curve'], top, melted(p['curve'])) for p in past if p is not best)
+    says = f'{standing(now, len(past))}. The snowpack at Thaynes Canyon holds {now["water"]}″ of water. The biggest winter, {best["name"]}, peaked at {best["peak"]}″.'
+    return (f'<div class="sdfig card"><h3><span class="acc-k">Park City snowpack</span><span class="acc-t">{esc(standing(now, len(past)))}</span></h3>'
+            f'<div class="sdplot" role="img" aria-label="{esc(says)}"><svg viewBox="0 0 {DAYS} 100" preserveAspectRatio="none" aria-hidden="true">'
+            f'<path class="g" d="{ghosts}"/><path class="b" d="{line(best["curve"], top, melted(best["curve"]))}"/>'
+            f'<path class="h" d="{line(now["curve"], top, day)}"/><path class="n" d="{line(now["curve"], top, day)}"/></svg>'
+            f'<i style="left:{x}%;top:{y}%"></i><b style="{left};bottom:{100 - y:.1f}%">This winter</b>'   # its label takes the top in a near-record winter
+            + ('' if y < 25 and abs(x - bx) < 35 else f'<span style="left:{bx}%">{best["name"]}, the most</span>') + '</div>'
+            f'<div class="sdmon" aria-hidden="true">{"".join(f"<span style=left:{at(k)}%>{m}</span>" for m, k in MONTHS)}</div></div>')
+
+
 # ---------- the home page ----------
-def home(d):
-    by = {p['slug']: p for p in d['pages']}
-    row = lambda href, top, text, cls='': (f'<div class="card"><a class="sdrow{cls}" href="{href}/"><span>{top}<span class="acc-t">{esc(text)}</span></span>{CHEV}</a></div>')
-    links = ''.join(row(s, f'<span class="acc-k">{esc(by[s]["label"])}</span>', by[s]['title']) for s in d['featured'])
-    return (f'<div class="ghead">\n<h2 id="gData">{HUB_NAME} <small>Charts of every winter on record</small></h2>\n</div>\n'
-            f'<div class="stack sdata" id="sec-data">\n<div class="sdlinks">{links}{row(HUB, "", "See all snow data", " all")}</div>\n</div>')
+def home(d, topic, sec, about, hub=False, top=''):
+    def row(href, top, text, cls='', hook=''):
+        return f'<div class="card"><a class="sdrow{cls}" href="{href}/"><span>{top}<span class="acc-t"{hook}>{esc(text)}</span></span>{CHEV}</a></div>'
+    # the page swaps the 30-day row's question for the latest outlook (renderLong in index.html)
+    links = ''.join(row(p['slug'], f'<span class="acc-k">{esc(p["label"])}</span>', p['title'], hook=' id="lh"' if p['slug'] == '30-day-forecast' else '')
+                    for s in d['featured'] for p in d['pages'] if p['slug'] == s and p['topic'] == topic)
+    if hub: links += row(HUB, '', 'See all snow data', ' all')
+    return (f'<section id="sec-{sec}" aria-labelledby="g-{sec}">\n<div class="ghead">\n<h2 id="g-{sec}" tabindex="-1">{esc(topic)} <small>{esc(about)}</small></h2>\n</div>\n'
+            f'<div class="stack sdata">{top}<div class="sdlinks">{links}</div></div>\n</section>')
 
 
 # ---------- small pictures for the index, drawn from each page's own data ----------
@@ -125,7 +181,23 @@ def lines():
                f'<path d="{path(now)}" style="fill:none;stroke:var(--bg);stroke-width:8"/><path d="{path(now)}" style="fill:none;stroke:var(--text);stroke-width:4"/><path class="base" d="M0 139H320"/>')
 
 
-PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
+def rush():
+    d = data('park-city-traffic'); a, b = d['hours']; w, h = 320 / (b - a + 1), 138 / 7; out = ''
+    for i, v in enumerate(d['into']):
+        for k in range(a, b + 1):
+            out += f'<rect opacity="{.1 + .9 * min(1, v[k] / 1900) ** 1.5:.2f}" x="{(k - a) * w:.1f}" y="{i * h:.1f}" width="{w - 1.5:.1f}" height="{h - 1.5:.1f}"/>'
+    return svg(f'<g style="fill:var(--link)">{out}</g>')
+
+
+def melt():
+    d = data('snow-melt'); h = 138 / len(d['years']); x = lambda n: (n - 74) / 112 * 320; out = ''
+    for i, (a, b) in enumerate(zip(d['low'], d['high'])):
+        y = (i + .5) * h
+        out += f'<path d="M{x(a):.0f} {y:.1f}H{x(b):.0f}" style="stroke:var(--link);stroke-width:2;opacity:.45"/><circle class="nino" cx="{x(a):.0f}" cy="{y:.1f}" r="2.6" style="stroke:none"/><circle class="nina" cx="{x(b):.0f}" cy="{y:.1f}" r="2.6" style="stroke:none"/>'
+    return svg(out)
+
+
+PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt}
 
 
 def hub(d):
@@ -159,11 +231,14 @@ def fill(name, t, start, end, block):
 
 def main():
     d = load()
-    blocks = [('index.html', home(d)), (HUB + '/index.html', hub(d))] + [(p['slug'] + '/index.html', related(d, p)) for p in d['pages']]
+    blocks = [('index.html', [(TRIP_START, TRIP_END, home(d, TRIP, 'plan', 'When to come and where the snow is')),
+                              (START, END, home(d, PAST, 'past', 'Charts of every winter on record', hub=True, top=chart()))]),
+              (HUB + '/index.html', [(START, END, hub(d))])] + [(p['slug'] + '/index.html', [(START, END, related(d, p))]) for p in d['pages']]
     done = []
-    for name, block in blocks:       # build everything first, so an error leaves every file as it was
+    for name, parts in blocks:       # build everything first, so an error leaves every file as it was
         with open(os.path.join(ROOT, name), encoding='utf-8') as f: t = f.read()
-        done.append((name, fill(name, fill(name, t, START, END, block), TIP_START, TIP_END, tipjar())))
+        for start, end, block in parts + [(TIP_START, TIP_END, tipjar())]: t = fill(name, t, start, end, block)
+        done.append((name, t))
     for name, t in done:
         path = os.path.join(ROOT, name)
         with open(path + '.tmp', 'w', encoding='utf-8') as f: f.write(t)
