@@ -907,7 +907,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
             <li>Days 8–10 catch big storms only about half to two-thirds of the time.</li>
             <li>Updates several times a day. <span id="updRef"></span></li>
             <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://www.weather.gov/slc/">National Weather Service</a> (map), <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
-            <li>Visits are counted with Google Analytics, which sets cookies except in the EU, UK and Switzerland, and none of it is used for ads.</li>
+            <li>Visits and clicks are counted with Google Analytics, which sets cookies except in the EU, UK and Switzerland, and none of it is used for ads.</li>
 </ul>
         </div>
       </section>
@@ -1018,19 +1018,21 @@ function syncAllBtn(){
 }
 SECS.forEach(function(id){
   var btn=document.querySelector('[aria-controls="b-'+id+'"]');
-  btn.addEventListener('click',function(){hideTip();setOpen(id,!isOpen(id),true)});
+  btn.addEventListener('click',function(){hideTip();countOpen(id,'row');setOpen(id,!isOpen(id),true)});
   setOpen(id,openState.hasOwnProperty(id)?!!openState[id]:defaultOpen(id),false);
 });
 $('toggleAll').addEventListener('click',function(){
   var ids=tenDay(),all=ids.every(isOpen);
-  ids.forEach(function(id){setOpen(id,!all,true)});
+  ids.forEach(function(id){if(!all)countOpen(id,'expand_all');setOpen(id,!all,true)});
 });
 
 /* ---------- visit counts (Google Analytics) ----------
-   Counts page views, Share clicks and tip-link clicks, on the real site only: not local previews, and not ?card,
+   Counts page views, Share and tip-link clicks, sections seen and opened, and clicks to the data pages, on the real site only: not local previews, and not ?card,
    which the refresh job opens. Ad features are off. No analytics cookies in the EEA, UK or Switzerland, so no banner.
    The script loads after the page has, so a slow or blocked Google can't hold up the forecast. */
 var track=function(){};
+// call before opening: a section that is already open, or that this device remembered as open, isn't counted
+function countOpen(id,place){if(!isOpen(id))track('section_open',{section:id,place:place})}
 if(GA_ID&&location.hostname==='parkcitypow.com'&&!/[?&]card\b/.test(location.search)){
   window.dataLayer=window.dataLayer||[];
   var gtag=function(){window.dataLayer.push(arguments)}; // Google's script needs the arguments object itself, not an array
@@ -1038,11 +1040,25 @@ if(GA_ID&&location.hostname==='parkcitypow.com'&&!/[?&]card\b/.test(location.sea
   gtag('consent','default',{analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
   gtag('js',new Date());
   gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
-  track=function(name){gtag('event',name)};
+  track=function(name,about){gtag('event',name,about||{})};
   window.addEventListener('load',function(){
     var s=el('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
   });
 }
+
+// Sections seen: the heading stays on screen for a second. Each counts once per visit to the page.
+if(window.IntersectionObserver){
+  var seenIO=new IntersectionObserver(function(es){es.forEach(function(e){
+    var n=e.target;clearTimeout(n._seen);
+    if(e.isIntersecting)n._seen=setTimeout(function(){if(document.hidden)return;seenIO.unobserve(n);track('section_view',{section:n.dataset.seen})},1000);
+  })},{threshold:1});
+  SECS.forEach(function(id){var n=document.querySelector('[aria-controls="b-'+id+'"]');n.dataset.seen=id;seenIO.observe(n)});
+  if($('gData')){$('gData').dataset.seen='snow_data';seenIO.observe($('gData'))}
+}
+$('app').addEventListener('click',function(e){
+  var a=e.target.closest('.golink a,#sec-data a');
+  if(a)track('data_link_click',{target:a.getAttribute('href').replace('/',''),place:a.closest('#sec-data')?'snow_data':'season'});
+});
 
 /* ---------- load ---------- */
 var fromCache=false;
@@ -1804,10 +1820,10 @@ function renderGround(){
   g.appendChild(sv('line',{x1:0,x2:120,y1:34.5,y2:34.5,stroke:'var(--ink-rule)'}));b.appendChild(g);
   var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
 }
-$('ground').addEventListener('click',function(){goTo('season')});
+$('ground').addEventListener('click',function(){goTo('season','snow_on_ground')});
 if(TIP_URL){$('tipLink').href=TIP_URL;$('tipjar').hidden=false;$('tipLink').addEventListener('click',function(){track('tip_click')})}
 $('extLink').addEventListener('click',function(){
-  goTo('days');
+  goTo('days','days_11_15');
   var x=[].filter.call(document.querySelectorAll('.days .xsep,.dcols .xsep'),function(n){return n.offsetParent})[0];if(!x)return;
   // the list puts days 11-15 far down; the wide chart shows them beside the rest
   var y=x.closest('.dcols')?$('dchart'):x;
@@ -1816,8 +1832,8 @@ $('extLink').addEventListener('click',function(){
 /* ---------- jump bar ---------- */
 function headH(){return document.querySelector('.top').offsetHeight}
 var jumped=null; // the section just jumped to stays marked until the reader scrolls, even if it can't reach the top
-function goTo(id){
-  hideTip();setOpen(id,true,true);jumped=id;
+function goTo(id,place){
+  hideTip();countOpen(id,place);setOpen(id,true,true);jumped=id;
   window.scrollTo({top:$('sec-'+id).getBoundingClientRect().top+window.scrollY-headH(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   document.querySelector('[aria-controls="b-'+id+'"]').focus({preventScroll:true});
   markJump();
@@ -1840,7 +1856,7 @@ function markJump(){
     else a.removeAttribute('aria-current');
   });
 }
-$('jump').addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();goTo(a.dataset.sec)});
+$('jump').addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();goTo(a.dataset.sec,'menu')});
 ['wheel','touchmove','pointerdown','keydown'].forEach(function(t){window.addEventListener(t,function(){jumped=null},{passive:true})});
 window.addEventListener('scroll',function(){if(D)markJump()},{passive:true});
 function showJump(){$('jump').hidden=false;[].forEach.call($('jump').children,function(a){a.hidden=$('sec-'+a.dataset.sec).hidden});markJump()}
