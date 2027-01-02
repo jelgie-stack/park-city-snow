@@ -530,7 +530,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 .live h3{margin:0;font:600 14px/1.3 var(--font-body);color:var(--muted)}
 .live b{display:block;font:800 40px/1 var(--font-display);margin:4px 0 3px;color:var(--text)}.live b.say{font-size:26px;line-height:1.05}
 .live p{margin:0;font-size:14px;line-height:1.35;color:var(--text2)}.live .src{grid-column:1/-1;font-size:13px;color:var(--muted)}
-.live .wide{grid-column:1/-1}
+.live .wide{grid-column:1/-1}.live a{display:inline-block;padding:6px 0;font-size:14px}
 @media (min-width:700px){.live.n3{grid-template-columns:repeat(3,1fr)}.live .wide{grid-column:auto}}
 
 /* share */
@@ -1723,6 +1723,7 @@ function renderLive(d){
   if(r['in'])cell('Drive to Park City',r['in']+' min','from the mouth of Parleys Canyon');
   if(r.out)cell('Drive to the airport',r.out+' min','from Jeremy Ranch');
   if(a&&a.text)cell('SLC airport',a.text,a.state==='clear'?'One flight can still be late, so check yours.':'Check with your airline.','say',n===2);
+  if(a&&a.text){var w=el('a',null,'How often winter flights are late');w.href='slc-flight-delays/';box.lastChild.appendChild(w)}
   if(!box.firstChild)return;
   if(n)from.push('UDOT road signs');if(a)from.push('the FAA');
   box.appendChild(el('p','src','As of '+new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Denver'}).toLowerCase()+' in Park City, from '+from.join(' and ')+'.'));

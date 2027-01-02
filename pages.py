@@ -199,7 +199,15 @@ def melt():
     return svg(out)
 
 
-PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt}
+def planes():
+    d = data('slc-flight-delays')['snow']; top = max(s['bad'] for s in d); out = ''
+    for i, s in enumerate(d):
+        h = 132 * s['bad'] / top
+        out += f'<rect x="{i * 64 + 4}" y="{138 - h:.1f}" width="52" height="{h:.1f}"/>'
+    return svg(f'<g style="fill:var(--link)">{out}</g>')
+
+
+PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt, 'slc-flight-delays': planes}
 
 
 def hub(d):
