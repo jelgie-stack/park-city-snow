@@ -220,18 +220,8 @@ h3.h3:first-child{margin-top:4px}
 .rainnote b{color:var(--warm)}
 
 /* models */
-.mrow{display:grid;grid-template-columns:100px 1fr;gap:4px 12px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
-.mrow:first-of-type{border-top:0}
-.mline{display:flex;align-items:center;gap:8px}
-.mline .mbar{flex:none}
-.mname{font-size:14px;font-weight:600;line-height:1.15}
-.mname small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 .mbar{height:14px;border-radius:0 5px 5px 0;background:var(--bar)}
 .mval{font-weight:700;font-size:16px;white-space:nowrap}
-.mcap{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:0 0 2px 112px}
-.spark{display:flex;align-items:flex-end;gap:2px;height:24px;margin-top:6px;border-bottom:1px solid var(--line)}
-.spark i{flex:1;background:var(--track);border-radius:2px 2px 0 0;min-height:2px}
-.spark i.s{background:var(--p3)}
 .mtrack{min-width:0}
 
 /* longer range */
@@ -329,7 +319,6 @@ h3.h3:first-child{margin-top:4px}
   --p1:#c4d8ff; --p3:#79a1fc; --p6:#1f50f5;
   --l0:#edf0f6; --l1:#c4d8ff; --l2:#79a1fc; --l3:#1f50f5; --l0t:#585e67; --l1t:#0a0d12; --l2t:#0a0d12; --l3t:#f8fafe;
   --warm:#9a3f0c; --warm-soft:#fbebdf;
-  --hi1:#dfe9ff; --hi2:#b5ccff; --hi3:#79a1fc; --lo1:#fde9dc; --lo2:#f9cfb2; --lo3:#f3a877;
   --median:#858b94; --bar:#8f959e; --snow-hi:#c4d8ff;
   --d0:#edf0f6; --d1:#dce7ff; --d2:#b7cdfe; --d3:#8bacfd; --d4:#5a82fa; --d5:#1f50f5; --d6:#142f9e;
   --shadow:none; --shadow-seg:none; --shadow-tip:none;
@@ -342,14 +331,13 @@ h3.h3:first-child{margin-top:4px}
     --p1:#1c2b55; --p3:#2c4fb8; --p6:#4a76ff;
     --l0:#15181e; --l1:#172447; --l2:#26449e; --l3:#4a76ff; --l0t:#9aa1ab; --l1t:#f4f6fa; --l2t:#f4f6fa; --l3t:#07090d;
     --warm:#ffa564; --warm-soft:#2b1b10; --snow-hi:#22386f;
-    --hi1:#141f3d; --hi2:#1f3470; --hi3:#2c4fb8; --lo1:#2e1c10; --lo2:#552f14; --lo3:#8f4b15;
     --d0:#15181e; --d1:#17213d; --d2:#1d3065; --d3:#264494; --d4:#335dcf; --d5:#5f88ff; --d6:#a9c2ff;
   }
 }
 body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 
 /* square, flat, ruled */
-.card,.tot,.seg,.seg button,.acc-btn,.dayrow,.tag,.pbar,.pbar i,.odd .ob,.odd .ob i,.vbar,.vbar i,.dcol,.callout,.mbar,.spark i,.chart svg,.tip,.retry,.offline,.legend i{border-radius:0}
+.card,.tot,.seg,.seg button,.acc-btn,.dayrow,.tag,.pbar,.pbar i,.odd .ob,.odd .ob i,.vbar,.vbar i,.dcol,.callout,.mbar,.chart svg,.tip,.retry,.offline,.legend i{border-radius:0}
 :focus-visible,button:focus-visible,.dayrow:focus-visible,.chart svg:focus-visible,.xp-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cell:focus-visible rect:first-child{stroke:var(--focus)}
 
@@ -394,19 +382,6 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 .tipjar h2{margin:0;font:800 19px/1.05 var(--font-display)}.tipjar p{margin:4px 0 0;font-size:14px;color:var(--text2)}
 .tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink-rule);color:var(--text);font:800 17px/1 var(--font-display);text-decoration:none;white-space:nowrap}
 .tiplink:hover{background:var(--paper2)}
-/* model accuracy */
-.vhide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#score:not(:empty){margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
-#score .h3{margin:2px 0 10px;font-size:22px}
-.sc{position:relative;width:100%;max-width:640px;table-layout:fixed;border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums}
-.sc th{font-weight:400;font-size:12px;line-height:1.15;color:var(--text2);padding:3px 0;vertical-align:bottom}
-.sc td{height:34px;padding:0;text-align:center;font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--text);position:relative}
-.sc .d{text-align:left;vertical-align:middle}.sc thead .d{width:17%;vertical-align:bottom}.sc thead th:nth-child(2){width:13%}
-.sc tbody th{font-size:13px}.sc .avg th{font-size:12px}
-.sc .avg>*{border-bottom:2px solid var(--text);padding-bottom:4px}.sc .avg td{font-size:22px;height:42px}
-.hi1{background:var(--hi1)}.hi2{background:var(--hi2)}.hi3{background:var(--hi3)}.lo1{background:var(--lo1)}.lo2{background:var(--lo2)}.lo3{background:var(--lo3)}.sc .eq{background:var(--paper2)}
-#score .best{box-shadow:inset 0 0 0 2px var(--text)}
-#score .legend{margin:12px 0 8px}
 .chartttl{font-size:17px}
 
 /* totals: a lift board, figures in cobalt on paper over an ink rule */
@@ -655,7 +630,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 <p>15-day total at the summit: about 43″ (likely 25–63″). Days 11–15 are low confidence.</p>
 <h2>Park City snowpack this season</h2><p>As of Jan 1, the Thaynes Canyon snow station (9,260 ft) has 42″ of snow on the ground and 9.2″ of water in the snowpack, 108% of normal for the date.</p>
 <h2>Next 4 weeks</h2><ul><li>Jan 2–Jan 8 looks wetter than usual</li><li>Jan 9–Jan 15 leans wetter than usual</li><li>Jan 16–Jan 22 is too early to call</li><li>Jan 23–Jan 29 is too early to call</li></ul><p><a href="30-day-forecast/">Park City’s 30-day snow forecast</a></p>
-<h2>Which forecast model has been most accurate?</h2><p>It is too close to call so far this season. Average miss per day over 40 days, from forecasts made 1–3 days ahead: ECMWF 1.1″, ECMWF AI 1.1″, GFS ensemble 1.2″, Canada GEM 1.1″.</p>
+<p><a href="snow-forecast-models/">Which snow forecast model is most accurate for Park City?</a></p>
 <p><a href="snow-data/">Park City snow data</a></p>
 </section>
 <!-- prerender:end -->
@@ -839,18 +814,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
       <h2 id="g3">Behind the forecast <small id="g3sub"></small></h2>
     </div>
     <div class="stack">
-      <section class="card acc" id="sec-models">
-        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-models">
-          <span><span class="acc-k">Compare models</span><span class="acc-t" id="mh"></span></span>
-          <span class="acc-viz" id="vz-models" aria-hidden="true"></span>
-          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
-        </button></h2>
-        <div class="acc-body" id="b-models" hidden>
-          <p class="sub xp">10-day total from each forecast model, with its day-by-day shape underneath.</p>
-          <div id="models"></div>
-          <p class="note xp">In last season’s backtest, ECMWF, ECMWF AI and GFS ensemble were about equally accurate at 10 days out, so the headline numbers blend all four rather than trusting one.</p>
-          <div id="score"></div>
-        </div>
+      <section class="card" id="sec-models">
+        <div class="sdlinks sdata"><a class="sdrow" href="snow-forecast-models/"><span><span class="acc-k">Compare models</span><span class="acc-t" id="mh">Which snow forecast model is most accurate for Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div>
       </section>
 
       <section class="card acc method" id="sec-method">
@@ -948,12 +913,12 @@ function bindTip(node,linesFn,at){
 function pos(node,e){var r=node.getBoundingClientRect();return {x:e.clientX||r.left+r.width/2,y:r.top}}
 
 /* ---------- disclosure sections ---------- */
-var SECS=['map','days','storm','models','season','method'];
+var SECS=['map','days','storm','season','method'];
 var openState={};
 try{openState=JSON.parse(lsGet('pcsnow-open-v6')||'{}')||{}}catch(e){openState={}}
 function defaultOpen(id){return id==='map'}
 function addExplain(){
-  ['b-days','b-map','b-storm','b-models','b-season'].forEach(function(id){var b=$(id);if(!b||b.querySelector('.xp-btn'))return;
+  ['b-days','b-map','b-storm','b-season'].forEach(function(id){var b=$(id);if(!b||b.querySelector('.xp-btn'))return;
     var bt=el('button','xp-btn','ⓘ Explain');bt.type='button';bt.setAttribute('aria-expanded','false');
     bt.addEventListener('click',function(){var o=b.classList.toggle('xp-on');bt.setAttribute('aria-expanded',o?'true':'false');bt.textContent=o?'ⓘ Hide explanation':'ⓘ Explain';if(window.renderSeasonChart&&id==='b-season'){}});
     b.appendChild(bt);});
@@ -1229,7 +1194,7 @@ function renderForecast(){
   var f=F();
   $('hdrSub').textContent='Updated '+D.updated_label.replace(/ MT$/,'').replace(/^(\w{3}) \w{3} \d+, /,'$1 ');
   $('g1sub').textContent=$('g3sub').textContent=(site==='summit'?'Summit, 9,715 ft':'Town, 7,000 ft');
-  renderGlance(f);renderDays(f);renderStorm(f);renderModels(f);renderScore();
+  renderGlance(f);renderDays(f);renderStorm(f);renderModels(f);
 }
 
 /* ---------- glance ---------- */
@@ -1637,63 +1602,8 @@ function drawStorm(f){
 }
 
 /* ---------- models ---------- */
-function renderModels(f){
-  var ms=modelStats(f),bm=ms.bm,names=ms.names,box=$('models');clear(box);
-  var mx=ms.mx,mn=ms.mn;
-  $('mh').textContent=nb((ms.timing?ms.timing+', totals ':'Totals ')+inch(mn)+'–'+inch(mx));
-  // mini: dots on a 0..max line
-  var w=84,h=30,s=sv('svg',{width:'100%',height:h,viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'none'}),X=function(v){return 4+(w-8)*v/(mx||1)};
-  s.appendChild(sv('line',{x1:4,x2:w-4,y1:h/2,y2:h/2,stroke:'var(--track)','stroke-width':6,'stroke-linecap':'round'}));
-  s.appendChild(sv('line',{x1:X(mn),x2:X(mx),y1:h/2,y2:h/2,stroke:'var(--p1)','stroke-width':6,'stroke-linecap':'round'}));
-  names.forEach(function(n){s.appendChild(sv('rect',{x:X(bm[n])-1.5,y:h/2-8,width:3,height:16,rx:0,fill:'var(--accent)'}))});
-  setViz('models',s);
-  var si=storyFor(f).si;
-  var dmax=0;f.days.forEach(function(d){names.forEach(function(n){if(d.by_model[n]!=null)dmax=Math.max(dmax,d.by_model[n])})});
-  var cap=el('div','mcap');cap.appendChild(el('span',null,'10-day total'));box.appendChild(cap);
-  names.forEach(function(n){
-    var row=el('div','mrow');
-    var nm=el('div','mname',n);nm.appendChild(el('small',null,(D.method&&D.method.members[n]||'')+' forecasts'));
-    var tr=el('div','mtrack');
-    var line=el('div','mline');var bar=el('div','mbar');bar.style.width='calc((100% - 56px) * '+(bm[n]/(mx||1)).toFixed(3)+')';line.appendChild(bar);line.appendChild(el('span','mval',inch(bm[n])));tr.appendChild(line);
-    var sp=el('div','spark');sp.setAttribute('aria-hidden','true');
-    f.days.forEach(function(d,i){var v=d.by_model[n];var x=el('i',i===si?'s':null);x.style.height=(v==null?0:Math.max(6,100*v/(dmax||1)))+'%';if(v==null)x.style.background='transparent';sp.appendChild(x)});
-    tr.appendChild(sp);
-    row.appendChild(nm);row.appendChild(tr);
-    row.setAttribute('role','group');row.setAttribute('aria-label',n+': '+bm[n]+' inches over 10 days');
-    bindTip(row,function(){var L=[{t:n+': '+bm[n]+'″ total'}];f.days.forEach(function(d){if(d.by_model[n]!=null&&d.by_model[n]>=0.5)L.push(d.dow+' '+d.dom+': '+d.by_model[n]+'″')});if(L.length===1)L.push('Under ½″ every day');return L});
-    box.appendChild(row);
-  });
-  var sd=f.days[si];
-  box.appendChild(el('p','note','Small bars: each model’s daily snow, '+f.days[0].dow+' '+f.days[0].dom+' to '+f.days[f.days.length-1].dow+' '+f.days[f.days.length-1].dom+(sd?'; blue = '+sd.dow+' '+sd.dom+'.':'.')+' Tap a model for its daily numbers.'));
-}
-
-/* How far off each model was on this season's big snow days (scored in build.py). The same for Summit and Town. */
-function renderScore(){
-  var a=D.accuracy,box=$('score');clear(box);if(!a||!a.storms||!a.storms.length)return;
-  var short={'GFS ensemble':'GFS','Canada GEM':'Canada'},nm=function(m){return short[m]||m};
-  box.appendChild(el('div','acc-k','Model accuracy this season'));
-  box.appendChild(el('h3','h3',a.leader?a.leader+' has been closest so far':'Too close to call so far'));
-  var t=el('table','sc'),tr=el('tr'),hd=el('thead'),tb=el('tbody');
-  t.appendChild(el('caption','vhide','Inches each model was off on big snow days, from forecasts made 1 to 3 days ahead'));
-  function th(txt,scope,cls){var x=el('th',cls,txt);x.scope=scope;return x}
-  tr.appendChild(th('Day','col','d'));tr.appendChild(th('Fell','col'));a.models.forEach(function(m){tr.appendChild(th(nm(m),'col'))});hd.appendChild(tr);t.appendChild(hd);
-  tr=el('tr','avg');var h=th('Average miss, all '+a.days+' days','row','d');h.colSpan=2;tr.appendChild(h);
-  a.avg.forEach(function(v){tr.appendChild(el('td',null,v.toFixed(1)+'″'))});tb.appendChild(tr);
-  a.storms.forEach(function(s){
-    var r=el('tr'),off=s.off.map(function(v){return Math.round(v)}),best=Math.min.apply(null,off.map(Math.abs));
-    r.appendChild(th(new Date(s.iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}),'row','d'));
-    r.appendChild(el('td',null,'~'+Math.round(s.fell)+'″'));
-    off.forEach(function(v){
-      var n=Math.abs(v),c=el('td',(n?(v>0?'hi':'lo')+(n<=2?1:n<=4?2:3):'eq')+(n===best?' best':''),n?(v>0?'+':'−')+n:'0');
-      if(n===best)c.appendChild(el('span','vhide',' closest'));r.appendChild(c)});
-    tb.appendChild(r);
-  });
-  t.appendChild(tb);box.appendChild(t);
-  var k=el('div','legend');k.setAttribute('aria-hidden','true');
-  [['hi3','forecast too much'],['lo3','too little'],['best','closest']].forEach(function(x){var q=el('span');q.appendChild(el('i',x[0]));q.appendChild(document.createTextNode(x[1]));k.appendChild(q)});
-  box.appendChild(k);
-  box.appendChild(el('p','note',(a.big>a.storms.length?'The latest '+a.storms.length+' of '+a.big+' big snow days. ':'')+'Inches off, from forecasts made 1–3 days ahead. Snowfall is estimated at the Thaynes Canyon snow station, 9,260 ft.'));
-  box.appendChild(el('p','note xp','A big day is one where about 3″ or more fell, or the models called for it. The station measures depth and water, not new snow, so each day uses the larger of the depth gain or 10 times the water. A model is named closest only when its lead holds up with any single day left out.'));
+function renderModels(f){ // the link to snow-forecast-models/ keeps its question when there are no totals
+  var ms=modelStats(f);if(ms.names.length)$('mh').textContent=nb((ms.timing?ms.timing+', totals ':'Totals ')+inch(ms.mn)+'–'+inch(ms.mx));
 }
 
 /* ---------- longer range ---------- */
