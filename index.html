@@ -872,6 +872,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
             <li>Days 8–10 catch big storms only about half to two-thirds of the time.</li>
             <li>Updates several times a day. <span id="updRef"></span></li>
             <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://www.weather.gov/slc/">National Weather Service</a> (map), <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
+            <li>Visits are counted with Google Analytics, which sets cookies except in the EU, UK and Switzerland, and none of it is used for ads.</li>
 </ul>
         </div>
       </section>
@@ -897,6 +898,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 'use strict';
 // The tip page's address, such as https://ko-fi.com/name. Nothing shows while this is empty.
 var TIP_URL='https://ko-fi.com/parkcitypow';
+// Google Analytics measurement ID (public). Empty turns it off.
+var GA_ID='G-4XWETPEXDQ';
 var D=null, site='summit', metric='swe', zoom='sofar';
 var $=function(id){return document.getElementById(id)};
 var NS='http://www.w3.org/2000/svg';
@@ -987,6 +990,24 @@ $('toggleAll').addEventListener('click',function(){
   var ids=tenDay(),all=ids.every(isOpen);
   ids.forEach(function(id){setOpen(id,!all,true)});
 });
+
+/* ---------- visit counts (Google Analytics) ----------
+   Counts page views, Share clicks and tip-link clicks, on the real site only: not local previews, and not ?card,
+   which the refresh job opens. Ad features are off. No analytics cookies in the EEA, UK or Switzerland, so no banner.
+   The script loads after the page has, so a slow or blocked Google can't hold up the forecast. */
+var track=function(){};
+if(GA_ID&&location.hostname==='parkcitypow.com'&&!/[?&]card\b/.test(location.search)){
+  window.dataLayer=window.dataLayer||[];
+  var gtag=function(){window.dataLayer.push(arguments)}; // Google's script needs the arguments object itself, not an array
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  gtag('consent','default',{analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+  gtag('js',new Date());
+  gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  track=function(name){gtag('event',name)};
+  window.addEventListener('load',function(){
+    var s=el('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
+  });
+}
 
 /* ---------- load ---------- */
 var fromCache=false;
@@ -1283,6 +1304,7 @@ function shareButton(st){
   var t=el('span',null,'Share this forecast');t.setAttribute('aria-live','polite');b.appendChild(t);
   function say(m){t.textContent=m;clearTimeout(b._t);b._t=setTimeout(function(){t.textContent='Share this forecast'},2500)}
   b.addEventListener('click',function(){
+    track('share');
     // only the link: the messaging app shows the forecast picture as its preview, and adding text or a file would split them.
     // The forecast's time is in the link so an app doesn't reuse the preview it saved for an older one.
     var url=location.origin+location.pathname+'?f='+D.updated.slice(0,16).replace(/\D/g,'');
@@ -1748,7 +1770,7 @@ function renderGround(){
   var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
 }
 $('ground').addEventListener('click',function(){goTo('season')});
-if(TIP_URL){$('tipLink').href=TIP_URL;$('tipjar').hidden=false}
+if(TIP_URL){$('tipLink').href=TIP_URL;$('tipjar').hidden=false;$('tipLink').addEventListener('click',function(){track('tip_click')})}
 $('extLink').addEventListener('click',function(){
   goTo('days');
   var x=[].filter.call(document.querySelectorAll('.days .xsep,.dcols .xsep'),function(n){return n.offsetParent})[0];if(!x)return;

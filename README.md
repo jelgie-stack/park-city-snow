@@ -13,7 +13,7 @@ The Share button sends a link to the page. Messaging apps show `share.png`, a pi
 
 ## How it works
 
-- `index.html`: the page (vanilla JS, no dependencies). It reads `data.json`.
+- `index.html`: the page (vanilla JS, no dependencies). It reads `data.json`. Google Analytics (`GA_ID`) counts page views, Share clicks and tip-link clicks on parkcitypow.com only, with no analytics cookies in the EEA, UK or Switzerland.
 - `sw.js`: service worker that saves the page and the last `data.json`, so the app still opens offline and says so. Bump `VERSION` in it if you add static files.
 - `fonts/`: Barlow and Barlow Condensed (SIL Open Font License, see `fonts/OFL.txt`), served from the site so they work offline.
 - `build.py`: pulls the data and writes `data.json`.
