@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Park City Snow Totals This Season vs. Every Winter Since 1988</title>
+<meta name="description" content="How much snow has Park City had? See the last 1, 3 and 7 days, this season against normal, and the snowpack of every winter since 1988–89 on one chart.">
+<link rel="canonical" href="https://parkcitypow.com/snow-totals/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="How much snow has Park City had?">
+<meta property="og:description" content="The last few days, this season, and every winter since 1988–89 on one chart.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the home page and el-nino/: white paper, cold ink, square corners, 2px rules.
+   --m0 to --m5 are the snow's age, oldest to newest. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#dde1e8;--link:#1f50f5;--focus:#df2321;
+  --m0:#0b1a55;--m1:#1633b1;--m2:#1f50f5;--m3:#4f7af8;--m4:#7595fa;--m5:#98b0fb;--in:#f8fafe}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#262b33;--link:#86acff;--focus:#ff4a3d;
+  --m0:#2f4fc0;--m1:#4a76ff;--m2:#7397ff;--m3:#98b4ff;--m4:#bccfff;--m5:#e2eaff}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul{list-style:none;padding:0;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px;margin-bottom:16px}
+.tiles li{border-top:4px solid var(--text);padding-top:8px;display:flex;flex-direction:column}
+.tiles h2{font:600 15px/1.25 var(--body);margin:0}
+.tiles small{font-size:13px;color:var(--muted)}
+.tiles b{font:800 46px/1 var(--display);margin:8px 0 2px}
+.tiles span{font-size:15px;line-height:1.35;color:var(--text2)}
+.tiles .season{grid-column:1/-1;border-color:var(--link)}
+.pick{display:inline-flex;border:2px solid var(--text)}
+.pick button{font:800 18px/1 var(--display);min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
+.pick button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.scale{display:flex;gap:2px;max-width:480px;margin:14px 0 0}
+.scale li{flex:1;border-top:10px solid var(--c);padding-top:3px;font-size:13px;color:var(--muted);white-space:nowrap}
+.read{position:sticky;top:0;z-index:1;background:var(--bg);min-height:58px;margin:8px 0 0;padding:6px 0;font-size:15px;line-height:1.4;color:var(--text2)}
+.read b{font:800 21px/1.1 var(--display);color:var(--text);margin-right:8px}
+.chart svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;outline-offset:3px}
+:focus-visible{outline:2px solid var(--focus)}
+svg text{font-family:var(--body);font-size:13px;fill:var(--muted)}
+svg .strong{fill:var(--text);font-weight:600}
+svg .big{font:800 20px var(--display);fill:var(--text)}
+svg .clock{font:800 34px var(--display);fill:var(--text)}
+.storms{max-width:760px;margin-bottom:16px}
+.storms li{display:grid;grid-template-columns:5.6em 1fr 6.2em;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.storms h3{font:600 16px/1.2 var(--body);margin:0}
+.storms i{height:26px;width:var(--w);background:var(--link)}
+.storms p{margin:0;font-size:14px;line-height:1.3;color:var(--muted)}.storms b{display:block;font-weight:600;font-size:16px;color:var(--text)}
+.months{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:760px}
+.months li{display:flex;flex-direction:column;text-align:center;font-size:14px;color:var(--muted)}
+.months h3{order:1;font:600 14px/1.3 var(--body);color:var(--text);margin:4px 0 2px}
+.months div{position:relative;height:170px;border-bottom:2px solid var(--text)}
+.months u,.months i{position:absolute;bottom:0;left:0;right:0;height:var(--h)}
+.months u{background:var(--ghost)}.months i{left:28%;right:28%;background:var(--link)}
+.months span,.months b{order:2;line-height:1.35}.months b{font-weight:600;color:var(--text)}
+.key{display:flex;gap:18px;font-size:14px;color:var(--muted);margin:10px 0}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px}.key .ty{background:var(--ghost)}.key .me{background:var(--link)}.key b{font-weight:600;color:var(--text)}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+.all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}.this td{font-weight:600}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+html:not(.js) .needs-js{display:none}
+@media (max-width:359px){.scale li{font-size:12px}.months{gap:3px}.months li{font-size:13px}.storms li{grid-template-columns:5.2em 1fr 5.9em;gap:8px}}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:20px}.tiles .season{grid-column:auto}.tiles b{font-size:64px}.months{gap:12px}}
+@media (min-width:960px){h1{font-size:84px}.tiles b{font-size:76px}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>How much snow has Park City had?</h1>
+<!-- now:start (written by snowtotals.py, do not edit) -->
+<p class="lede">On Jan 1, the snow in the mountains above Park City is 42″ deep and holds 9.2″ of water, 8% more than normal for the date.</p>
+<ul class="tiles"><li><h2>Last day</h2><small>Dec 31</small><b>+15″</b><span>snow depth</span><span>+2.1″ water</span></li><li><h2>Last 3 days</h2><small>Dec 29–31</small><b>+15″</b><span>snow depth</span><span>+2.2″ water</span></li><li><h2>Last 7 days</h2><small>Dec 25–31</small><b>+14″</b><span>snow depth</span><span>+2.3″ water</span></li><li class="season"><h2>This season</h2><small>as of Jan 1</small><b>108%</b><span>of normal for the date</span><span>more than 24 of 38 past winters</span></li></ul>
+<p class="note">These are changes in depth at one mountain weather station, not snowfall. New snow settles quickly, so depth shows less than what fell, and a week can show less than a day.</p>
+<!-- now:end -->
+
+<section>
+<h2>Every winter’s snow, stacked up</h2>
+<p class="sub">Each column is one winter’s snowpack, in inches of water. The oldest snow is at the bottom, as it is on the mountain.</p>
+<div class="needs-js" id="charts">
+<div class="pick" role="group" aria-label="Show each winter"><button type="button" data-v="peak" aria-pressed="true">At its peak</button><button type="button" data-v="then" aria-pressed="false" id="then">On this date</button></div>
+<ul class="scale" id="scale" aria-label="Colors show when the snow fell"></ul>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="chart" id="cores"></div>
+</div>
+<!-- table:start (written by snowtotals.py, do not edit) -->
+<details class="all"><summary>See every winter as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Every winter in numbers"><table><thead><tr><th scope="col">Winter</th><th scope="col">Peak water</th><th scope="col">Peak date</th><th scope="col">Water Jan 1</th><th scope="col">Deepest snow</th><th scope="col">From Oct–Nov</th><th scope="col">From Dec</th><th scope="col">From Jan</th><th scope="col">From Feb</th><th scope="col">From Mar</th><th scope="col">From Apr on</th></tr></thead><tbody><tr class="this"><th scope="row">2026–27 so far</th><td>9.2″</td><td>Jan 1</td><td>9.2″</td><td>42″</td><td>4.8″</td><td>4.4″</td><td>0.0″</td><td>0.0″</td><td>0.0″</td><td>0.0″</td></tr><tr><th scope="row">2025–26</th><td>14.3″</td><td>Mar 7</td><td>5.1″</td><td>54″</td><td>1.3″</td><td>3.8″</td><td>3.1″</td><td>4.8″</td><td>1.3″</td><td>0.0″</td></tr><tr><th scope="row">2024–25</th><td>20.8″</td><td>Apr 5</td><td>5.8″</td><td>74″</td><td>2.2″</td><td>3.6″</td><td>2.0″</td><td>6.0″</td><td>6.0″</td><td>1.0″</td></tr><tr><th scope="row">2023–24</th><td>27.9″</td><td>Apr 7</td><td>4.9″</td><td>88″</td><td>2.3″</td><td>2.6″</td><td>6.3″</td><td>9.7″</td><td>6.2″</td><td>0.8″</td></tr><tr><th scope="row">2022–23</th><td>40.5″</td><td>Apr 25</td><td>13.6″</td><td>122″</td><td>6.8″</td><td>6.8″</td><td>9.3″</td><td>4.5″</td><td>10.9″</td><td>2.2″</td></tr><tr><th scope="row">2021–22</th><td>19.4″</td><td>Apr 17</td><td>11.2″</td><td>59″</td><td>2.5″</td><td>8.7″</td><td>2.0″</td><td>1.0″</td><td>2.6″</td><td>2.6″</td></tr><tr><th scope="row">2020–21</th><td>16.6″</td><td>Apr 17</td><td>4.8″</td><td>63″</td><td>2.4″</td><td>2.4″</td><td>3.9″</td><td>3.9″</td><td>2.1″</td><td>1.9″</td></tr><tr><th scope="row">2019–20</th><td>24.5″</td><td>Apr 18</td><td>9.3″</td><td>80″</td><td>5.4″</td><td>3.9″</td><td>5.0″</td><td>3.1″</td><td>5.8″</td><td>1.3″</td></tr><tr><th scope="row">2018–19</th><td>32.9″</td><td>Apr 17</td><td>7.4″</td><td>91″</td><td>5.6″</td><td>1.8″</td><td>4.9″</td><td>11.0″</td><td>6.9″</td><td>2.7″</td></tr><tr><th scope="row">2017–18</th><td>16.7″</td><td>Mar 29</td><td>4.8″</td><td>57″</td><td>2.6″</td><td>2.2″</td><td>3.7″</td><td>3.1″</td><td>5.1″</td><td>0.0″</td></tr><tr><th scope="row">2016–17</th><td>32.6″</td><td>Apr 10</td><td>8.8″</td><td>94″</td><td>3.0″</td><td>5.8″</td><td>10.8″</td><td>9.3″</td><td>2.8″</td><td>0.9″</td></tr><tr><th scope="row">2015–16</th><td>21.2″</td><td>Apr 1</td><td>7.4″</td><td>66″</td><td>3.1″</td><td>4.3″</td><td>5.6″</td><td>2.7″</td><td>5.5″</td><td>0.0″</td></tr><tr><th scope="row">2014–15</th><td>12.7″</td><td>Mar 6</td><td>7.6″</td><td>52″</td><td>3.7″</td><td>3.9″</td><td>2.5″</td><td>1.2″</td><td>1.4″</td><td>0.0″</td></tr><tr><th scope="row">2013–14</th><td>21.1″</td><td>Apr 7</td><td>6.4″</td><td>68″</td><td>2.9″</td><td>3.5″</td><td>2.6″</td><td>6.4″</td><td>4.6″</td><td>1.1″</td></tr><tr><th scope="row">2012–13</th><td>23.1″</td><td>Apr 21</td><td>9.2″</td><td>64″</td><td>5.4″</td><td>3.8″</td><td>2.9″</td><td>1.5″</td><td>3.4″</td><td>6.1″</td></tr><tr><th scope="row">2011–12</th><td>15.5″</td><td>Mar 21</td><td>4.9″</td><td>62″</td><td>3.2″</td><td>1.7″</td><td>3.7″</td><td>4.4″</td><td>2.5″</td><td>0.0″</td></tr><tr><th scope="row">2010–11</th><td>41.2″</td><td>Apr 30</td><td>16.9″</td><td>100″</td><td>7.2″</td><td>9.7″</td><td>2.8″</td><td>6.6″</td><td>7.5″</td><td>7.4″</td></tr><tr><th scope="row">2009–10</th><td>24.9″</td><td>Apr 16</td><td>6.3″</td><td>89″</td><td>1.7″</td><td>4.5″</td><td>6.3″</td><td>2.1″</td><td>4.6″</td><td>5.6″</td></tr><tr><th scope="row">2008–09</th><td>28.6″</td><td>Apr 17</td><td>8.5″</td><td>87″</td><td>2.8″</td><td>5.7″</td><td>5.3″</td><td>3.6″</td><td>5.6″</td><td>5.6″</td></tr><tr><th scope="row">2007–08</th><td>33.7″</td><td>Apr 16</td><td>8.8″</td><td>92″</td><td>1.9″</td><td>6.9″</td><td>10.7″</td><td>7.2″</td><td>4.1″</td><td>2.9″</td></tr><tr><th scope="row">2006–07</th><td>17.3″</td><td>Mar 11</td><td>8.5″</td><td>68″</td><td>5.1″</td><td>3.4″</td><td>1.8″</td><td>4.4″</td><td>2.6″</td><td>0.0″</td></tr><tr><th scope="row">2005–06</th><td>35.7″</td><td>Apr 14</td><td>12.8″</td><td>102″</td><td>4.4″</td><td>8.4″</td><td>6.7″</td><td>3.6″</td><td>10.2″</td><td>2.4″</td></tr><tr><th scope="row">2004–05</th><td>45.2″</td><td>May 14</td><td>18.1″</td><td>123″</td><td>11.0″</td><td>7.1″</td><td>10.0″</td><td>4.8″</td><td>9.1″</td><td>3.2″</td></tr><tr><th scope="row">2003–04</th><td>19.9″</td><td>Mar 7</td><td>11.0″</td><td>77″</td><td>5.4″</td><td>5.6″</td><td>2.0″</td><td>6.2″</td><td>0.7″</td><td>0.0″</td></tr><tr><th scope="row">2002–03</th><td>18.3″</td><td>Apr 8</td><td>6.6″</td><td>64″</td><td>3.9″</td><td>2.7″</td><td>1.6″</td><td>3.9″</td><td>4.7″</td><td>1.5″</td></tr><tr><th scope="row">2001–02</th><td>20.1″</td><td>Mar 28</td><td>9.8″</td><td>72″</td><td>5.4″</td><td>4.4″</td><td>2.6″</td><td>2.5″</td><td>5.2″</td><td>0.0″</td></tr><tr><th scope="row">2000–01</th><td>27.6″</td><td>Apr 24</td><td>10.0″</td><td>81″</td><td>5.4″</td><td>4.0″</td><td>3.4″</td><td>5.0″</td><td>3.1″</td><td>6.7″</td></tr><tr><th scope="row">1999–00</th><td>20.3″</td><td>Apr 1</td><td>4.0″</td><td>67″</td><td>0.7″</td><td>3.3″</td><td>5.5″</td><td>6.3″</td><td>4.5″</td><td>0.0″</td></tr><tr><th scope="row">1998–99</th><td>29.2″</td><td>May 7</td><td>5.9″</td><td>82″</td><td>4.4″</td><td>1.5″</td><td>5.7″</td><td>6.6″</td><td>3.2″</td><td>7.8″</td></tr><tr><th scope="row">1997–98</th><td>30.6″</td><td>Apr 21</td><td>5.7″</td><td>85″</td><td>4.2″</td><td>1.5″</td><td>7.5″</td><td>7.8″</td><td>5.0″</td><td>4.6″</td></tr><tr><th scope="row">1996–97</th><td>33.1″</td><td>Apr 15</td><td>16.6″</td><td>–</td><td>6.5″</td><td>10.1″</td><td>8.1″</td><td>3.8″</td><td>1.5″</td><td>3.1″</td></tr><tr><th scope="row">1995–96</th><td>34.7″</td><td>Apr 24</td><td>9.0″</td><td>–</td><td>4.4″</td><td>4.6″</td><td>9.0″</td><td>6.1″</td><td>5.5″</td><td>5.1″</td></tr><tr><th scope="row">1994–95</th><td>35.4″</td><td>May 3</td><td>10.8″</td><td>–</td><td>7.8″</td><td>2.1″</td><td>8.6″</td><td>3.8″</td><td>7.5″</td><td>5.6″</td></tr><tr><th scope="row">1993–94</th><td>22.5″</td><td>Apr 11</td><td>5.7″</td><td>–</td><td>4.1″</td><td>1.6″</td><td>3.2″</td><td>6.8″</td><td>4.4″</td><td>2.4″</td></tr><tr><th scope="row">1992–93</th><td>33.3″</td><td>May 9</td><td>10.1″</td><td>–</td><td>5.3″</td><td>4.8″</td><td>7.6″</td><td>7.9″</td><td>3.7″</td><td>4.0″</td></tr><tr><th scope="row">1991–92</th><td>16.0″</td><td>Mar 29</td><td>7.0″</td><td>–</td><td>6.2″</td><td>0.8″</td><td>1.0″</td><td>4.0″</td><td>4.0″</td><td>0.0″</td></tr><tr><th scope="row">1990–91</th><td>21.0″</td><td>May 5</td><td>6.2″</td><td>–</td><td>3.0″</td><td>3.2″</td><td>3.0″</td><td>2.8″</td><td>5.1″</td><td>3.9″</td></tr><tr><th scope="row">1989–90</th><td>21.0″</td><td>Mar 31</td><td>5.6″</td><td>–</td><td>4.1″</td><td>1.5″</td><td>6.3″</td><td>4.2″</td><td>4.9″</td><td>0.0″</td></tr><tr><th scope="row">1988–89</th><td>25.5″</td><td>Apr 5</td><td>10.1″</td><td>–</td><td>5.2″</td><td>4.9″</td><td>2.4″</td><td>6.0″</td><td>5.1″</td><td>1.9″</td></tr></tbody></table></div></details>
+<!-- table:end -->
+</section>
+
+<!-- facts:start (written by snowtotals.py, do not edit) -->
+<section>
+<h2>This winter’s storms</h2>
+<p class="sub">How much water each storm added to the snowpack, newest first. Dec 31 alone added 2.1″. Only five days since 1988 added more.</p>
+<ul class="storms"><li><h3>Dec 31</h3><i style="--w:78%"></i><p><b>2.1″ water</b><span>+15″ depth</span></p></li><li><h3>Dec 4–5</h3><i style="--w:44%"></i><p><b>1.2″ water</b><span>+10″ depth</span></p></li><li><h3>Nov 17–20</h3><i style="--w:100%"></i><p><b>2.7″ water</b><span>+19″ depth</span></p></li></ul>
+<p class="note">A few big days make a winter. In a typical one, the 10 biggest bring about 38% of the water the snowpack gains on its way to its peak.</p>
+</section>
+<section>
+<h2>A typical winter, month by month</h2>
+<p class="sub">Water added to the snowpack each month. By Jan&nbsp;1, a typical winter has about 31% of its peak snowpack on the ground.</p>
+<ul class="months" aria-label="Typical and this winter’s water by month"><li><h3>Oct</h3><div><u style="--h:26.0%"></u><i style="--h:0.0%"></i></div><span>1.3″</span><b>0.0″</b></li><li><h3>Nov</h3><div><u style="--h:62.0%"></u><i style="--h:100.0%"></i></div><span>3.1″</span><b>5.0″</b></li><li><h3>Dec</h3><div><u style="--h:77.0%"></u><i style="--h:90.0%"></i></div><span>3.9″</span><b>4.5″</b></li><li><h3>Jan</h3><div><u style="--h:88.0%"></u></div><span>4.4″</span><b>–</b></li><li><h3>Feb</h3><div><u style="--h:89.0%"></u></div><span>4.5″</span><b>–</b></li><li><h3>Mar</h3><div><u style="--h:100.0%"></u></div><span>5.0″</span><b>–</b></li><li><h3>Apr</h3><div><u style="--h:74.0%"></u></div><span>3.7″</span><b>–</b></li><li><h3>May</h3><div><u style="--h:16.0%"></u></div><span>0.8″</span><b>–</b></li></ul>
+<p class="key"><span><i class="ty"></i>Typical</span><span><i class="me"></i><b>This winter so far</b></span></p>
+</section>
+<!-- facts:end -->
+
+<section>
+<h2>Why measure water instead of inches of snow?</h2>
+<p class="note">Fresh snow settles within days, so depth can fall even in a great winter. The water inside the snowpack only drops when snow melts or blows away, which makes it a fairer way to compare winters.</p>
+</section>
+
+<section>
+<h2>What’s coming next?</h2>
+<p class="note"><a class="next" href="../">See Park City’s 10-day snow forecast</a><a class="next" href="../el-nino/">Does El Niño bring Park City more snow?</a></p>
+</section>
+
+<footer>
+<p>Source: the USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. It’s one government station, not a resort’s snow report. It measures the depth of the snow and the water in it once a day at midnight, and recent readings can be revised. Water has been measured there every winter since 1988–89, and depth since 1997–98.</p>
+<p>“Normal” is the station’s official 1991–2020 middle value for the date. “Typical” is the middle of all the past winters on the chart. The layers are worked out from each day’s gain in water. When the snowpack lost water, we took it off the newest snow. A storm is a run of snowy days that added about 1″ of water or more.</p>
+</footer>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,view='peak',sel=null,t=null,raf=0,late=0,paint=function(){};
+var ALL,MON=['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul'];
+function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function f1(v){return v.toFixed(1)+'″'}
+function date(p,k){var d=new Date(Date.UTC(p.y-1,9,1+k));return MON[(d.getUTCMonth()+3)%12]+' '+d.getUTCDate()}
+function band(p,k){var m=new Date(Date.UTC(p.y-1,9,1+k)).getUTCMonth();return m===11?1:m<3?m+2:m>8?0:5}
+/* the pack at reading k, oldest snow first; water it lost comes off the newest (same as layers() in snowtotals.py) */
+function layers(p,k){
+  var c=p.curve,out=[],i,g,top;
+  for(i=1;i<=k;i++){if(c[i]==null||c[i-1]==null)continue;g=c[i]-c[i-1];
+    if(g>0){var b=p.bands[i-1];top=out[out.length-1];if(top&&top[0]===b)top[1]+=g;else out.push([b,g])}
+    while(g<-.001&&out.length){top=out[out.length-1];if(top[1]>-g+.001){top[1]+=g;g=0}else{g+=top[1];out.pop()}}}
+  return out}
+function stop(p){return p.now?(view==='peak'&&D.now.peaked?D.now.peak_day:D.now.day):view==='peak'?p.day:p.same}
+function read(){
+  var r=$('read'),b=document.createElement('b'),n=D.now,p=sel;r.textContent='';
+  if(!p){r.append(view==='peak'?'Touch or hover over a winter to see its numbers.':'Each winter as it stood on '+n.on+'. Touch or hover for its numbers.');return}
+  b.textContent=p.name;r.append(b);
+  if(p.now)r.append(f1(n.water)+' of water on '+n.on+(n.peaked?', after peaking at '+f1(n.peak)+'.':(n.beats?', more than '+n.beats+' of '+D.winters.length+' winters on that date.':'.')));
+  else r.append('Peaked at '+f1(p.peak)+' of water on '+p.on+'. On '+n.on+' it held '+f1(p.then)+'.');
+}
+function choose(p){if(p===sel)return;sel=p;read();paint()}
+function draw(){
+  var box=$('cores'),W=Math.max(280,box.clientWidth),small=W<600,H=small?370:540,N=D.winters.length,n=D.now;box.textContent='';
+  var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img',tabindex:0,'aria-label':'One column for each winter since '+D.winters[0].name+', as tall as the water in its snowpack, with this winter last. Use the left and right arrow keys to read each one. The table below has every value.'});
+  var wn=small?50:84,gap=small?2:5,L=small?21:26,lead=small?6:14,cw=(W-L-wn-lead-gap*(N-1))/N,B=H-26,T=18,y=function(w){return B-w/50*(B-T)},x=function(i){return L+i*(cw+gap)+(i===N?lead-gap:0)};
+  [0,10,20,30,40,50].forEach(function(q){S(v,'line',{x1:L,x2:W,y1:y(q),y2:y(q),stroke:'var(--line)'});S(v,'text',{x:L-5,y:y(q)+4,'text-anchor':'end'},q===50?'':q)});
+  S(v,'text',{x:0,y:y(50)-4},'inches of water');
+  D.winters.forEach(function(p,i){if(x(i)+cw/2+28<W-70&&(p.y%10===0||(!small&&p.y%5===0)))S(v,'text',{x:x(i)+cw/2,y:B+18,'text-anchor':'middle'},p.name)});
+  S(v,'text',{x:W,y:B+18,'text-anchor':'end','class':'strong'},'This winter');
+  var g=S(v,'g',{}),order=D.winters.slice().sort(function(a,b){return b.peak-a.peak});
+  var mark=order.slice(0,3).concat(small?[]:order[N-1]); // no room for the smallest on a phone
+  function halo(px,py,s,cls,anchor){var e=S(g,'text',{x:px,y:py,'class':cls,'text-anchor':anchor||'middle',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'},s);
+    if(!anchor){var w=e.getComputedTextLength()/2;e.setAttribute('x',Math.min(W-w,Math.max(w,px)))}return e}
+  paint=function(){
+    g.textContent='';var moving=t!=null,tops={};
+    ALL.forEach(function(p,i){
+      var k=stop(p),base=0,w=p.now?wn:cw;if(moving)k=Math.min(t,p.now?n.day:p.day);
+      var c=S(g,'g',{opacity:sel&&sel!==p?.35:1});
+      layers(p,k).forEach(function(l){var a=y(base),b=y(base+l[1]);base+=l[1];S(c,'rect',{x:x(i),y:b,width:w,height:Math.max(.6,a-b-1),fill:'var(--m'+l[0]+')'})});
+      tops[p.y]=y(base);
+      if(p===sel)S(c,'rect',{x:x(i)-1.5,y:y(base)-2,width:w+3,height:B-y(base)+2,fill:'none',stroke:'var(--text)','stroke-width':2})});
+    var mid=x(N)+wn/2,held=view==='peak'&&n.peaked?n.peak:n.water,my=tops[ALL[N].y],line=view==='peak'?D.median:n.normal;
+    if(moving){halo(L+6,T+34,date(ALL[N],t),'clock','start');if(!n.peaked)halo(mid,my-8,f1(held),'big');return}
+    if(line){S(g,'line',{x1:L,x2:W,y1:y(line),y2:y(line),stroke:'var(--bg)','stroke-width':4,opacity:.7});
+      S(g,'line',{x1:L,x2:W,y1:y(line),y2:y(line),stroke:'var(--text)','stroke-width':1.5,'stroke-dasharray':'5 4'})}
+    halo(mid,my-8>y(line)-4&&my-26<y(line)?y(line)-8:my-8,f1(held),'big');
+    if(line){var ly=y(line)-8,word=view==='peak'?'Typical':'Normal';
+      if(my-8<y(line)+14)halo(W,Math.min(ly,my-8)-22,word+' '+f1(line),'','end'); // above this winter's number
+      else{halo(W,ly,f1(line),'strong','end');halo(W,ly-15,word,'','end')}}
+    if(view==='peak')mark.forEach(function(p){if(p!==sel)halo(x(ALL.indexOf(p))+cw/2,tops[p.y]-7,f1(p.peak),'strong')});
+    if(sel&&!sel.now)halo(x(ALL.indexOf(sel))+cw/2,tops[sel.y]-8,f1(view==='peak'?sel.peak:sel.then),'big');
+  };
+  paint();
+  function at(e){var r=v.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,i=px>=x(N)-lead/2?N:Math.floor((px-L+gap/2)/(cw+gap));choose(ALL[Math.max(0,Math.min(N,i))])}
+  v.addEventListener('pointermove',at);v.addEventListener('pointerdown',at);
+  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')choose(null)});
+  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape')return choose(null);if(!d)return;e.preventDefault();
+    var i=ALL.indexOf(sel);choose(ALL[i<0?(d>0?0:N):(i+d+N+1)%(N+1)])});
+}
+/* switching views runs the winters forward (or back) day by day */
+function show(nv){
+  if(nv===view)return;cancelAnimationFrame(raf);clearTimeout(late);
+  var end=Math.max.apply(null,D.winters.map(function(p){return p.day})),a=t!=null?t:nv==='peak'?D.now.day:end,b=nv==='peak'?end:D.now.day,t0=null;
+  view=nv;sel=null;document.querySelectorAll('.pick button').forEach(function(o){o.setAttribute('aria-pressed',o.dataset.v===nv)});read();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||a===b){t=null;paint();return}
+  var ms=nv==='peak'?2200:900;late=setTimeout(function(){if(t==null)return;cancelAnimationFrame(raf);t=null;paint()},ms+400); // in case the browser pauses the animation
+  t=a;raf=requestAnimationFrame(function step(now){t0=t0||now;var q=(now-t0)/ms;
+    if(q>=1){t=null;paint();return}t=Math.round(a+(b-a)*q);paint();raf=requestAnimationFrame(step)});
+}
+document.querySelectorAll('.pick button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  D=d;ALL=d.winters.concat([{now:true,y:d.this,name:d.now.name+(d.now.peaked?'':' so far'),curve:d.now.curve}]);
+  ALL.forEach(function(p){p.bands=p.curve.map(function(_,k){return band(p,k)})});
+  $('then').textContent='On '+d.now.on;
+  d.bands.forEach(function(s,i){var l=document.createElement('li');l.textContent=s;l.style.setProperty('--c','var(--m'+i+')');$('scale').appendChild(l)});
+  read();var w=0;function all(){var c=$('cores').clientWidth;if(!c||w===c)return;w=c;draw()}
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){all();
+    if(window.ResizeObserver)new ResizeObserver(all).observe($('cores'));else addEventListener('resize',all)});
+}).catch(function(){$('charts').hidden=true;document.querySelector('.all').open=true});
+
+/* visit counts: same settings as the home page (see index.html) */
+if(location.hostname==='parkcitypow.com'){
+  window.dataLayer=window.dataLayer||[];var gtag=function(){window.dataLayer.push(arguments)};
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  gtag('consent','default',{analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+  gtag('js',new Date());gtag('config','G-4XWETPEXDQ',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  addEventListener('load',function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-4XWETPEXDQ';document.head.appendChild(s)});
+}
+})();
+</script>
+</body>
+</html>

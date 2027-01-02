@@ -77,7 +77,8 @@ def main():
     save('index.html', page[:page.index(START)] + START + '\n' + block + '\n' + page[page.index(END):])
     save('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          f'  <url><loc>{esc(url[1])}</loc><lastmod>{dt.datetime.fromisoformat(d["updated"]).isoformat()}</lastmod></url>\n'
-         f'  <url><loc>{esc(url[1])}el-nino/</loc></url>\n</urlset>\n')
+         f'  <url><loc>{esc(url[1])}el-nino/</loc></url>\n'
+         f'  <url><loc>{esc(url[1])}snow-totals/</loc></url>\n</urlset>\n')
     save('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {url[1]}sitemap.xml\n')
     print('wrote the forecast text,', len(block), 'characters')
 
