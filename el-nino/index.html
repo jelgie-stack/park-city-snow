@@ -77,6 +77,8 @@ footer p{max-width:74ch;margin:0 0 10px}
 html:not(.js) .needs-js{display:none}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}.tally{grid-template-columns:repeat(3,1fr);gap:20px}h2{font-size:34px}}
 @media (min-width:960px){h1{font-size:84px}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}.read{top:0}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>

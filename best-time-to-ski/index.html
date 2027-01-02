@@ -94,6 +94,8 @@ html:not(.js) .needs-js{display:none}
   .tiles{grid-template-columns:repeat(4,1fr);gap:20px}.tiles b{font-size:68px}.want{grid-template-columns:1fr 1fr}}
 @media (min-width:600px){.read{grid-template-columns:repeat(2,minmax(0,340px));gap:4px 32px;min-height:96px}.read p{display:flex;align-items:center;gap:12px;font-size:15px}.read b{font-size:52px}}
 @media (min-width:960px){.picks{grid-template-columns:repeat(9,1fr)}h1{font-size:84px}.tiles b{font-size:80px}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}.read{top:0}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>
