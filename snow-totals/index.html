@@ -98,6 +98,8 @@ html:not(.js) .needs-js{display:none}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}
   .tiles{grid-template-columns:repeat(4,1fr);gap:20px}.tiles .season{grid-column:auto}.tiles b{font-size:64px}.months{gap:12px}}
 @media (min-width:960px){h1{font-size:84px}.tiles b{font-size:76px}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}.read{top:0}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>

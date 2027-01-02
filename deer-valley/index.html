@@ -102,6 +102,8 @@ html:not(.js) .needs-js{display:none}
   .tiles{gap:20px;max-width:760px}.tiles b{font-size:64px}.pairs{gap:12px}svg .big{font-size:42px}svg text{font-size:15px}svg .ft{font-size:14px}
   .days li{grid-template-columns:7em 1fr 4.6em 3em;gap:16px}.days small{display:inline;margin-left:4px}}
 @media (min-width:960px){h1{font-size:84px}.tiles b{font-size:76px}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>

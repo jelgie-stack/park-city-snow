@@ -102,6 +102,8 @@ html:not(.js) .needs-js{display:none}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}.two{grid-template-columns:1fr 1fr;gap:40px}
   .bars li{grid-template-columns:minmax(0,15em) 1fr 3em 3.2em}}
 @media (min-width:960px){h1{font-size:84px}.parts{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}.bars li{grid-template-columns:minmax(0,14em) 1fr 3em 3.2em}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>
