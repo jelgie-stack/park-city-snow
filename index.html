@@ -39,7 +39,7 @@
 /* Hallmark · waive 26b · no control on the page is ever disabled and no aria-disabled exists · forecast toggles and section rows are always live */
 /* Hallmark · dismissed 41 · the card and storm-day surfaces take text from tokens that swap with the colour scheme at :root */
 /* Piste layer: the theme's tokens and rules are at the end of this stylesheet. Second hues kept as data, not decoration:
-   warm orange for rain, drier trends and the offline notice; violet for the 2022-23 snowpack line. */
+   warm orange for rain, drier trends and the offline notice; violet for the 2022-23 snowpack figures. */
 :root{
   color-scheme: light;
   --bg:#f4f6f8; --card:#ffffff; --text:#0f1720; --text2:#3f4a57; --muted:#5b6674; --line:#e1e6ec; --track:#e8edf2;
@@ -691,7 +691,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 
     <!-- SCAN: 10-day forecast group -->
     <div class="ghead">
-      <h2 id="g1">10-day forecast <small id="g1sub"></small></h2>
+      <h2 id="g1">Now &amp; next 10 days <small id="g1sub"></small></h2>
       <button type="button" class="linkbtn" id="toggleAll">Expand all</button>
     </div>
     <div class="stack two">
@@ -816,7 +816,6 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
             <span><span class="lg-line" style="border-color:var(--accent);border-top-style:dotted"></span>Forecast</span>
             <span><i style="background:color-mix(in srgb,var(--accent) 30%,transparent);outline:1.25px solid var(--accent);outline-offset:-1.25px"></i>Likely range</span>
             <span><span class="lg-line" style="border-color:var(--median);border-top-style:dashed"></span>Normal</span>
-            <span><span class="lg-line" style="border-color:var(--violet)"></span>2022–23</span>
           </div>
           <div class="chart" id="seasonChart"></div>
           <p class="note xp" id="seNote"></p>
@@ -976,7 +975,7 @@ function tenDay(){return ['map','days','storm'].filter(function(id){return !$('s
 function syncAllBtn(){
   var ids=tenDay(),all=ids.every(isOpen);
   $('toggleAll').textContent=all?'Collapse all':'Expand all';
-  $('toggleAll').setAttribute('aria-label',all?'Collapse all 10-day forecast sections':'Expand all 10-day forecast sections');
+  $('toggleAll').setAttribute('aria-label',all?'Collapse all Now & next 10 days sections':'Expand all Now & next 10 days sections');
 }
 SECS.forEach(function(id){
   var btn=document.querySelector('[aria-controls="b-'+id+'"]');
@@ -1888,7 +1887,7 @@ function renderSeasonChart(){
   var mobile=W<520, H=mobile?250:320;
   var end=zoom==='sofar'?s.day_index:labels.length-1, st=0;
   var m={l:34,r:mobile?66:110,t:14,b:28}, pw=W-m.l-m.r, ph=H-m.t-m.b;
-  var keys=['median','y2223','this'];
+  var keys=['median','this'];
   var fc=(s.forecast&&s.forecast[metric])?s.forecast[metric]:null, f0=s.forecast?s.forecast.start_index:0;
   if(fc&&zoom==='sofar')end=Math.max(end,Math.min(labels.length-1,f0+fc.p50.length-1));
   if(zoom==='near'){var ti0=s.day_index;st=Math.max(0,ti0-30);end=Math.min(labels.length-1,ti0+(fc?fc.p50.length-1:0)+4);}
@@ -1896,7 +1895,7 @@ function renderSeasonChart(){
   if(fc)fc.p90.forEach(function(v){if(v!=null)ymax=Math.max(ymax,v)});
   ymax=ymax*1.05||1;var _st=niceStep(ymax/5);ymax=Math.ceil(ymax/_st)*_st;
   var X=function(i){return m.l+pw*(i-st)/(end-st)},Y=function(v){return m.t+ph*(1-v/ymax)};
-  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img','aria-label':(metric==='swe'?'Snowpack':'Precipitation')+' chart: this season '+(metric==='swe'?s.today.swe:s.today.prec)+' inches today; normal '+(metric==='swe'?s.today.swe_med:s.today.prec_med)+'; 2022-23 '+(metric==='swe'?s.today.swe_2223:s.today.prec_2223)});
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,role:'img','aria-label':(metric==='swe'?'Snowpack':'Precipitation')+' chart: this season '+(metric==='swe'?s.today.swe:s.today.prec)+' inches today; normal '+(metric==='swe'?s.today.swe_med:s.today.prec_med)});
   var ticks=niceTicks(ymax);
   ticks.forEach(function(v){
     svg.appendChild(sv('line',{x1:m.l,x2:m.l+pw,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1}));
@@ -1908,7 +1907,7 @@ function renderSeasonChart(){
     svg.appendChild(sv('text',{x:X(i)+3,y:H-8,'text-anchor':'start'},l.split(' ')[0]));
   }}});
   function path(arr,upto){var d='',pen=false;for(var i=st;i<=upto&&i<arr.length;i++){var v=arr[i];if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true}return d}
-  var styles={median:{stroke:'var(--median)','stroke-width':2,'stroke-dasharray':'5 4',fill:'none'},y2223:{stroke:'var(--violet)','stroke-width':2,fill:'none'},this:{stroke:'var(--accent)','stroke-width':3,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}};
+  var styles={median:{stroke:'var(--median)','stroke-width':2,'stroke-dasharray':'5 4',fill:'none'},this:{stroke:'var(--accent)','stroke-width':3,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}};
   keys.forEach(function(k){var a={};for(var q in styles[k])a[q]=styles[k][q];a.d=path(ser[k],end);svg.appendChild(sv('path',a))});
   if(fc){var up='',dn='',mid='',n=fc.p50.length;
     for(var k=0;k<n;k++){var i=f0+k;if(fc.p90[k]==null||i>end)continue;up+=(up?'L':'M')+X(i).toFixed(1)+','+Y(fc.p90[k]).toFixed(1);mid+=(mid?'L':'M')+X(i).toFixed(1)+','+Y(fc.p50[k]).toFixed(1)}
@@ -1929,7 +1928,7 @@ function renderSeasonChart(){
     var pk=st;for(var j=st;j<=i;j++)if(arr[j]!=null&&arr[j]>(arr[pk]||0))pk=j;
     if(k!=='this'&&arr[i]<0.5*arr[pk]){peakLabels.push(sv('text',{x:X(pk),y:Y(arr[pk])-9,'text-anchor':'middle','font-weight':'700',class:'halo',style:'fill:'+col},lbl+' peak '+arr[pk]+'″'));return}
     lab.push({y:Y(arr[i]),x:X(i),t:lbl,v:arr[i],c:col,k:k})}
-  endPt('this',mobile?'Now':'This season','var(--accent-ink)');endPt('y2223','2022–23','var(--violet)');endPt('median','Normal','var(--text2)');
+  endPt('this',mobile?'Now':'This season','var(--accent-ink)');endPt('median','Normal','var(--text2)');
   var edge=lab.filter(function(L){return !(L.k==='this'&&L.x<m.l+pw-60)}).sort(function(a,b){return a.y-b.y});
   for(var e=1;e<edge.length;e++)if(edge[e].y-edge[e-1].y<30)edge[e].y=edge[e-1].y+30;
   peakLabels.forEach(function(t){svg.appendChild(t)});
@@ -1945,7 +1944,7 @@ function renderSeasonChart(){
     svg.appendChild(sv('text',{x:lx,y:L.y+14,style:'fill:var(--text2)'},L.v+'″'));
   });
   var cross=sv('line',{y1:m.t,y2:m.t+ph,stroke:'var(--text2)','stroke-width':1,opacity:0});svg.appendChild(cross);
-  var dots=keys.map(function(k){var c=sv('circle',{r:4,fill:k==='this'?'var(--accent)':(k==='median'?'var(--median)':'var(--violet)'),stroke:'var(--card)','stroke-width':2,opacity:0});svg.appendChild(c);return c});
+  var dots=keys.map(function(k){var c=sv('circle',{r:4,fill:k==='this'?'var(--accent)':'var(--median)',stroke:'var(--card)','stroke-width':2,opacity:0});svg.appendChild(c);return c});
   var ov=sv('rect',{x:m.l,y:m.t,width:pw,height:ph,fill:'transparent',style:'cursor:crosshair'});svg.appendChild(ov);
   var cur=Math.max(st,Math.min(end,s.day_index));
   function at(ev){
@@ -1955,10 +1954,10 @@ function renderSeasonChart(){
   function showAt(i){
     i=Math.max(st,Math.min(end,i));cur=i;var r=svg.getBoundingClientRect();
     cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('opacity',.5);
-    var L=[{t:labels[i]}],nm={this:'This season',median:'Normal',y2223:'2022–23'},col={this:cssv('--accent'),median:cssv('--median'),y2223:cssv('--violet')};
-    ['this','median','y2223'].forEach(function(k){var v=ser[k][i];var d=dots[keys.indexOf(k)];if(v==null){d.setAttribute('opacity',0);return}d.setAttribute('cx',X(i));d.setAttribute('cy',Y(v));d.setAttribute('opacity',1);L.push({t:nm[k]+': '+v+'″',sw:col[k],dash:k==='median'})});
+    var L=[{t:labels[i]}],nm={this:'This season',median:'Normal'},col={this:cssv('--accent'),median:cssv('--median')};
+    ['this','median'].forEach(function(k){var v=ser[k][i];var d=dots[keys.indexOf(k)];if(v==null){d.setAttribute('opacity',0);return}d.setAttribute('cx',X(i));d.setAttribute('cy',Y(v));d.setAttribute('opacity',1);L.push({t:nm[k]+': '+v+'″',sw:col[k],dash:k==='median'})});
     if(fc){var kk=i-f0;if(kk>0&&kk<fc.p50.length&&fc.p50[kk]!=null)L.splice(1,0,{t:'Forecast: '+fc.p50[kk]+'″ (range '+fc.p10[kk]+'–'+fc.p90[kk]+'″)',sw:col.this,dash:true});}
-    showTip(L,r.left+X(i)*(r.width/W),r.top+Y(Math.max(ser.median[i]||0,ser.this[i]||0,ser.y2223[i]||0))*(r.height/H),svg);
+    showTip(L,r.left+X(i)*(r.width/W),r.top+Y(Math.max(ser.median[i]||0,ser.this[i]||0))*(r.height/H),svg);
   }
   function off(){cross.setAttribute('opacity',0);dots.forEach(function(d){d.setAttribute('opacity',0)});hideTip()}
   ov.addEventListener('pointermove',at);ov.addEventListener('pointerdown',at);
