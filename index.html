@@ -531,7 +531,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 /* where it will snow: NWS squares shaded by inches, with place signs on top and the same places ranked beside */
 .wmap{position:relative}
 .wmap svg{display:block;width:100%;overflow:hidden}
-.wmap .q{stroke:var(--bg);stroke-width:1}
+.wmap .q{stroke:var(--bg);stroke-width:1}.wmap rect.q{stroke-width:.5}
+#wCtl .seg[hidden]{display:none}#wCtl{justify-content:flex-start}
 .wmap .q0{fill:var(--d0)}.wmap .q1{fill:var(--d1)}.wmap .q2{fill:var(--d2)}.wmap .q3{fill:var(--d3)}.wmap .q4{fill:var(--d4)}.wmap .q5{fill:var(--d5)}.wmap .q6{fill:var(--d6)}
 .wmap .geo{pointer-events:none;fill:none;vector-effect:non-scaling-stroke}
 .wmap .road{stroke:var(--text2);stroke-width:1.25;opacity:.55}
@@ -729,7 +730,10 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
         </button></h2>
         <div class="acc-body" id="b-map" hidden>
           <p class="sub" id="wSub"></p>
-          <div class="controls" id="wCtl"><div class="seg small" role="group" aria-label="Period shown on the map" id="wSeg"></div></div>
+          <div class="controls" id="wCtl"><div class="seg small" role="group" aria-label="What the map shows" id="wMode" hidden>
+            <button type="button" data-v="fc" aria-pressed="true">Forecast</button>
+            <button type="button" data-v="now" aria-pressed="false">On the ground</button>
+          </div><div class="seg small" role="group" aria-label="Period shown on the map" id="wSeg"></div></div>
           <div class="wgrid" id="wGrid">
             <div>
               <div class="wmap" id="wMap"></div>
@@ -738,7 +742,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
             </div>
             <div class="wlist" id="wList"></div>
           </div>
-          <p class="note xp">Each square is about 1.5 miles across, so the map can compare one side of town with the other, but not one run with the next. It doesn’t show where wind moves the snow. Jupiter, Empire and Ninety-Nine 90 are measured at the top of the lift. The last day can stop in the late afternoon.</p>
+          <p class="note xp" id="wNoteNow" hidden>Each square is about 0.6 mile north to south and 0.4 mile across. The depths are NOAA’s daily SNODAS estimate: a model of the whole snowpack, corrected with readings from snow stations. It doesn’t know about grooming, snowmaking or wind, and it can be off by several inches in any one place, more where the slope is steep.</p>
+          <p class="note xp" id="wNoteFc">Each square is about 1.5 miles across, so the map can compare one side of town with the other, but not one run with the next. It doesn’t show where wind moves the snow. Jupiter, Empire and Ninety-Nine 90 are measured at the top of the lift. The last day can stop in the late afternoon.</p>
         </div>
       </section>
 
@@ -850,7 +855,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
             <li><b>Town</b> is near the resort base (7,000 ft). <b>Season</b> data is the Thaynes Canyon SNOTEL (9,260 ft).</li>
             <li>Days 8–10 catch big storms only about half to two-thirds of the time.</li>
             <li>Updates several times a day. <span id="updRef"></span></li>
-            <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://www.weather.gov/slc/">National Weather Service</a> (map), <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
+            <li>Sources: <a href="https://open-meteo.com">Open-Meteo</a>, <a href="https://www.weather.gov/slc/">National Weather Service</a> (snow map forecast), <a href="https://nsidc.org/data/g02158">NOAA SNODAS</a> (snow map depth), <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=814">NRCS SNOTEL #814</a>, <a href="https://www.cpc.ncep.noaa.gov/">NOAA CPC</a>.</li>
             <li>Visits and clicks are counted with Google Analytics, which sets cookies except in the EU, UK and Switzerland, and none of it is used for ads.</li>
 </ul>
         </div>
@@ -1108,6 +1113,7 @@ function syncSeg(id,val){[].forEach.call($(id).querySelectorAll('button'),functi
 bindSeg('siteSeg',function(v){site=v;lsSet('pcsnow-site',v);hideTip();if(D)renderForecast()});
 bindSeg('metricSeg',function(v){metric=v;hideTip();if(D)renderSeasonBody()});
 bindSeg('wSeg',function(v){wDay=v;hideTip();if(D)drawMap()});
+bindSeg('wMode',function(v){if(v===wMode)return;wMode=v;hideTip();track('map_view',{place:v==='now'?'on_the_ground':'forecast'});if(D){syncMapMode();drawMap()}});
 bindSeg('zoomSeg',function(v){zoom=v;hideTip();if(D)renderSeasonChart()});
 
 /* ---------- helpers on data ---------- */
@@ -1426,10 +1432,13 @@ var WM={w:1593,h:1600,x:function(lon){return (lon+111.625)*7585.7},y:function(la
   road:'M609 205l9 -27M617 178l-8 27M613 509l-2 -51 -17 -63 14 -64 1 -126M613 509l0 66 8 14 22 13M643 602l-27 -24 -3 -69M758 672l-115 -70M758 672l25 16M783 688l-23 -15 -2 -1M803 706l-20 -18M803 706l13 23M816 729l-4 -11 -9 -12M816 730l0 -1M816 730l10 25M826 755l-7 -19 -3 -6M984 988l-40 -46 -19 -57 -26 0 -20 -37 -20 -9 -33 -84M984 988l1 6M988 994l-4 -6M876 847l57 -19 63 -55 82 -10 85 -36 18 -19 33 -78 43 -21 46 20 120 15 27 12 53 81 55 47 58 108M446 -30l133 183 69 43 113 37 20 3 38 -10 293 -180 52 -43 7 -33M1163 -30l-35 55 -26 25 -287 175 -35 8 -124 -36 -70 -41 -137 -186M967 136l-1 -2M967 136l168 290 41 85 51 91 12 45 33 251 35 140 35 90 57 72 29 62 39 61 19 49 -2 35 -52 96 -6 18 4 109M1432 1630l-3 -108 57 -114 1 -39 -18 -49 -38 -58 -32 -66 -55 -69 -33 -83 -36 -143 -33 -255 -12 -46 -93 -176 -170 -288',
   resorts:'M826 1209l-12 37 -72 72 -10 21 -84 -12 -48 24 -55 11 -11 -18 -59 -10 -8 -12 19 -24 4 -28 -2 -255 -64 0 -61 -36 -5 -21 -47 -27 -7 -11 19 -27 -48 -21 -52 0 -11 -37 27 -69 -19 -30 -9 -50 2 -129 -25 -28 42 -49 9 -19 20 -7 28 8 27 24 93 53 126 4 2 -34 33 -2 20 9 1 34 20 6 2 20 15 18 -16 8 -4 15 -55 28 5 86 31 35 22 42 7 42 -11 11 13 33 22 16 29 -6 -38 71 59 33 42 -85 22 -17 36 0 8 -38 13 -5 17 6 5 17 -9 17 20 26 32 -19 4 32 8 -2 40 45 21 5 12 -15 -9 17 10 25 -26 16 -23 45 -49 60 -8 22 -30 26 0 23zM1072 1103l10 -50 20 -4 -4 -7 11 -1 -2 -18 11 0 -1 43 8 6 53 -37 31 0 26 26 35 -16 26 26 19 9 6 12 -2 13 -38 15 15 16 55 17 83 159 -44 107 -148 211 -175 0 -63 -171 -103 -82 -54 -18 -25 16 -91 -23 11 -34 72 -72 12 -37 12 -7 35 12 14 -11 32 9 35 -21 12 31 45 25 29 -11 14 -42 0 -35 -25 -33 5 -6 18 2 20 -19z',
   lake:'M1614 1466l-13 15 -8 -7 -25 9 -85 -42 20 0 2 -24 10 -15 -14 -24 9 -12 -13 -18 7 -9 -3 -11 8 -7 -10 -9 1 -12 -18 -11 5 -5 -4 -11 31 -3 29 12 13 -21 4 11 15 3 13 -42 14 18 -7 -23 -26 -13 -43 7 11 -10 -21 -15 25 -7 3 -13 8 -3 4 -23 -41 15 14 -13 5 -16 -36 7 8 -11 -60 -11 51 -6 1 -6 -50 -13 28 -20 47 -1 0 -16 -8 -5 -47 8 -29 -10 17 -3 24 -20 3 -10 -7 -8 6 -2 -9 -10 21 -7 -3 -15 10 2 0 -10 8 -1 24 -42 -3 -12 6 -14 20 -19 7 18 11 -4 0 29 7 1 11 46 10 7 -8 15 -1 22 13 23 10 5 -2 422z'};
-var W_STEPS=[1,3,6,10,15,20], W_SIDE={'Jupiter':'l','Deer Valley East':'t'}, wDay='all';
+var W_STEPS=[1,3,6,10,15,20], W_SIDE={'Jupiter':'l','Deer Valley East':'t'}, wDay='all', wMode='fc', wDry=false;
+var G_STEPS=[1,12,24,36,60,90]; // inches on the ground; one scale all winter, so maps from different weeks compare
+function wNow(){return wMode==='now'&&!!D.ground}
+function gAt(lon,lat){var G=D.ground,c=Math.floor((lon-G.west)*G.per_deg),r=Math.floor((G.north-lat)*G.per_deg);return G.depth[r*G.cols+c]}
 function wVal(sq){var i=D.where.days.indexOf(wDay);return i<0?sq.s.reduce(function(a,b){return a+b},0):sq.s[i]}
-function wBin(v){var b=0;W_STEPS.forEach(function(t,i){if(v>=t)b=i+1});return b}
-function wPlaces(){return D.where.places.map(function(p){var q=D.where.squares[p.c];return {n:p.n,at:p.at,e:q.e,v:wVal(q)}}).sort(function(a,b){return b.v-a.v})}
+function wBin(v){var b=0;(wNow()?G_STEPS:W_STEPS).forEach(function(t,i){if(v>=t)b=i+1});return b}
+function wPlaces(now){return D.where.places.map(function(p){var q=D.where.squares[p.c];return {n:p.n,at:p.at,e:q.e,v:now?gAt(p.at[0],p.at[1]):wVal(q)}}).sort(function(a,b){return b.v-a.v})}
 function wLabel(iso){var d=new Date(iso+'T12:00:00');return d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.getDate()}
 function wFeet(e){return (Math.round(e/100)*100).toLocaleString('en-US')+' ft'}
 function renderMap(){
@@ -1442,30 +1451,45 @@ function renderMap(){
   var n=W.days.length,end=fmtRangeDate(W.days[n-1]),pl=wPlaces(),hi=pl[0],lo=pl[pl.length-1],dry=hi.v<0.5;
   $('wh').textContent=nb(dry?'Little or no snow anywhere through '+end:hi.n+' '+inch(hi.v)+', '+lo.n+' '+inch(lo.v)+' by '+end)+staleNote('where');
   setViz('map',miniBars(pl.map(function(p){return p.v}),Math.max(hi.v,1),function(i){return i===0}));
-  $('wSub').textContent='From the National Weather Service, which makes its own forecast, so amounts won’t match the ones above. Use it to compare places.';
-  $('wCtl').hidden=$('wGrid').hidden=dry;
+  wDry=dry;
   // the whole period, plus up to three days that bring the most
   var tot=W.days.map(function(d,i){return {d:d,i:i,v:W.places.reduce(function(a,p){return a+W.squares[p.c].s[i]},0)/W.places.length,m:Math.max.apply(null,W.places.map(function(p){return W.squares[p.c].s[i]}))}});
   var pick=tot.filter(function(x){return x.m>=1}).sort(function(a,b){return b.v-a.v}).slice(0,3).sort(function(a,b){return a.i-b.i});
   var sg=$('wSeg');clear(sg);
   [['all',n+' days']].concat(pick.map(function(x){return [x.d,wLabel(x.d)]})).forEach(function(o){var b=el('button',null,o[1]);b.type='button';b.dataset.v=o[0];b.setAttribute('aria-pressed',o[0]===wDay?'true':'false');sg.appendChild(b)});
-  var key=$('wKey');clear(key);
-  ['0','1','3','6','10','15','20″+'].forEach(function(t,i){var c=el('span'),b=el('i');b.style.background='var(--d'+i+')';c.appendChild(b);c.appendChild(document.createTextNode(nb(t)));key.appendChild(c)});
+  syncMapMode();
   drawMap();
+}
+// everything around the map that depends on the Forecast / On the ground switch
+function syncMapMode(){
+  var G=D.ground,now=wNow(),st=G&&G.station;
+  $('wMode').hidden=!G;syncSeg('wMode',now?'now':'fc');
+  $('wSeg').hidden=now||wDry;$('wCtl').hidden=!G&&wDry;$('wGrid').hidden=wDry&&!now;
+  $('wNoteNow').hidden=!now;$('wNoteFc').hidden=now;
+  $('wSub').textContent=now?'NOAA’s estimate of snow depth on '+fmtRangeDate(G.day)+', not a measurement.'+(st?' At the Thaynes Canyon station it says '+st.est+'″, and the station measured '+st.real+'″.':'')
+    :'From the National Weather Service, which makes its own forecast, so amounts won’t match the ones above. Use it to compare places.';
+  var key=$('wKey');clear(key);
+  (now?['0','1','12','24','36','60','90″+']:['0','1','3','6','10','15','20″+']).forEach(function(t,i){var c=el('span'),b=el('i');b.style.background='var(--d'+i+')';c.appendChild(b);c.appendChild(document.createTextNode(nb(t)));key.appendChild(c)});
 }
 function drawMap(){
   var W=D.where;if(!W||$('sec-map').hidden||$('wGrid').hidden)return;
-  var pl=wPlaces(),mx=Math.max(pl[0].v,0.1),list=$('wList');clear(list);
+  var G=D.ground,now=wNow(),pl=wPlaces(now),mx=Math.max(pl[0].v,0.1),list=$('wList');clear(list);
   pl.forEach(function(p){
-    var r=el('div','wrow'),n=el('div','wn',p.n);n.appendChild(el('small',null,wFeet(p.e)));r.appendChild(n);
+    var r=el('div','wrow'),n=el('div','wn',p.n);if(!now)n.appendChild(el('small',null,wFeet(p.e)));r.appendChild(n); // the heights are the forecast squares’ averages
     var t=el('div','mtrack'),b=el('div','mbar');b.style.width=Math.max(1,100*p.v/mx)+'%';t.appendChild(b);r.appendChild(t);
     r.appendChild(el('div','mval',inch(p.v)));list.appendChild(r);
   });
   var box=$('wMap');if(!isOpen('map'))return;
   clear(box);
   var w=box.clientWidth,k=w/WM.w,h=Math.round(WM.h*k);
-  var s=sv('svg',{viewBox:'0 0 '+w+' '+h,height:h,role:'img','aria-label':'Map of expected snow, '+(wDay==='all'?'next '+W.days.length+' days':wLabel(wDay))+'. '+pl.map(function(p){return p.n+' '+inch(p.v).replace('″',' inches')}).join(', ')+'.'});
-  W.squares.forEach(function(q){
+  var s=sv('svg',{viewBox:'0 0 '+w+' '+h,height:h,role:'img','aria-label':(now?'Map of estimated snow on the ground, '+fmtRangeDate(G.day):'Map of expected snow, '+(wDay==='all'?'next '+W.days.length+' days':wLabel(wDay)))+'. '+pl.map(function(p){return p.n+' '+inch(p.v).replace('″',' inches')}).join(', ')+'.'});
+  if(now)G.depth.forEach(function(v,i){
+    var lon=G.west+(i%G.cols)/G.per_deg,lat=G.north-Math.floor(i/G.cols)/G.per_deg,x=WM.x(lon)*k,y=WM.y(lat)*k;
+    var e=sv('rect',{'class':'q q'+wBin(v),x:x.toFixed(1),y:y.toFixed(1),width:(WM.x(lon+1/G.per_deg)*k-x).toFixed(1),height:(WM.y(lat-1/G.per_deg)*k-y).toFixed(1)});
+    bindTip(e,function(){return [{t:'About '+v+'″ on the ground'}]});
+    s.appendChild(e);
+  });
+  else W.squares.forEach(function(q){
     var v=wVal(q),e=sv('polygon',{'class':'q q'+wBin(v),points:q.q.map(function(c){return (WM.x(c[0])*k).toFixed(1)+','+(WM.y(c[1])*k).toFixed(1)}).join(' ')});
     bindTip(e,function(){return [{t:inch(v)+' of snow'},{t:'Average ground here: '+wFeet(q.e)}]});
     s.appendChild(e);
