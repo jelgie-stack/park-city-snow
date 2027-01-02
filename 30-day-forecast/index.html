@@ -78,6 +78,8 @@ html:not(.js) .needs-js,html:not(.js) .plot{display:none}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}.trust{gap:20px}.trust b{font-size:64px}
   .weeks p{display:flex;flex-wrap:wrap;gap:0 10px}.noaa b{display:inline;margin-right:4px}}
 @media (min-width:960px){h1{font-size:84px}}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}.read{top:0}}
 </style>
 <script>document.documentElement.className='js'</script>
 </head>

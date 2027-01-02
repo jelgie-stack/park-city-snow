@@ -83,6 +83,8 @@ footer p{max-width:74ch;margin:0 0 10px}
 .m:nth-child(4) span{left:auto;right:5px}
 .lines .t{top:22px;width:2px;margin-left:-1px;opacity:.45}
 .all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}.all table{max-width:560px}
+/* phones held sideways are too short to give the header a place */
+@media (orientation:landscape) and (max-height:500px){html{scroll-padding-top:0}header{position:static}}
 </style>
 </head>
 <body>
