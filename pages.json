@@ -8,7 +8,7 @@
       "label": "Snow totals",
       "title": "How much snow has Park City had?",
       "about": "Each column is one winter’s snow, stacked up by when it fell. See the last few days and this winter’s storms too.",
-      "related": ["el-nino", "best-time-to-ski"]
+      "related": ["utah-snowpack", "el-nino", "best-time-to-ski"]
     },
     {
       "slug": "utah-snowpack",
