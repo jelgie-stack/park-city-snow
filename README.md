@@ -1,4 +1,4 @@
-# Park City Snow Outlook
+# Park City Pow
 
 A one-page, phone-friendly snow outlook for Park City, Utah: **https://parkcitypow.com/**
 

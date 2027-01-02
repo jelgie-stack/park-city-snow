@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="How much snow Park City, Utah will get in the next 10 days, at the summit and in town, day by day. Plus storm timing, a snow map and snowpack vs normal. Free, no ads.">
 <script>document.documentElement.className='js'</script>
-<title>Park City Snow Forecast: 10-Day Totals and Snowpack</title>
+<title>Park City Snow Forecast and Snowpack | Park City Pow</title>
 <link rel="canonical" href="https://parkcitypow.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Park City Snow Forecast">
-<meta property="og:site_name" content="Park City Snow">
+<meta property="og:title" content="Park City Pow: 10-Day Snow Forecast">
+<meta property="og:site_name" content="Park City Pow">
 <meta property="og:description" content="How much snow is coming to the summit and town over the next 10 days, and which days look biggest.">
 <meta property="og:image" content="https://parkcitypow.com/share.png">
 <meta property="og:image:type" content="image/png">
@@ -18,14 +18,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Snow forecast for the next 10 days: totals for the summit and town, and inches each day.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Park City Snow","alternateName":"Park City Snow Outlook","url":"https://parkcitypow.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Park City Pow","alternateName":"PC Pow","url":"https://parkcitypow.com/"}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="apple-mobile-web-app-title" content="PC Snow">
+<meta name="apple-mobile-web-app-title" content="PC Pow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -642,7 +642,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand">Park City Snow<small id="hdrSub">10-day outlook</small></div>
+    <div class="brand">Park City Pow<small id="hdrSub">10-day outlook</small></div>
     <div class="seg" role="group" aria-label="Forecast location (affects the 10-day forecast)" id="siteSeg">
       <button type="button" data-site="summit" aria-pressed="true">Summit<small>9,715 ft</small></button>
       <button type="button" data-site="town" aria-pressed="false">Town<small>7,000 ft</small></button>
@@ -1242,7 +1242,7 @@ function drawCard(){
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
     function put(t,x,y,font,col,al){g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)}
     g.fillStyle=C.bg;g.fillRect(0,0,W,H);
-    put('Park City Snow',M,66,disp(46),C.ink);
+    put('Park City Pow',M,66,disp(46),C.ink);
     // dated, because the picture stays in the message as the forecast moves on
     put('as of '+D.updated_label.replace(/,[^,]*$/,''),R,64,body(34),C.muted,'right');
     g.fillStyle=C.ink;g.fillRect(M,86,R-M,5);
