@@ -1,6 +1,6 @@
 {
   "topics": ["Past winters", "Planning a trip", "Places", "Forecast accuracy"],
-  "featured": ["snow-totals", "el-nino"],
+  "featured": ["snow-totals", "el-nino", "best-time-to-ski"],
   "pages": [
     {
       "slug": "snow-totals",
@@ -8,7 +8,7 @@
       "label": "Snow totals",
       "title": "How much snow has Park City had?",
       "about": "Each column is one winter’s snow, stacked up by when it fell. See the last few days and this winter’s storms too.",
-      "related": ["el-nino"]
+      "related": ["el-nino", "best-time-to-ski"]
     },
     {
       "slug": "el-nino",
@@ -16,7 +16,15 @@
       "label": "El Niño",
       "title": "Does El Niño bring Park City more snow?",
       "about": "Each dot is one winter, from strong La Niña on the left to strong El Niño on the right.",
-      "related": ["snow-totals"]
+      "related": ["snow-totals", "best-time-to-ski"]
+    },
+    {
+      "slug": "best-time-to-ski",
+      "topic": "Planning a trip",
+      "label": "Best time to ski",
+      "title": "When’s the best time to ski Park City?",
+      "about": "Each row is one winter, colored by how deep the snow was. Compare weeks by depth, cold, powder and traffic.",
+      "related": ["snow-totals", "el-nino"]
     }
   ]
 }
