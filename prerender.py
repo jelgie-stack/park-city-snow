@@ -50,9 +50,9 @@ def text(d):
         pct = f', {n["swe_pct"]}% of normal for the date' if n.get('swe_pct') is not None else ''
         out.append(f'<h2>Park City snowpack this season</h2><p>As of {esc(n["label"])}, the Thaynes Canyon snow station ({s["elev_ft"]:,} ft) has '
                    f'{depth}{n["swe"]}″ of water in the snowpack{pct}.</p>')
-    weeks = [w for w in (d.get('longrange') or {}).get('weeks') or [] if w.get('p_above') is not None]
+    weeks = [w for w in (d.get('longrange') or {}).get('weeks') or [] if w.get('says')]
     if weeks:
-        out.append('<h2>Next 4 weeks</h2><ul>' + ''.join(f'<li>{esc(w["label"])}: {w["p_above"]}% chance of more precipitation than normal</li>' for w in weeks) + '</ul>')
+        out.append('<h2>Next 4 weeks</h2><ul>' + ''.join(f'<li>{esc(w["label"])} {esc(w["says"])}</li>' for w in weeks) + '</ul><p><a href="30-day-forecast/">Park City’s 30-day snow forecast</a></p>')
     m = d.get('accuracy')
     if m:
         out.append('<h2>Which forecast model has been most accurate?</h2><p>'

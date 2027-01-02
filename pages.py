@@ -144,7 +144,19 @@ def mountain():
     return svg(f'<path class="m2" d="M0 138L{up}L320 138Z"/><path class="now" d="M0 138L{"L".join(f"{x(i):.0f} {y(f):.1f}" for i, f in enumerate(g))}L320 138Z"/>')
 
 
-PICTURES = {'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
+def weeks():
+    d = data('30-day-forecast'); w = (d['weeks'] or [None])[0]
+    if not w: return ''
+    top, out = max(w['runs'] + [v for v in w['past'] if v is not None] + [3]), ''
+    for kind, vals, way in (('now', w['runs'], -1), ('neutral', w['past'], 1)):
+        tall = {}
+        for v in sorted(v for v in vals if v is not None):
+            k = round(v / top * 38); tall[k] = tall.get(k, 0) + 1
+            out += f'<circle class="{kind}" cx="{6 + k * 8}" cy="{70 + way * (tall[k] * 8 - 2)}" r="3.4"/>'
+    return svg(out + '<path class="base" d="M0 70H320"/>')
+
+
+PICTURES = {'30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
 
 
 def hub(d):

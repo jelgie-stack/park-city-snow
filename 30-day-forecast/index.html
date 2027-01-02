@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Park City 30-Day Snow Forecast: The Next 4 Weeks</title>
+<meta name="description" content="Park City’s 30-day snow forecast: every run of the long-range model for the next four weeks, next to what past winters got, and how far ahead to trust it.">
+<link rel="canonical" href="https://parkcitypow.com/30-day-forecast/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="What’s the 30-day snow forecast for Park City?">
+<meta property="og:description" content="The next four weeks, next to what past winters got in the same weeks.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the home page and the other data pages: white paper, cold ink, square corners, 2px rules. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#dde1e8;--link:#1f50f5;--focus:#df2321;--run:#1f50f5;--past:#8b929d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#262b33;--link:#86acff;--focus:#ff4a3d;--run:#86acff;--past:#747c88}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul{list-style:none;padding:0;margin:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted);margin:0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--past)}.key .r{background:var(--run)}.key .f{background:none;border:2px solid var(--run)}
+.read{position:sticky;top:0;z-index:1;background:var(--bg);min-height:58px;margin:8px 0 0;padding:6px 0;font-size:15px;line-height:1.4;color:var(--text2)}
+.read b{font:800 21px/1.1 var(--display);color:var(--text);margin-right:8px}
+ol{list-style:none;padding:0;margin:0}
+.weeks{margin-bottom:10px;outline-offset:4px}
+.weeks li{border-top:1px solid var(--line);padding:12px 0 8px}
+.weeks h3{font:800 24px/1 var(--display);margin:0}.weeks small{font:400 15px/1 var(--body);color:var(--muted);margin-left:4px}
+.weeks p{margin:4px 0 2px;font-size:15px;line-height:1.35;color:var(--text2)}.weeks b{font-weight:600;color:var(--text)}.weeks span{display:block;color:var(--muted)}
+.plot svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+:focus-visible{outline:2px solid var(--focus)}
+svg text{font-family:var(--body);font-size:13px;fill:var(--muted)}svg .strong{fill:var(--text);font-weight:600}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:760px;margin-bottom:16px}
+.trust li{border-top:4px solid var(--run);padding-top:8px}.trust h3{font:600 15px/1.25 var(--body);margin:0}
+.trust b{display:block;font:800 42px/1 var(--display);margin:8px 0 2px}.trust span{font-size:14px;line-height:1.3;color:var(--text2);display:block}
+.old{border:2px solid var(--text);padding:10px 12px;margin:16px 0;max-width:64ch}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+.all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
+.noaa{max-width:760px;margin-bottom:14px}.noaa th,.noaa td{text-align:left;white-space:normal}.noaa b{display:block;font-weight:600}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+.nb{white-space:nowrap}
+html:not(.js) .needs-js,html:not(.js) .plot{display:none}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}.trust{gap:20px}.trust b{font-size:64px}
+  .weeks p{display:flex;flex-wrap:wrap;gap:0 10px}.noaa b{display:inline;margin-right:4px}}
+@media (min-width:960px){h1{font-size:84px}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>What’s the <span class="nb">30-day</span> snow forecast for Park City?</h1>
+<!-- now:start (written by nextweeks.py, do not edit) -->
+<p class="lede">Jan 2–8 looks wetter than usual, and Jan 9–15 leans the same way. After that it’s too early to call. Most runs of the model put Jan 2–8 between 0.9″ and 1.8″ of water, or roughly 11″ to 22″ of snow.</p>
+<!-- now:end -->
+
+<section>
+<h2>The next four weeks, next to past winters</h2>
+<p class="sub">One weather model is run 31 times with slightly different starts. When the blue dots bunch together, the runs agree. When they spread out as far as the past winters below them, the forecast tells you little that history doesn’t.</p>
+<ul class="key"><li><i class="r"></i>A model run</li><li><i class="f"></i>A model run, too far ahead to trust</li><li><i></i>A past winter, same week</li></ul>
+<p class="read needs-js" id="read" aria-live="polite"></p>
+<!-- weeks:start (written by nextweeks.py, do not edit) -->
+<ol class="weeks" id="weeks"><li><h3>Week 1 <small>Jan 2–8</small></h3><p><b>Looks wetter than usual</b> <span>29 of 31 model runs are above a typical 0.8″</span></p><div class="plot"></div></li><li><h3>Week 2 <small>Jan 9–15</small></h3><p><b>Leans wetter than usual</b> <span>26 of 31 model runs are above a typical 0.8″</span></p><div class="plot"></div></li><li class="far"><h3>Week 3 <small>Jan 16–22</small></h3><p><b>Too early to call</b> <span>18 of 31 model runs are above a typical 0.6″</span></p><div class="plot"></div></li><li class="far"><h3>Week 4 <small>Jan 23–29</small></h3><p><b>Too early to call</b> <span>20 of 31 model runs are above a typical 0.6″</span></p><div class="plot"></div></li></ol>
+<!-- weeks:end -->
+<p class="note">Amounts are inches of water, from rain or melted snow. An inch of water makes roughly 12″ of snow here, more when it’s cold and less when it’s warm.</p>
+<!-- table:start (written by nextweeks.py, do not edit) -->
+<details class="all"><summary>See the four weeks as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="The four weeks in numbers"><table><thead><tr><th scope="col">Inches of water</th><th scope="col">Model low</th><th scope="col">Model middle</th><th scope="col">Model high</th><th scope="col">Runs above typical</th><th scope="col">Typical week</th><th scope="col">Driest past</th><th scope="col">Wettest past</th></tr></thead><tbody><tr><th scope="row">Jan 2–8</th><td>0.9″</td><td>1.2″</td><td>1.8″</td><td>29 of 31</td><td>0.8″</td><td>0.0″</td><td>4.6″</td></tr><tr><th scope="row">Jan 9–15</th><td>0.5″</td><td>1.4″</td><td>2.2″</td><td>26 of 31</td><td>0.8″</td><td>0.0″</td><td>4.8″</td></tr><tr><th scope="row">Jan 16–22</th><td>0.1″</td><td>0.7″</td><td>1.8″</td><td>18 of 31</td><td>0.6″</td><td>0.0″</td><td>4.1″</td></tr><tr><th scope="row">Jan 23–29</th><td>0.1″</td><td>0.9″</td><td>2.6″</td><td>20 of 31</td><td>0.6″</td><td>0.0″</td><td>3.7″</td></tr></tbody></table></div></details>
+<!-- table:end -->
+</section>
+
+<section>
+<h2>How accurate is a 30-day forecast?</h2>
+<p class="sub">Good for about a week, then it fades fast. NOAA’s rule of thumb for how often a forecast is right:</p>
+<ul class="trust"><li><h3>5 days ahead</h3><b>90%</b><span>of the time</span></li><li><h3>7 days ahead</h3><b>80%</b><span>of the time</span></li><li><h3>10 days or more</h3><b>50%</b><span>of the time</span></li></ul>
+<p class="note">Rain and snow in weeks 3 and 4 are harder still. When NOAA scientists graded the first 10 months of their own weeks 3–4 outlooks, from September 2015 to July 2016, the rain and snow calls were right about as often as a coin toss across the U.S.</p>
+<p class="note">We also checked the week-ahead ranges on this site from November 21 to December 24, 2026. They’re meant to hold 8 times in 10. The snow station landed inside them 15 times out of 34. Those weeks overlap, so it’s a small test, but even when the blue dots agree, leave room for a surprise.</p>
+<p class="note">That’s why there’s no day-by-day forecast here for the whole month. Past the first week or two, a daily forecast is mostly guesswork.</p>
+</section>
+
+<!-- noaa:start (written by nextweeks.py, do not edit) -->
+<section>
+<h2>What does NOAA say?</h2>
+<p class="sub">NOAA’s Climate Prediction Center gives the odds that a period lands in the wettest or warmest third of past years. With no lean, each third has a 33% chance.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="NOAA’s outlooks"><table class="noaa"><thead><tr><th scope="col">Period</th><th scope="col">Rain and snow</th><th scope="col">Temperature</th></tr></thead><tbody><tr><th scope="row">Jan 9–15</th><td><b>Wetter</b> 50–60%</td><td><b>Warmer</b> 40–50%</td></tr><tr><th scope="row">Jan 16–29</th><td><b>Wetter</b> 33–40%</td><td>No lean</td></tr><tr><th scope="row">Jan 2027</th><td>No lean</td><td>No lean</td></tr><tr><th scope="row">Jan–Mar 2027</th><td><b>Wetter</b> 33–40%</td><td><b>Warmer</b> 33–40%</td></tr><tr><th scope="row">Feb–Apr 2027</th><td><b>Wetter</b> 33–40%</td><td>No lean</td></tr></tbody></table></div>
+</section>
+<!-- noaa:end -->
+
+<section>
+<h2>What’s coming next?</h2>
+<p class="note">For the days you can plan around, use the daily forecast.</p>
+<a class="next" href="../">See Park City’s 10-day snow forecast</a>
+</section>
+
+<!-- snow data:start (written by pages.py, do not edit) -->
+<section>
+<h2>More snow data</h2>
+<ul style="list-style:none;padding:0;margin:0 0 14px"><li><a class="next" href="../best-time-to-ski/">When’s the best time to ski Park City?</a></li><li><a class="next" href="../snow-totals/">How much snow has Park City had?</a></li><li><a class="next" href="../snow-data/">See all snow data</a></li></ul>
+</section>
+<!-- snow data:end -->
+
+<footer>
+<!-- updated:start (written by nextweeks.py, do not edit) -->
+<p>Updated Fri Jan 1, 10:32 PM MT.</p>
+<!-- updated:end -->
+<p>Sources: the 31-run GEFS model from the U.S. National Weather Service, through Open-Meteo, for the USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. We raise the model’s amounts by about 10% because it has run low there. Past winters are that station’s precipitation gauge, every winter since 1988–89.</p>
+<p>A typical week is the middle of all the 7-day totals that started within a week of the same date, in every past winter. “Most runs” leaves out the lowest and highest tenth. A week “looks” wetter when at least 80% of runs are above typical and “leans” wetter from 65%. Drier works the same way, and week 2 never gets more than a lean. Weeks 3 and 4 never get a call.</p>
+<p>Accuracy figures: <a href="https://www.nesdis.noaa.gov/about/k-12-education/weather-forecasting/how-reliable-are-weather-forecasts">NOAA on forecast reliability</a> and <a href="https://www.weather.gov/media/sti/climate/STIP/41CDPW/41cdpw-DHarnos.pdf">Harnos and others, NOAA, 2016</a>.</p>
+</footer>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,sel=null,plots=[],top;
+function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function f1(v){return v.toFixed(1)+'″'}
+/* sel is [kind, number]: the same model run or the same past winter, followed through every week */
+function read(){
+  var r=$('read'),b=document.createElement('b');r.textContent='';
+  if(!sel){r.textContent='Touch or hover over a dot to follow that run or that winter through all '+D.weeks.length+' weeks.';return}
+  var v=D.weeks.map(function(w){return w[sel[0]][sel[1]]}),sum=0;v.forEach(function(x){sum+=x||0});
+  b.textContent=sel[0]==='past'?D.winters[sel[1]]:'Model run '+(sel[1]+1);r.append(b);
+  r.append(v.map(function(x){return x==null?'no reading':f1(x)}).join(', then ')+'. That’s '+f1(sum)+' of water over the '+D.weeks.length+' weeks.');
+}
+function choose(s){if(String(s)===String(sel))return;sel=s;read();plots.forEach(function(p){p.paint()})}
+function stack(vals,x,pitch){ // dots pile up where values fall in the same step
+  var tall={},out=[];
+  vals.map(function(v,i){return [v,i]}).filter(function(a){return a[0]!=null}).sort(function(a,b){return a[0]-b[0]}).forEach(function(a){
+    var k=Math.round(x(a[0])/pitch);tall[k]=(tall[k]||0)+1;out.push({i:a[1],x:k*pitch,n:tall[k]})});
+  return out}
+function draw(){
+  var boxes=document.querySelectorAll('#weeks .plot'),W=Math.max(260,boxes[0].clientWidth),pitch=W<600?7:13,r=pitch/2-.6,pad=pitch/2+1;plots=[];
+  var x=function(v){return v/top*(W-2*pad)};
+  D.weeks.forEach(function(w,wi){
+    var A=stack(w.runs,x,pitch),B=stack(w.past,x,pitch),most=function(s){return Math.max.apply(null,s.map(function(d){return d.n}))};
+    var T=20,mid=T+most(A)*pitch+3,H=mid+most(B)*pitch+3+18,far=w.week>D.trust,box=boxes[wi];box.textContent='';
+    var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img','aria-label':'Week '+w.week+': model runs from '+f1(Math.min.apply(null,w.runs))+' to '+f1(Math.max.apply(null,w.runs))+' of water above the line, past winters below it. The table has the numbers.'});
+    for(var q=0;q<=top;q++){S(v,'line',{x1:pad+x(q),x2:pad+x(q),y1:T,y2:H-16,stroke:'var(--line)'});
+      S(v,'text',{x:q===0?0:q===top?W:pad+x(q),y:H-2,'text-anchor':q===0?'start':q===top?'end':'middle'},q===0?'0″':q+'″'+(q===top?' water':''))}
+    S(v,'line',{x1:0,x2:W,y1:mid,y2:mid,stroke:'var(--text)'});
+    var tx=pad+x(w.typical);S(v,'line',{x1:tx,x2:tx,y1:T-4,y2:H-16,stroke:'var(--text)','stroke-width':1.5,'stroke-dasharray':'5 4'});
+    S(v,'text',{x:Math.max(0,tx-4),y:12,'class':'strong'},'Typical '+f1(w.typical));
+    var g=S(v,'g',{}),all=[];
+    A.forEach(function(d){all.push({k:'runs',i:d.i,x:pad+d.x,y:mid-3-(d.n-.5)*pitch})});
+    B.forEach(function(d){all.push({k:'past',i:d.i,x:pad+d.x,y:mid+3+(d.n-.5)*pitch})});
+    function paint(){g.textContent='';var on=null;
+      all.forEach(function(d){var me=sel&&sel[0]===d.k&&sel[1]===d.i;if(me){on=d;return}
+        var run=d.k==='runs',a={cx:d.x,cy:d.y,r:run&&far?r-.7:r,fill:run?(far?'var(--bg)':'var(--run)'):'var(--past)',opacity:sel?.35:1};
+        if(run&&far){a.stroke='var(--run)';a['stroke-width']=1.5}S(g,'circle',a)});
+      if(on){S(g,'circle',{cx:on.x,cy:on.y,r:r+2.5,fill:on.k==='runs'?'var(--run)':'var(--text)',stroke:'var(--bg)','stroke-width':2});
+        var val=w[on.k][on.i],right=on.x>W-60;S(g,'text',{x:on.x+(right?-1:1)*(r+7),y:on.y+5,'text-anchor':right?'end':'start','class':'strong',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'},f1(val))}}
+    paint();plots.push({paint:paint});
+    function at(e){var b=v.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width,py=(e.clientY-b.top)*H/b.height,best=null,m=1e9;
+      all.forEach(function(d){var q=(d.x-px)*(d.x-px)+(d.y-py)*(d.y-py);if(q<m){m=q;best=d}});
+      if(m<1600)choose([best.k,best.i]);else if(e.pointerType==='mouse'||e.type==='pointerdown')choose(null)}
+    v.addEventListener('pointermove',at);v.addEventListener('pointerdown',at);
+    v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')choose(null)});
+  });
+}
+fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  var box=$('weeks');if(!box||!d.weeks.length)throw 0;
+  D=d;top=Math.max(3,Math.ceil(Math.max.apply(null,[].concat.apply([],d.weeks.map(function(w){return w.runs.concat(w.past)})))));
+  box.tabIndex=0;box.setAttribute('aria-label','The next weeks. Use the left and right arrow keys to follow each past winter, and up or down to switch to the model runs.');
+  box.addEventListener('keydown',function(e){var k=e.key,n=D.winters.length;if(k==='Escape')return choose(null);
+    if(!/^Arrow/.test(k))return;e.preventDefault();
+    if(k==='ArrowUp'||k==='ArrowDown')return choose(sel&&sel[0]==='past'?['runs',0]:['past',n-1]);
+    if(!sel)return choose(['past',k==='ArrowRight'?0:n-1]);
+    var len=sel[0]==='past'?n:D.weeks[0].runs.length;choose([sel[0],(sel[1]+(k==='ArrowRight'?1:-1)+len)%len])});
+  read();var w=0;function all(){var c=document.querySelector('#weeks .plot').clientWidth;if(!c||w===c)return;w=c;draw()}
+  all();if(window.ResizeObserver)new ResizeObserver(all).observe(box);else addEventListener('resize',all);
+}).catch(function(){$('read').hidden=true;var t=document.querySelector('.all');if(t)t.open=true});
+})();
+</script>
+<script src="../count.js" defer></script>
+</body>
+</html>
