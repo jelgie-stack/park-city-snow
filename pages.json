@@ -67,6 +67,14 @@
       "related": ["park-city-traffic", "best-time-to-ski", "30-day-forecast"]
     },
     {
+      "slug": "park-city-vs-salt-lake-city-weather",
+      "topic": "Plan your trip",
+      "label": "Temperatures",
+      "title": "How much colder is Park City than Salt Lake City?",
+      "about": "Highs and lows by month, and every winter day since 1992 when the mountain was warmer than the city.",
+      "related": ["best-time-to-ski", "slc-flight-delays", "snow-melt"]
+    },
+    {
       "slug": "snow-melt",
       "topic": "Plan your trip",
       "label": "Snow melt",

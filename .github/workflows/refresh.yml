@@ -114,6 +114,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python snowmelt.py
+      - name: Update the temperature page
+        if: steps.fresh.outputs.skip != 'true'
+        # Downloads nothing until a new winter is over. If it fails, the page keeps its last numbers.
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python temps.py
       - name: Link the data pages
         if: steps.fresh.outputs.skip != 'true'
         # Nice to have: if it fails, the links and the small charts stay as they were.
@@ -130,7 +136,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json share.png model_log.json index.html sitemap.xml robots.txt el-nino/data.json el-nino/index.html snow-totals/data.json snow-totals/index.html best-time-to-ski/data.json best-time-to-ski/index.html snow-data/index.html deer-valley/data.json deer-valley/index.html 30-day-forecast/data.json 30-day-forecast/history.json 30-day-forecast/index.html snow-melt/data.json snow-melt/index.html utah-snowpack
+          git add data.json share.png model_log.json index.html sitemap.xml robots.txt el-nino/data.json el-nino/index.html snow-totals/data.json snow-totals/index.html best-time-to-ski/data.json best-time-to-ski/index.html snow-data/index.html deer-valley/data.json deer-valley/index.html 30-day-forecast/data.json 30-day-forecast/history.json 30-day-forecast/index.html snow-melt/data.json snow-melt/index.html park-city-vs-salt-lake-city-weather/data.json park-city-vs-salt-lake-city-weather/index.html utah-snowpack
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Refresh forecast data"
           # main may have moved while we built (e.g. a page change): rebase, then push.
