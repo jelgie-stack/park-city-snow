@@ -1,7 +1,7 @@
 """Link the data pages together, from the one list in pages.json. Run after elnino.py and snowtotals.py:  python pages.py
 
 Writes the part between the "snow data" comments in three kinds of place:
-  index.html             the Past winters group: this winter's chart, its featured pages, up to four, and a link to the index
+  index.html             the Past winters group: this winter's chart, its featured pages, up to five, and a link to the index
                          (the "trip" comments hold the Plan your trip group, made the same way)
   snow-data/index.html   every page, by topic, each with a small picture of its chart
   <page>/index.html      links to the page's related pages and to the index
@@ -21,7 +21,7 @@ TIP_URL = 'https://ko-fi.com/parkcitypow'   # empty takes the tip jar off every 
 TRIP_START, TRIP_END = '<!-- trip:start (written by pages.py, do not edit) -->', '<!-- trip:end -->'
 TRIP, PAST = 'Plan your trip', 'Past winters'   # the topics with a group on the home page
 HUB, HUB_NAME = 'snow-data', 'Park City snow data'
-MOST_FEATURED, MOST_RELATED = 4, 3
+MOST_FEATURED, MOST_RELATED = 5, 3
 DAYS = 288                     # the winter curves run from Oct 1 to mid-July
 STEP = 5                       # a point every 5 days is plenty for the home page's chart
 MONTHS = [('Oct', 0), ('Dec', 61), ('Feb', 123), ('Apr', 182), ('Jun', 243)]
