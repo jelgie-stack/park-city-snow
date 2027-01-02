@@ -53,12 +53,7 @@ def text(d):
     weeks = [w for w in (d.get('longrange') or {}).get('weeks') or [] if w.get('says')]
     if weeks:
         out.append('<h2>Next 4 weeks</h2><ul>' + ''.join(f'<li>{esc(w["label"])} {esc(w["says"])}</li>' for w in weeks) + '</ul><p><a href="30-day-forecast/">Park City’s 30-day snow forecast</a></p>')
-    m = d.get('accuracy')
-    if m:
-        out.append('<h2>Which forecast model has been most accurate?</h2><p>'
-                   + (f'{esc(m["leader"])} has been closest so far this season.' if m.get('leader') else 'It is too close to call so far this season.')
-                   + f' Average miss per day over {m["days"]} days, from forecasts made 1–3 days ahead: '
-                   + ', '.join(f'{esc(k)} {v:.1f}″' for k, v in zip(m['models'], m['avg'])) + '.</p>')
+    out.append('<p><a href="snow-forecast-models/">Which snow forecast model is most accurate for Park City?</a></p>')
     out.append(f'<p><a href="{HUB}/">{HUB_NAME}</a></p>')
     return '<section id="plain">\n' + '\n'.join(out) + '\n</section>'
 

@@ -40,7 +40,7 @@
       "label": "Next 4 weeks",
       "title": "What’s the 30-day snow forecast for Park City?",
       "about": "Every run of the forecast model for the next four weeks, next to what past winters got in the same weeks.",
-      "related": ["best-time-to-ski", "snow-totals"]
+      "related": ["best-time-to-ski", "snow-totals", "snow-forecast-models"]
     },
     {
       "slug": "deer-valley",
@@ -73,6 +73,14 @@
       "title": "When does the snow melt in Park City?",
       "about": "Each line is one spring, from the day the snow was gone down low to the day it was gone up high.",
       "related": ["best-time-to-ski", "snow-totals", "utah-snowpack"]
+    },
+    {
+      "slug": "snow-forecast-models",
+      "topic": "Forecast accuracy",
+      "label": "Compare models",
+      "title": "Which snow forecast model is most accurate for Park City?",
+      "about": "Four forecast models side by side for the next 10 days, and how far off each has been this season.",
+      "related": ["30-day-forecast", "snow-totals"]
     }
   ]
 }

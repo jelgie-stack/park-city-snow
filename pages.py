@@ -207,7 +207,19 @@ def planes():
     return svg(f'<g style="fill:var(--link)">{out}</g>')
 
 
-PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt, 'slc-flight-delays': planes}
+def models():
+    with open(os.path.join(ROOT, 'data.json'), encoding='utf-8') as f: days = json.load(f)['forecast']['summit']['days']
+    rows = [[d['by_model'].get(m) or 0 for d in days] for m in days[0]['by_model']]
+    top, w, h, out = max([v for r in rows for v in r] + [1]), 320 / len(days), 138 / max(1, len(rows)), ''
+    for i, r in enumerate(rows):
+        for k, v in enumerate(r):
+            t = v / top * (h - 8)
+            out += f'<rect class="{"now" if v == max(r) else ""}" style="{"" if v == max(r) else "fill:var(--link);opacity:.35"}" x="{k * w:.1f}" y="{(i + 1) * h - t:.1f}" width="{w - 3:.1f}" height="{t:.1f}"/>'
+        out += f'<path class="base" d="M0 {(i + 1) * h:.1f}H320"/>'
+    return svg(out)
+
+
+PICTURES = {'snow-forecast-models': models, 'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt, 'slc-flight-delays': planes}
 
 
 def hub(d):
