@@ -70,6 +70,10 @@ th:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
 tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
 footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
 footer p{max-width:74ch;margin:0 0 10px}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;padding:2px 0 16px;border-bottom:1px solid var(--line)}
+.tipjar h2{font-size:22px;line-height:1.05;margin:0;color:var(--text)}.tipjar p{margin:4px 0 0;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--text);color:var(--text);font:800 18px/1 var(--display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--text);color:var(--bg)}
 html:not(.js) .needs-js{display:none}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}.tally{grid-template-columns:repeat(3,1fr);gap:20px}h2{font-size:34px}}
 @media (min-width:960px){h1{font-size:84px}}
@@ -127,6 +131,12 @@ html:not(.js) .needs-js{display:none}
 <!-- snow data:end -->
 
 <footer>
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
 <p>Snowpack: USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. It’s one government station, so it isn’t a resort’s snow report. El Niño: NOAA’s Relative Oceanic Niño Index for December to February. We count 0.5 and up as El Niño, −0.5 and down as La Niña, and 1.5 and up as strong. This winter’s dot uses the latest three months NOAA has posted.</p>
 <p>“Typical” is the middle winter of them all. With so few winters, small differences between the groups may be chance.</p>
 </footer>

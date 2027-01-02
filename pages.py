@@ -4,15 +4,19 @@ Writes the part between the "snow data" comments in three kinds of place:
   index.html             the Park City snow data group: up to four featured pages
   snow-data/index.html   every page, by topic, each with a small picture of its chart
   <page>/index.html      links to the page's related pages and to the index
+It also writes the tip jar into the footer of all of them, between the "tip jar" comments.
 prerender.py reads the same list for sitemap.xml.
 
-To add a page: add it to pages.json and put the two comments (START, END) in its index.html. To give it a picture on
+To add a page: add it to pages.json and put both pairs of comments (START, END and TIP_START, TIP_END) in its index.html,
+the tip jar pair inside <footer>, with the .tipjar and .tiplink styles from another data page. To give it a picture on
 the index, add a function to PICTURES.
 """
 import html, json, os, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 START, END = '<!-- snow data:start (written by pages.py, do not edit) -->', '<!-- snow data:end -->'
+TIP_START, TIP_END = '<!-- tip jar:start (written by pages.py, do not edit) -->', '<!-- tip jar:end -->'
+TIP_URL = 'https://ko-fi.com/parkcitypow'   # empty takes the tip jar off every page
 HUB, HUB_NAME = 'snow-data', 'Park City snow data'
 MOST_FEATURED, MOST_RELATED = 4, 3
 DAYS = 288                     # the winter curves run from Oct 1 to mid-July
@@ -141,14 +145,25 @@ def related(d, p):
             f'<li><a class="next" href="../{HUB}/">See all snow data</a></li></ul>\n</section>')
 
 
+def tipjar():
+    if not TIP_URL: return ''
+    return ('<div class="tipjar">\n'
+            '<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>\n'
+            f'<a class="tiplink" id="tipLink" href="{esc(TIP_URL)}" target="_blank" rel="noopener">Leave a tip</a>\n</div>')
+
+
+def fill(name, t, start, end, block):
+    if t.count(start) != 1 or t.count(end) != 1 or t.index(start) > t.index(end): sys.exit(f'{name} needs the two comments {start} and {end}; nothing written')
+    return t[:t.index(start)] + start + '\n' + block + '\n' + t[t.index(end):]
+
+
 def main():
     d = load()
     blocks = [('index.html', home(d)), (HUB + '/index.html', hub(d))] + [(p['slug'] + '/index.html', related(d, p)) for p in d['pages']]
     done = []
     for name, block in blocks:       # build everything first, so an error leaves every file as it was
         with open(os.path.join(ROOT, name), encoding='utf-8') as f: t = f.read()
-        if t.count(START) != 1 or t.count(END) != 1 or t.index(START) > t.index(END): sys.exit(f'{name} needs the two snow data comments; nothing written')
-        done.append((name, t[:t.index(START)] + START + '\n' + block + '\n' + t[t.index(END):]))
+        done.append((name, fill(name, fill(name, t, START, END, block), TIP_START, TIP_END, tipjar())))
     for name, t in done:
         path = os.path.join(ROOT, name)
         with open(path + '.tmp', 'w', encoding='utf-8') as f: f.write(t)

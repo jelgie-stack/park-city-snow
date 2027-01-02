@@ -266,7 +266,7 @@ h3.h3:first-child{margin-top:4px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .retry{margin-top:14px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.footer{font-size:13px;color:var(--muted);text-align:center;margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}
+.sources{font-size:13px;color:var(--muted);text-align:center;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}
 .offline{margin:10px 0 0;padding:10px 13px;border-radius:12px;background:var(--warm-soft);color:var(--text);font-size:14px}
 .offline b{color:var(--warm)}
 
@@ -390,10 +390,10 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 #plain h1{font-size:34px}#plain h2{margin:24px 0 8px}#plain table{border-collapse:collapse;width:100%;max-width:640px}
 #plain caption{text-align:left;font-size:14px;color:var(--muted);padding-bottom:6px}#plain th,#plain td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
 /* tip jar */
-.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:28px;padding:16px 0;border-top:1px solid var(--line)}
-.tipjar[hidden]{display:none}
-.tipjar h2{margin:0}.tipjar p{margin:4px 0 0;font-size:14px;color:var(--text2)}
-.tipjar .share{flex:none;text-decoration:none}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tipjar h2{margin:0;font:800 19px/1.05 var(--font-display)}.tipjar p{margin:4px 0 0;font-size:14px;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink-rule);color:var(--text);font:800 17px/1 var(--font-display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--paper2)}
 /* model accuracy */
 .vhide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #score:not(:empty){margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
@@ -557,7 +557,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 .retry{background:var(--accent);color:var(--on-accent);border:0;font-size:18px}
 .retry:hover{background:var(--accent-deep)}
 .tip{background:var(--ink-rule);color:var(--bg)}
-.footer{border-top:2px solid var(--ink-rule);padding-top:12px;margin-top:28px}
+.footer{border-top:2px solid var(--ink-rule);margin-top:28px}
+.js #loading:not([hidden])~.footer{display:none}   /* so it does not jump when the forecast arrives */
 /* add to home screen: phones only, never over the first look at the forecast */
 .a2hs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 4px calc(12px + env(safe-area-inset-bottom)) 12px;background:var(--bg);border-top:2px solid var(--ink-rule)}
 .a2hs img{flex:none;width:48px;height:48px}
@@ -857,13 +858,17 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
         </div>
       </section>
     </div>
-    <section class="tipjar" id="tipjar" aria-labelledby="tipH" hidden>
-      <div><h2 class="h3" id="tipH">Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
-      <a class="share" id="tipLink" target="_blank" rel="noopener">Leave a tip</a>
-    </section>
-    <p class="footer"><span>Forecasts: Open-Meteo ensembles</span><span>Snow map: National Weather Service</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
-    <button type="button" class="a2hs-link" id="a2hsLink" hidden>Add to home screen</button>
   </div>
+  <footer class="footer">
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
+    <p class="sources"><span>Forecasts: Open-Meteo ensembles</span><span>Snow map: National Weather Service</span><span>Snowpack: NRCS SNOTEL</span><span>Outlooks: NOAA CPC</span></p>
+    <button type="button" class="a2hs-link" id="a2hsLink" hidden>Add to home screen</button>
+  </footer>
 </main>
 <section class="a2hs" id="a2hs" aria-label="Add to home screen" hidden>
   <img src="icons/icon-192.png?v=3" width="48" height="48" alt="">
@@ -876,8 +881,6 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 <script>
 (function(){
 'use strict';
-// The tip page's address, such as https://ko-fi.com/name. Nothing shows while this is empty.
-var TIP_URL='https://ko-fi.com/parkcitypow';
 // Google Analytics measurement ID (public). Empty turns it off.
 var GA_ID='G-4XWETPEXDQ';
 var D=null, site='summit', metric='swe', zoom='sofar';
@@ -1725,7 +1728,7 @@ function renderGround(){
   var c=sv('svg',{class:'chev',viewBox:'0 0 18 18','aria-hidden':'true'});c.appendChild(sv('path',{d:'M4 7l5 5 5-5'}));b.appendChild(c);
 }
 $('ground').addEventListener('click',function(){goTo('season','snow_on_ground')});
-if(TIP_URL){$('tipLink').href=TIP_URL;$('tipjar').hidden=false;$('tipLink').addEventListener('click',function(){track('tip_click')})}
+if($('tipLink'))$('tipLink').addEventListener('click',function(){track('tip_click')});
 $('extLink').addEventListener('click',function(){
   goTo('days','days_11_15');
   var x=[].filter.call(document.querySelectorAll('.days .xsep,.dcols .xsep'),function(n){return n.offsetParent})[0];if(!x)return;

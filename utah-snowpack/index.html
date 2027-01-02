@@ -94,6 +94,10 @@ th:first-child{text-align:left;padding-left:0}
 tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}.this td{font-weight:600}
 footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
 footer p{max-width:74ch;margin:0 0 10px}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;padding:2px 0 16px;border-bottom:1px solid var(--line)}
+.tipjar h2{font-size:22px;line-height:1.05;margin:0;color:var(--text)}.tipjar p{margin:4px 0 0;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--text);color:var(--text);font:800 18px/1 var(--display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--text);color:var(--bg)}
 html:not(.js) .needs-js{display:none}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}.two{grid-template-columns:1fr 1fr;gap:40px}
   .bars li{grid-template-columns:minmax(0,15em) 1fr 3em 3.2em}}
@@ -161,6 +165,12 @@ html:not(.js) .needs-js{display:none}
 <!-- snow data:end -->
 
 <footer>
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
 <p>Source: the USDA NRCS SNOTEL network, automatic stations that weigh the snow in Utah’s mountains. Readings are from the start of each day and can be revised. They show the mountains, not the valleys.</p>
 <p>The state and region figures are the USDA’s own averages across their stations. The network has grown from 59 stations in 1980–81 to about 114 now, so the oldest winters aren’t an exact match for recent ones. “Normal” is the USDA’s own middle value for the date, from the winters of 1991–2020. Two small regions, the Raft River and Deep Creek mountains, are left out of the list because their records are short. Park City is the station at Thaynes Canyon, 9,260 ft, with records since 1988–89.</p>
 </footer>

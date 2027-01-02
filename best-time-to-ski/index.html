@@ -83,6 +83,10 @@ tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:1
 .trips{max-width:860px}.trips th small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
 footer p{max-width:74ch;margin:0 0 10px}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;padding:2px 0 16px;border-bottom:1px solid var(--line)}
+.tipjar h2{font-size:22px;line-height:1.05;margin:0;color:var(--text)}.tipjar p{margin:4px 0 0;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--text);color:var(--text);font:800 18px/1 var(--display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--text);color:var(--bg)}
 html:not(.js) .needs-js{display:none}
 @media (max-width:359px){.picks button{font-size:15px}.picks small{font-size:12px}.read{min-height:138px}}
 @media (max-width:599px){.trips{font-size:14px}.trips td,.trips th{padding-left:9px}.trips th:first-child{padding-left:0;white-space:normal;min-width:86px}.trips thead th{font-size:12px;white-space:normal;vertical-align:bottom}}
@@ -138,6 +142,12 @@ html:not(.js) .needs-js{display:none}
 <!-- snow data:end -->
 
 <footer>
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
 <p>Snow and temperature: the USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. This is one government station. It isn’t a resort’s snow report. Depth has been measured there since 1997–98 and temperature since 2003–04. Expect less snow and warmer days lower on the mountain.</p>
 <p>A powder day here is one when the snow got at least 6″ deeper and held more water. New snow settles as it falls, so more may have come down. “Typical” is the middle of all the past winters.</p>
 <p>Traffic: the Utah Department of Transportation’s counter on SR-224, the main road into Park City, over nine winters from 2015–16. The two pandemic winters are left out. It counts both directions and everyone on the road, including locals and commuters. It can’t tell you how long the lift lines are.</p>

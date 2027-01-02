@@ -57,6 +57,10 @@ circle{stroke:var(--bg);stroke-width:1.5}.nino{fill:var(--nino)}.nina{fill:var(-
 .next{display:inline-block;padding:10px 0;font-weight:600}
 footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
 footer p{max-width:74ch;margin:0}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;padding:2px 0 16px;border-bottom:1px solid rgba(128,134,144,.35)}
+.tipjar h2{font-size:22px;line-height:1.05;margin:0;color:var(--text)}.tipjar p{margin:4px 0 0;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--text);color:var(--text);font:800 18px/1 var(--display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--text);color:var(--bg)}
 @media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}.pages{grid-template-columns:1fr 1fr;gap:40px 32px}.pages h3{font-size:28px}}
 @media (min-width:960px){h1{font-size:84px}.pages{column-gap:48px}}
 </style>
@@ -88,6 +92,12 @@ footer p{max-width:74ch;margin:0}
 </section>
 
 <footer>
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
 <p>Snowpack: USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. El Niño: NOAA. Each page lists its own sources.</p>
 </footer>
 </main>

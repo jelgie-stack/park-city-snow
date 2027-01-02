@@ -1,4 +1,4 @@
-/* Visit counts for the data pages: page views, and clicks to the forecast and to other data pages.
+/* Visit counts for the data pages: page views, and clicks to the forecast, to other data pages and to the tip page.
    Same Google Analytics settings as the home page (see index.html), on the real site only. */
 (function(){
 if(location.hostname==='parkcitypow.com'){
@@ -8,6 +8,7 @@ if(location.hostname==='parkcitypow.com'){
   gtag('js',new Date());gtag('config','G-4XWETPEXDQ',{allow_google_signals:false,allow_ad_personalization_signals:false});
   addEventListener('load',function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-4XWETPEXDQ';document.head.appendChild(s)});
   document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('#tipLink')){gtag('event','tip_click');return}
     var a=e.target.closest&&e.target.closest('a[href^="../"]');if(!a)return;
     var to=a.getAttribute('href').replace(/^\.\.\/|\/$/g,'');
     if(to)gtag('event','data_link_click',{target:to,place:/\/snow-data\//.test(location.pathname)?'index':'data_page'});
