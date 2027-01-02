@@ -125,6 +125,16 @@ def columns():
     return svg(out + '<path class="base" d="M0 139H320"/>')
 
 
+def calendar():
+    d = data('best-time-to-ski'); rows = d['winters']; n = len(d['weeks']); w, h = 320 / n, 138 / len(rows); out = ''
+    for i, p in enumerate(rows):
+        for k in range(n):
+            v = p['depth'][k * 7 + 3] or 0
+            out += f'<rect opacity="{.1 + .9 * min(1, v / 90):.2f}" x="{k * w:.1f}" y="{i * h:.1f}" width="{w:.1f}" height="{h - .6:.1f}"/>'
+    a, b = d['window']
+    return svg(f'<g style="fill:var(--link)">{out}</g><rect x="{a * w:.1f}" y="1" width="{(b - a + 1) * w:.1f}" height="137" style="fill:none;stroke:var(--text);stroke-width:2.5"/>')
+
+
 def mountain():
     d = data('deer-valley'); g, s = d['ground'], [sum(p['snow']) for p in d['stops']]
     x = lambda i: i / (len(g) - 1) * 320
@@ -134,7 +144,7 @@ def mountain():
     return svg(f'<path class="m2" d="M0 138L{up}L320 138Z"/><path class="now" d="M0 138L{"L".join(f"{x(i):.0f} {y(f):.1f}" for i, f in enumerate(g))}L320 138Z"/>')
 
 
-PICTURES = {'el-nino': dots, 'snow-totals': columns, 'deer-valley': mountain}
+PICTURES = {'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain}
 
 
 def hub(d):
