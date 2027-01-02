@@ -1,7 +1,8 @@
 """Link the data pages together, from the one list in pages.json. Run after elnino.py and snowtotals.py:  python pages.py
 
 Writes the part between the "snow data" comments in three kinds of place:
-  index.html             the Park City snow data group: up to four featured pages
+  index.html             the Past winters group: its featured pages, up to four, and a link to the index
+                         (the "trip" comments hold the Plan your trip group, made the same way)
   snow-data/index.html   every page, by topic, each with a small picture of its chart
   <page>/index.html      links to the page's related pages and to the index
 It also writes the tip jar into the footer of all of them, between the "tip jar" comments.
@@ -17,6 +18,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 START, END = '<!-- snow data:start (written by pages.py, do not edit) -->', '<!-- snow data:end -->'
 TIP_START, TIP_END = '<!-- tip jar:start (written by pages.py, do not edit) -->', '<!-- tip jar:end -->'
 TIP_URL = 'https://ko-fi.com/parkcitypow'   # empty takes the tip jar off every page
+TRIP_START, TRIP_END = '<!-- trip:start (written by pages.py, do not edit) -->', '<!-- trip:end -->'
+TRIP, PAST = 'Plan your trip', 'Past winters'   # the topics with a group on the home page
 HUB, HUB_NAME = 'snow-data', 'Park City snow data'
 MOST_FEATURED, MOST_RELATED = 4, 3
 DAYS = 288                     # the winter curves run from Oct 1 to mid-July
@@ -30,7 +33,11 @@ def load():
     slugs = [p['slug'] for p in d['pages']]
     bad = []
     if len(set(slugs)) < len(slugs): bad.append('a slug is listed twice')
-    if len(d['featured']) > MOST_FEATURED: bad.append(f'more than {MOST_FEATURED} featured pages')
+    topic = {p['slug']: p['topic'] for p in d['pages']}
+    for g in (TRIP, PAST):
+        n = sum(topic.get(s) == g for s in d['featured'])
+        if not 0 < n <= MOST_FEATURED: bad.append(f'{g}: {n} featured pages, should be 1 to {MOST_FEATURED}')
+    bad += [f'featured page {s} is in a topic the home page does not show' for s in d['featured'] if s in topic and topic[s] not in (TRIP, PAST)]
     bad += [f'featured page {s} is not in the list' for s in d['featured'] if s not in slugs]
     for p in d['pages']:
         if p['topic'] not in d['topics']: bad.append(f'{p["slug"]}: unknown topic {p["topic"]}')
@@ -51,12 +58,15 @@ def data(slug):
 
 
 # ---------- the home page ----------
-def home(d):
-    by = {p['slug']: p for p in d['pages']}
-    row = lambda href, top, text, cls='': (f'<div class="card"><a class="sdrow{cls}" href="{href}/"><span>{top}<span class="acc-t">{esc(text)}</span></span>{CHEV}</a></div>')
-    links = ''.join(row(s, f'<span class="acc-k">{esc(by[s]["label"])}</span>', by[s]['title']) for s in d['featured'])
-    return (f'<div class="ghead">\n<h2 id="gData">{HUB_NAME} <small>Charts of every winter on record</small></h2>\n</div>\n'
-            f'<div class="stack sdata" id="sec-data">\n<div class="sdlinks">{links}{row(HUB, "", "See all snow data", " all")}</div>\n</div>')
+def home(d, topic, sec, about, hub=False):
+    def row(href, top, text, cls='', hook=''):
+        return f'<div class="card"><a class="sdrow{cls}" href="{href}/"><span>{top}<span class="acc-t"{hook}>{esc(text)}</span></span>{CHEV}</a></div>'
+    # the page swaps the 30-day row's question for the latest outlook (renderLong in index.html)
+    links = ''.join(row(p['slug'], f'<span class="acc-k">{esc(p["label"])}</span>', p['title'], hook=' id="lh"' if p['slug'] == '30-day-forecast' else '')
+                    for s in d['featured'] for p in d['pages'] if p['slug'] == s and p['topic'] == topic)
+    if hub: links += row(HUB, '', 'See all snow data', ' all')
+    return (f'<section id="sec-{sec}" aria-labelledby="g-{sec}">\n<div class="ghead">\n<h2 id="g-{sec}" tabindex="-1">{esc(topic)} <small>{esc(about)}</small></h2>\n</div>\n'
+            f'<div class="stack sdata"><div class="sdlinks">{links}</div></div>\n</section>')
 
 
 # ---------- small pictures for the index, drawn from each page's own data ----------
@@ -159,11 +169,14 @@ def fill(name, t, start, end, block):
 
 def main():
     d = load()
-    blocks = [('index.html', home(d)), (HUB + '/index.html', hub(d))] + [(p['slug'] + '/index.html', related(d, p)) for p in d['pages']]
+    blocks = [('index.html', [(TRIP_START, TRIP_END, home(d, TRIP, 'plan', 'When to come and where the snow is')),
+                              (START, END, home(d, PAST, 'past', 'Charts of every winter on record', hub=True))]),
+              (HUB + '/index.html', [(START, END, hub(d))])] + [(p['slug'] + '/index.html', [(START, END, related(d, p))]) for p in d['pages']]
     done = []
-    for name, block in blocks:       # build everything first, so an error leaves every file as it was
+    for name, parts in blocks:       # build everything first, so an error leaves every file as it was
         with open(os.path.join(ROOT, name), encoding='utf-8') as f: t = f.read()
-        done.append((name, fill(name, fill(name, t, START, END, block), TIP_START, TIP_END, tipjar())))
+        for start, end, block in parts + [(TIP_START, TIP_END, tipjar())]: t = fill(name, t, start, end, block)
+        done.append((name, t))
     for name, t in done:
         path = os.path.join(ROOT, name)
         with open(path + '.tmp', 'w', encoding='utf-8') as f: f.write(t)

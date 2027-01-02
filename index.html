@@ -505,8 +505,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 .chart .k{fill:var(--text2)}
 
 /* snow data: this winter against the others, then links to the data pages (pages.py writes the group) */
-.wkrow{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.wkrow b{flex:0 0 7em}
-.wkmore{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--accent-ink)}
+#sec-plan,#sec-past{display:flow-root} /* keeps the space above the heading when the nav jumps here */
 .sdrow{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:10px;align-items:center;min-height:64px;padding:11px 4px 11px 0;color:var(--text);text-decoration:none}
 .sdrow:hover{background:var(--paper2)}.sdrow .chev{transform:rotate(-90deg)}
 .sdrow .acc-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
@@ -628,9 +627,9 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
     <a href="#sec-map" data-sec="map"><span>Snow</span> <span>map</span></a>
     <a href="#sec-days" data-sec="days"><span>Day</span> <span>by day</span></a>
     <a href="#sec-storm" data-sec="storm"><span>Storm</span> <span>timing</span></a>
-    <a href="#sec-season" data-sec="season"><span>Season</span> <span>snowpack</span></a>
-    <a href="#sec-long" data-sec="long"><span>Next</span> <span>4 weeks</span></a>
-    <a href="#sec-models" data-sec="models"><span>Compare</span> <span>models</span></a>
+    <a href="#sec-plan" data-sec="plan"><span>Plan</span> <span>your trip</span></a>
+    <a href="#sec-season" data-sec="season"><span>This</span> <span>season</span></a>
+    <a href="#sec-past" data-sec="past"><span>Past</span> <span>winters</span></a>
   </nav>
 </header>
 
@@ -744,14 +743,24 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
       </section>
     </div>
 
-    <!-- SCAN: bigger picture group -->
+    <!-- SCAN: pages for planning a trip -->
+    <!-- trip:start (written by pages.py, do not edit) -->
+<section id="sec-plan" aria-labelledby="g-plan">
+<div class="ghead">
+<h2 id="g-plan" tabindex="-1">Plan your trip <small>When to come and where the snow is</small></h2>
+</div>
+<div class="stack sdata"><div class="sdlinks"><div class="card"><a class="sdrow" href="30-day-forecast/"><span><span class="acc-k">Next 4 weeks</span><span class="acc-t" id="lh">What’s the 30-day snow forecast for Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="best-time-to-ski/"><span><span class="acc-k">Best time to ski</span><span class="acc-t">When’s the best time to ski Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="deer-valley/"><span><span class="acc-k">Deer Valley</span><span class="acc-t">How much snow is Deer Valley getting?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div></div></div>
+</section>
+<!-- trip:end -->
+
+    <!-- SCAN: this season -->
     <div class="ghead">
-      <h2 id="g2">Big picture <small id="g2sub">Thaynes Canyon, same for Summit and Town</small></h2>
+      <h2 id="g2">This season <small id="g2sub">Thaynes Canyon, same for Summit and Town</small></h2>
     </div>
     <div class="stack">
       <section class="card acc" id="sec-season">
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-season">
-          <span><span class="acc-k" id="seEyebrow">Season snowpack</span><span class="acc-t" id="seh"></span></span>
+          <span><span class="acc-k" id="seEyebrow">This winter</span><span class="acc-t" id="seh"></span></span>
           <span class="acc-viz" id="vz-season" aria-hidden="true"></span>
           <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
         </button></h2>
@@ -796,28 +805,16 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
           <p class="note xp" id="seNote"></p>
         </div>
       </section>
-
-      <section class="card acc" id="sec-long">
-        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-long">
-          <span><span class="acc-k">Next 4 weeks &amp; beyond</span><span class="acc-t" id="lh"></span></span>
-          <span class="acc-viz" id="vz-long" aria-hidden="true"></span>
-          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
-        </button></h2>
-        <div class="acc-body" id="b-long" hidden>
-          <div id="weeks"></div>
-          <a class="wkmore" href="30-day-forecast/">See the 30-day snow forecast</a>
-        </div>
-      </section>
     </div>
 
-    <!-- SCAN: the data pages -->
+    <!-- SCAN: past winters, and the data pages -->
     <!-- snow data:start (written by pages.py, do not edit) -->
+<section id="sec-past" aria-labelledby="g-past">
 <div class="ghead">
-<h2 id="gData">Park City snow data <small>Charts of every winter on record</small></h2>
+<h2 id="g-past" tabindex="-1">Past winters <small>Charts of every winter on record</small></h2>
 </div>
-<div class="stack sdata" id="sec-data">
-<div class="sdlinks"><div class="card"><a class="sdrow" href="utah-snowpack/"><span><span class="acc-k">Utah snowpack</span><span class="acc-t">How does Utah’s snowpack compare with past winters?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="snow-totals/"><span><span class="acc-k">Snow totals</span><span class="acc-t">How much snow has Park City had?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="el-nino/"><span><span class="acc-k">El Niño</span><span class="acc-t">Does El Niño bring Park City more snow?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="best-time-to-ski/"><span><span class="acc-k">Best time to ski</span><span class="acc-t">When’s the best time to ski Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow all" href="snow-data/"><span><span class="acc-t">See all snow data</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div></div>
-</div>
+<div class="stack sdata"><div class="sdlinks"><div class="card"><a class="sdrow" href="utah-snowpack/"><span><span class="acc-k">Utah snowpack</span><span class="acc-t">How does Utah’s snowpack compare with past winters?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="snow-totals/"><span><span class="acc-k">Snow totals</span><span class="acc-t">How much snow has Park City had?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="el-nino/"><span><span class="acc-k">El Niño</span><span class="acc-t">Does El Niño bring Park City more snow?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow all" href="snow-data/"><span><span class="acc-t">See all snow data</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div></div></div>
+</section>
 <!-- snow data:end -->
 
     <!-- SCAN: how the forecast is made -->
@@ -934,7 +931,7 @@ function bindTip(node,linesFn,at){
 function pos(node,e){var r=node.getBoundingClientRect();return {x:e.clientX||r.left+r.width/2,y:r.top}}
 
 /* ---------- disclosure sections ---------- */
-var SECS=['map','days','storm','models','long','season','method'];
+var SECS=['map','days','storm','models','season','method'];
 var openState={};
 try{openState=JSON.parse(lsGet('pcsnow-open-v6')||'{}')||{}}catch(e){openState={}}
 function defaultOpen(id){return id==='map'}
@@ -1001,12 +998,11 @@ if(window.IntersectionObserver){
     if(e.isIntersecting)n._seen=setTimeout(function(){if(document.hidden)return;seenIO.unobserve(n);track('section_view',{section:n.dataset.seen})},1000);
   })},{threshold:1});
   SECS.forEach(function(id){var n=document.querySelector('[aria-controls="b-'+id+'"]');n.dataset.seen=id;seenIO.observe(n)});
-  if($('gData')){$('gData').dataset.seen='snow_data';seenIO.observe($('gData'))}
+  ['plan','past'].forEach(function(id){var n=$('g-'+id);if(n){n.dataset.seen=id;seenIO.observe(n)}});
 }
 $('app').addEventListener('click',function(e){
-  var a=e.target.closest('#sec-data a');
-  if(a)track('data_link_click',{target:a.getAttribute('href').replace('/',''),place:'snow_data'});
-  else if(e.target.closest('.wkmore'))track('data_link_click',{target:'30-day-forecast',place:'next_4_weeks'});
+  var a=e.target.closest('.sdlinks a');
+  if(a)track('data_link_click',{target:a.getAttribute('href').replace('/',''),place:a.closest('section').id.slice(4)});
 });
 
 /* ---------- load ---------- */
@@ -1664,17 +1660,15 @@ function renderScore(){
 
 /* ---------- longer range ---------- */
 function renderLong(){
-  var L=D.longrange||{},W=L.weeks||[],box=$('weeks');clear(box);
-  $('lh').textContent=(L.lead||'Longer-range outlook unavailable').replace(/(\w) (\d+)–/g,'$1\u00a0$2\u2060–\u2060')+staleNote('weeks');
-  setViz('long',miniBars(W.map(function(w){return w.p_above||0}),100,function(i,v){return i<2&&v>=65},50));
-  W.forEach(function(w){var r=el('div','wkrow'),s=(w.says||'').replace(/^is /,'');
-    r.appendChild(el('b',null,shortRange(w.label)));r.appendChild(el('span',null,s.charAt(0).toUpperCase()+s.slice(1)));box.appendChild(r)});
+  // the Next 4 weeks row in Plan your trip keeps its question when there's no outlook
+  var lead=(D.longrange||{}).lead;if(!lead||!$('lh'))return;
+  $('lh').textContent=lead.replace(/(\w) (\d+)–/g,'$1\u00a0$2\u2060–\u2060')+staleNote('weeks');
 }
 
 /* ---------- season ---------- */
 function renderSeasonBody(){
   var s=D.season,t=s.today,isS=metric==='swe';
-  $('seEyebrow').textContent='Season snowpack ('+s.water_year+')';
+  $('seEyebrow').textContent='Winter '+s.water_year;
   var w=function(pct){return pct==null?'':pct>=115?'ahead of normal':pct>=90?'near normal':'behind normal'};
   $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+(t.swe_2223?', '+Math.round(100*t.swe/t.swe_2223)+'% of 2022–23':'')+staleNote('season');
   // mini: this vs normal vs 2022-23 today
@@ -1740,9 +1734,11 @@ $('extLink').addEventListener('click',function(){
 function headH(){return document.querySelector('.top').offsetHeight}
 var jumped=null; // the section just jumped to stays marked until the reader scrolls, even if it can't reach the top
 function goTo(id,place){
-  hideTip();countOpen(id,place);setOpen(id,true,true);jumped=id;
+  var btn=document.querySelector('[aria-controls="b-'+id+'"]');hideTip();
+  if(btn){countOpen(id,place);setOpen(id,true,true)}else track('section_open',{section:id,place:place}); // Plan your trip and Past winters are links, always open
+  jumped=id;
   window.scrollTo({top:$('sec-'+id).getBoundingClientRect().top+window.scrollY-headH(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  document.querySelector('[aria-controls="b-'+id+'"]').focus({preventScroll:true});
+  (btn||$('g-'+id)).focus({preventScroll:true});
   markJump();
 }
 function markJump(){
