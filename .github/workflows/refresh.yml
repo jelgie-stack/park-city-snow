@@ -72,6 +72,12 @@ jobs:
         # Nice to have, like the picture below: if it fails, the last text stays.
         continue-on-error: true
         run: python prerender.py
+      - name: Update the El Nino page
+        if: steps.fresh.outputs.skip != 'true'
+        # Nice to have: if it fails, the page keeps its last numbers.
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python elnino.py
       - name: Draw the link preview picture
         if: steps.fresh.outputs.skip != 'true'
         # Nice to have: if it fails, the forecast still goes out with the last picture.
@@ -83,7 +89,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json share.png model_log.json index.html sitemap.xml robots.txt
+          git add data.json share.png model_log.json index.html sitemap.xml robots.txt el-nino/data.json el-nino/index.html
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Refresh forecast data"
           # main may have moved while we built (e.g. a page change): rebase, then push.

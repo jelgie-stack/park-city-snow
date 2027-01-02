@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>El Niño in Utah: What It Means for Park City Snow | Park City Pow</title>
+<meta name="description" content="Does El Niño bring Park City, Utah more snow? See every winter since 1988–89, from strong La Niña to strong El Niño, with this winter drawn in as it happens.">
+<link rel="canonical" href="https://parkcitypow.com/el-nino/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="Does El Niño bring Park City more snow?">
+<meta property="og:description" content="Every winter since 1988–89 on one chart, with this winter drawn in as it happens.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the home page (its "Piste" tokens): white paper, cold ink, square corners, 2px rules. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--paper2:#edf0f6;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#c3c8d0;
+  --nino:#d9792f;--nina:#1f50f5;--neutral:#6d747e;--link:#1f50f5;--focus:#df2321}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--paper2:#111419;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#3a414c;
+  --nina:#5f88ff;--neutral:#9aa1ab;--link:#86acff;--focus:#ff4a3d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:16ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--muted);margin:0 0 10px;max-width:64ch;text-wrap:pretty}
+.pick{display:inline-flex;border:2px solid var(--text);margin:0}
+.pick button{font:800 18px/1 var(--display);min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
+.pick button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.pick i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c)}
+.read{position:sticky;top:0;z-index:1;background:var(--bg);min-height:56px;margin:4px 0 0;padding:6px 0;font-size:15px;color:var(--text2)}
+.read b{font:800 21px/1.1 var(--display);color:var(--text);margin-right:8px}
+.chart{margin:0 0 4px}
+.chart svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;outline-offset:3px}
+:focus-visible{outline:2px solid var(--focus)}
+svg text{font-family:var(--body);font-size:13px;fill:var(--muted)}
+svg .strong{fill:var(--text);font-weight:600}
+svg .zone{font:800 17px var(--display);fill:var(--text)}
+.tally{list-style:none;padding:0;margin:28px 0 20px;display:grid;gap:14px}
+.tally li{border-top:4px solid var(--c);padding-top:8px}
+.tally .nino{--c:var(--nino)}.tally .nina{--c:var(--nina)}.tally .neutral{--c:var(--neutral)}
+.tally b{display:block;font:800 40px/1 var(--display)}
+.tally span{color:var(--text2)}
+.note{max-width:64ch;color:var(--text2);margin:0 0 14px}
+.all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:640px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+html:not(.js) .needs-js{display:none}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}.tally{grid-template-columns:repeat(3,1fr);gap:20px}h2{font-size:34px}}
+@media (min-width:960px){h1{font-size:84px}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>Does El Niño bring Park City more snow?</h1>
+<p class="lede">Not reliably. In the mountains above Park City, the biggest and the smallest snowpacks since 1988–89 both came in El Niño winters.</p>
+
+<div class="needs-js" id="charts">
+<div class="pick" role="group" aria-label="Highlight winters">
+<button type="button" data-k="nino" aria-pressed="true" style="--c:var(--nino)"><i></i>El Niño</button><button type="button" data-k="nina" aria-pressed="false" style="--c:var(--nina)"><i></i>La Niña</button><button type="button" data-k="neutral" aria-pressed="false" style="--c:var(--neutral)"><i></i>Neither</button>
+</div>
+<p class="read" id="read" aria-live="polite"></p>
+<section style="margin-top:6px">
+<h2>Every winter, from La Niña to El Niño</h2>
+<p class="sub">Each dot is one winter. Higher means more snow: it’s the most water the snowpack held that winter, in inches.</p>
+<div class="chart" id="dots"></div>
+</section>
+<section>
+<h2>How each winter built up and melted</h2>
+<p class="sub">Each line is one winter’s snowpack, in inches of water. The thickest line is this winter.</p>
+<div class="chart" id="lines"></div>
+</section>
+</div>
+
+<section>
+<h2>The count so far</h2>
+<!-- facts:start (written by elnino.py, do not edit) -->
+<ul class="tally"><li class="nino"><b>7 of 13</b><span>El Niño winters beat the typical snowpack</span></li><li class="nina"><b>10 of 18</b><span>La Niña winters beat the typical snowpack</span></li><li class="neutral"><b>2 of 7</b><span>in-between winters beat the typical snowpack</span></li></ul>
+<p class="note" id="strong">Strong El Niños are rare. Since 1988–89 there have been three (1991–92, 1997–98, 2015–16), and one beat the typical peak of 23.8″ of water.</p>
+<p class="note" id="season">This winter’s El Niño measured 2.15 on NOAA’s index for Sep–Nov. On Jan 1 the snowpack held 9.2″ of water, more than 24 of the past 38 winters on that date.</p>
+<details class="all"><summary>See every winter as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Winter</th><th scope="col">Pattern</th><th scope="col">Index</th><th scope="col">Peak water</th><th scope="col">Peak date</th></tr></thead><tbody><tr><th scope="row">2025–26</th><td>La Niña</td><td>−0.9</td><td>14.3″</td><td>Mar 7</td></tr><tr><th scope="row">2024–25</th><td>La Niña</td><td>−1.1</td><td>20.8″</td><td>Apr 5</td></tr><tr><th scope="row">2023–24</th><td>El Niño</td><td>+1.1</td><td>27.9″</td><td>Apr 7</td></tr><tr><th scope="row">2022–23</th><td>La Niña</td><td>−0.9</td><td>40.5″</td><td>Apr 25</td></tr><tr><th scope="row">2021–22</th><td>La Niña</td><td>−1.2</td><td>19.4″</td><td>Apr 17</td></tr><tr><th scope="row">2020–21</th><td>La Niña</td><td>−1.3</td><td>16.6″</td><td>Apr 17</td></tr><tr><th scope="row">2019–20</th><td>Neither</td><td>+0.1</td><td>24.5″</td><td>Apr 18</td></tr><tr><th scope="row">2018–19</th><td>El Niño</td><td>+0.7</td><td>32.9″</td><td>Apr 17</td></tr><tr><th scope="row">2017–18</th><td>La Niña</td><td>−1.1</td><td>16.7″</td><td>Mar 29</td></tr><tr><th scope="row">2016–17</th><td>La Niña</td><td>−0.6</td><td>32.6″</td><td>Apr 10</td></tr><tr><th scope="row">2015–16</th><td>El Niño</td><td>+2.1</td><td>21.2″</td><td>Apr 1</td></tr><tr><th scope="row">2014–15</th><td>El Niño</td><td>+0.5</td><td>12.7″</td><td>Mar 6</td></tr><tr><th scope="row">2013–14</th><td>Neither</td><td>−0.4</td><td>21.1″</td><td>Apr 7</td></tr><tr><th scope="row">2012–13</th><td>La Niña</td><td>−0.6</td><td>23.1″</td><td>Apr 21</td></tr><tr><th scope="row">2011–12</th><td>La Niña</td><td>−0.8</td><td>15.5″</td><td>Mar 21</td></tr><tr><th scope="row">2010–11</th><td>La Niña</td><td>−1.4</td><td>41.2″</td><td>Apr 30</td></tr><tr><th scope="row">2009–10</th><td>El Niño</td><td>+1.4</td><td>24.9″</td><td>Apr 16</td></tr><tr><th scope="row">2008–09</th><td>La Niña</td><td>−1.0</td><td>28.6″</td><td>Apr 17</td></tr><tr><th scope="row">2007–08</th><td>La Niña</td><td>−1.7</td><td>33.7″</td><td>Apr 16</td></tr><tr><th scope="row">2006–07</th><td>El Niño</td><td>+0.6</td><td>17.3″</td><td>Mar 11</td></tr><tr><th scope="row">2005–06</th><td>La Niña</td><td>−0.9</td><td>35.7″</td><td>Apr 14</td></tr><tr><th scope="row">2004–05</th><td>El Niño</td><td>+0.5</td><td>45.2″</td><td>May 14</td></tr><tr><th scope="row">2003–04</th><td>Neither</td><td>+0.2</td><td>19.9″</td><td>Mar 7</td></tr><tr><th scope="row">2002–03</th><td>El Niño</td><td>+0.8</td><td>18.3″</td><td>Apr 8</td></tr><tr><th scope="row">2001–02</th><td>Neither</td><td>−0.2</td><td>20.1″</td><td>Mar 28</td></tr><tr><th scope="row">2000–01</th><td>La Niña</td><td>−0.8</td><td>27.6″</td><td>Apr 24</td></tr><tr><th scope="row">1999–00</th><td>La Niña</td><td>−1.5</td><td>20.3″</td><td>Apr 1</td></tr><tr><th scope="row">1998–99</th><td>La Niña</td><td>−1.6</td><td>29.2″</td><td>May 7</td></tr><tr><th scope="row">1997–98</th><td>El Niño</td><td>+2.1</td><td>30.6″</td><td>Apr 21</td></tr><tr><th scope="row">1996–97</th><td>Neither</td><td>−0.2</td><td>33.1″</td><td>Apr 15</td></tr><tr><th scope="row">1995–96</th><td>La Niña</td><td>−0.9</td><td>34.7″</td><td>Apr 24</td></tr><tr><th scope="row">1994–95</th><td>El Niño</td><td>+1.2</td><td>35.4″</td><td>May 3</td></tr><tr><th scope="row">1993–94</th><td>Neither</td><td>+0.3</td><td>22.5″</td><td>Apr 11</td></tr><tr><th scope="row">1992–93</th><td>El Niño</td><td>+0.6</td><td>33.3″</td><td>May 9</td></tr><tr><th scope="row">1991–92</th><td>El Niño</td><td>+2.1</td><td>16.0″</td><td>Mar 29</td></tr><tr><th scope="row">1990–91</th><td>El Niño</td><td>+0.6</td><td>21.0″</td><td>May 5</td></tr><tr><th scope="row">1989–90</th><td>Neither</td><td>+0.3</td><td>21.0″</td><td>Mar 31</td></tr><tr><th scope="row">1988–89</th><td>La Niña</td><td>−1.6</td><td>25.5″</td><td>Apr 5</td></tr></tbody></table></div></details>
+<!-- facts:end -->
+</section>
+
+<section>
+<h2>Why measure water instead of inches of snow?</h2>
+<p class="note">Fresh snow settles within days, so depth can fall even in a great winter. The water inside the snowpack only drops when snow melts or blows away, which makes it a fairer way to compare winters.</p>
+</section>
+
+<footer>
+<p>Snowpack: USDA NRCS SNOTEL station at Thaynes Canyon, 9,260 ft. It’s one government station, so it isn’t a resort’s snow report. El Niño: NOAA’s Relative Oceanic Niño Index for December to February. We count 0.5 and up as El Niño, −0.5 and down as La Niña, and 1.5 and up as strong. This winter’s dot uses the latest three months NOAA has posted.</p>
+<p>“Typical” is the middle winter of them all. With so few winters, small differences between the groups may be chance.</p>
+</footer>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,pick='nino',sel=null,redraw=[];
+var COL={nino:'var(--nino)',nina:'var(--nina)',neutral:'var(--neutral)'},NAME={nino:'El Niño',nina:'La Niña',neutral:'Neither pattern'};
+var MON=[['Oct',0],['Nov',31],['Dec',61],['Jan',92],['Feb',123],['Mar',151],['Apr',182],['May',212],['Jun',243],['Jul',273]];
+function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function sg(v){return (v<0?'−':'+')+Math.abs(v).toFixed(1)}
+function read(){
+  var r=$('read'),b=document.createElement('b'),n=D.now,p=sel;r.textContent='';
+  if(p==='now'){b.textContent=n.name+', so far';r.append(b,n.water+'″ of water on '+n.on+'. El Niño index '+n.index.toFixed(2)+' for '+n.season+'.')}
+  else if(p){var s=p.kind==='nino'&&p.index>=1.5?'Strong El Niño':NAME[p.kind];b.textContent=p.name;r.append(b,s+', index '+sg(p.index)+'. Peaked at '+p.peak.toFixed(1)+'″ of water on '+p.on+'.')}
+  else r.append('Touch or hover over a winter to see it in both charts.');
+}
+function choose(p){if(p===sel)return;sel=p;read();redraw.forEach(function(f){f()})}
+function keys(svg,order){svg.addEventListener('keydown',function(e){
+  var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape')return choose(null);if(!d)return;e.preventDefault();
+  var i=order.indexOf(sel);choose(order[i<0?(d>0?0:order.length-1):(i+d+order.length)%order.length])})}
+function frame(id,H,label,ml){
+  var box=$(id),W=Math.max(280,box.clientWidth);box.textContent='';
+  var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img',tabindex:0,'aria-label':label});return {v:v,W:W,H:H}}
+function near(f,pts,max){
+  function at(e){var r=f.v.getBoundingClientRect(),x=(e.clientX-r.left)*f.W/r.width,y=(e.clientY-r.top)*f.H/r.height,b=null,bd=max*max;
+    pts(x,y).forEach(function(q){var d=(q[1]-x)*(q[1]-x)+(q[2]-y)*(q[2]-y);if(d<bd){bd=d;b=q[0]}});choose(b)}
+  f.v.addEventListener('pointermove',at);f.v.addEventListener('pointerdown',at);
+  f.v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')choose(null)})}
+function tag(g,x,y,t,W,cls){ // a label with a paper halo, kept inside the chart
+  var e=S(g,'text',{x:x,y:y,'class':cls||'strong','text-anchor':'middle',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'},t);
+  var w=e.getComputedTextLength()/2;e.setAttribute('x',Math.min(W-w-2,Math.max(w+2,x)));return e}
+
+function dots(){
+  var small=$('dots').clientWidth<600,f=frame('dots',small?400:520,'Chart of peak snowpack for every winter, ordered from strong La Niña to strong El Niño. The dots show no clear slope. The table below has every value.'),v=f.v,W=f.W,H=f.H;
+  var L=30,R=W-14,T=34,B=H-44,x=function(i){return L+(i+2.3)/4.8*(R-L)},y=function(w){return B-w/50*(B-T)};
+  [0,10,20,30,40,50].forEach(function(t){S(v,'line',{x1:L,x2:R,y1:y(t),y2:y(t),stroke:'var(--line)'});S(v,'text',{x:L-6,y:y(t)+4,'text-anchor':'end'},t===50?'50″':t)});
+  [-.5,.5].forEach(function(t){S(v,'line',{x1:x(t),x2:x(t),y1:T-8,y2:B,stroke:'var(--line)'})});
+  S(v,'text',{x:(L+x(-.5))/2,y:18,'text-anchor':'middle','class':'zone'},'La Niña');
+  S(v,'text',{x:(x(.5)+R)/2,y:18,'text-anchor':'middle','class':'zone'},'El Niño');
+  if(!small)S(v,'text',{x:x(0),y:18,'text-anchor':'middle','class':'zone'},'Neither');
+  [-2,-1,0,1,2].forEach(function(t){S(v,'text',{x:x(t),y:B+18,'text-anchor':'middle'},t<0?'−'+-t:t)});
+  S(v,'text',{x:(L+R)/2,y:B+37,'text-anchor':'middle'},small?'El Niño index, Dec–Feb':'NOAA’s El Niño index, December to February');
+  S(v,'line',{x1:L,x2:R,y1:y(D.median),y2:y(D.median),stroke:'var(--text2)','stroke-width':1.5,'stroke-dasharray':'6 4'});
+  var g=S(v,'g',{}),n=D.now,top=D.winters.slice().sort(function(a,b){return b.peak-a.peak});
+  var always=[top[0],top[top.length-1]].concat(D.winters.filter(function(p){return p.index>=1.5}));
+  function paint(){
+    g.textContent='';
+    var ps=D.winters.slice().sort(function(a,b){return (a===sel)-(b===sel)||(a.kind===pick)-(b.kind===pick)});
+    ps.forEach(function(p){var on=p.kind===pick||p===sel;
+      S(g,'circle',{cx:x(p.index),cy:y(p.peak),r:p===sel?10:on?7:5,fill:on?COL[p.kind]:'var(--ghost)',stroke:p===sel?'var(--text)':'var(--bg)','stroke-width':2})});
+    var nx=x(n.index),ny=y(n.water),up=small?28:42;
+    S(g,'line',{x1:nx,x2:nx,y1:ny-10,y2:ny-up,stroke:'var(--text)','stroke-width':2});
+    S(g,'path',{d:'M'+(nx-5)+' '+(ny-up+6)+'L'+nx+' '+(ny-up-1)+'L'+(nx+5)+' '+(ny-up+6),fill:'none',stroke:'var(--text)','stroke-width':2});
+    S(g,'circle',{cx:nx,cy:ny,r:sel==='now'?10:7,fill:'var(--text)',stroke:'var(--bg)','stroke-width':2});
+    tag(g,nx,ny+24,small?'This winter':'This winter, still building',W);
+    tag(g,L+(small?58:74),y(D.median)-7,'Typical: '+D.median+'″',W,'');
+    always.forEach(function(p){if(p.kind!==pick||p===sel)return;
+      if(p.index>=1.5)S(g,'text',{x:x(p.index)-13,y:y(p.peak)+5,'class':'strong','text-anchor':'end',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke'},p.name);
+      else tag(g,x(p.index),y(p.peak)+(p===top[top.length-1]?23:-13),p.name,W)});
+    if(sel&&sel!=='now')tag(g,x(sel.index),y(sel.peak)-16,sel.name,W);
+  }
+  redraw[0]=paint;paint();
+  near(f,function(){return D.winters.map(function(p){return [p,x(p.index),y(p.peak)]}).concat([['now',x(n.index),y(n.water)]])},40);
+  keys(v,D.winters.slice().sort(function(a,b){return a.index-b.index}).concat(['now']));
+}
+
+function lines(){
+  var small=$('lines').clientWidth<600,f=frame('lines',small?360:480,'Lines showing how the snowpack built and melted each winter. This winter is the thickest line.'),v=f.v,W=f.W,H=f.H;
+  var L=30,R=W-10,T=18,B=H-28,x=function(d){return L+d/288*(R-L)},y=function(w){return B-w/50*(B-T)},n=D.now;
+  [0,10,20,30,40,50].forEach(function(t){S(v,'line',{x1:L,x2:R,y1:y(t),y2:y(t),stroke:'var(--line)'});S(v,'text',{x:L-6,y:y(t)+4,'text-anchor':'end'},t===50?'50″':t)});
+  MON.forEach(function(m,i){if(!small||i%2===0)S(v,'text',{x:x(m[1])+2,y:B+19},m[0])});
+  function path(c,s){var d='',up=true;c.forEach(function(w,i){if(w==null){up=true;return}d+=(up?'M':'L')+x(i*s).toFixed(1)+' '+y(w).toFixed(1);up=false});return d}
+  D.winters.forEach(function(p){ // stop each line where the snow is gone
+    var c=p.curve,k=c.indexOf(Math.max.apply(null,c)),z=c.indexOf(0,k);p.d=path(z<0?c:c.slice(0,z+1),1)});var nd=path(n.curve,1),g=S(v,'g',{fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});
+  function paint(){
+    g.textContent='';
+    D.winters.slice().sort(function(a,b){return (a===sel)-(b===sel)||(a.kind===pick)-(b.kind===pick)}).forEach(function(p){
+      var on=p.kind===pick,dim=sel&&sel!=='now'&&p!==sel;
+      if(p===sel)S(g,'path',{d:p.d,stroke:'var(--bg)','stroke-width':7});
+      S(g,'path',{d:p.d,stroke:on||p===sel?COL[p.kind]:'var(--ghost)','stroke-width':p===sel?3.5:on?2:1,opacity:p===sel?1:on?(dim?.3:.85):(dim?.35:.7)})});
+    S(g,'path',{d:nd,stroke:'var(--bg)','stroke-width':8});S(g,'path',{d:nd,stroke:'var(--text)','stroke-width':4});
+    S(g,'circle',{cx:x(n.day),cy:y(n.water),r:6,fill:'var(--text)',stroke:'var(--bg)','stroke-width':2});
+    var t=S(g,'g',{fill:'var(--text)'});
+    var ps=sel&&sel!=='now'?[sel]:D.winters.filter(function(p){return p.kind===pick}).sort(function(a,b){return b.peak-a.peak}).slice(0,1);
+    ps.forEach(function(p){var i=p.curve.indexOf(Math.max.apply(null,p.curve));tag(t,x(i),y(p.curve[i])-9,p.name,W)});
+    tag(t,x(n.day)-(small?40:50),y(n.water)-14,'This winter',W);
+  }
+  redraw[1]=paint;paint();
+  near(f,function(mx){var d=(mx-L)/(R-L)*288,i=Math.round(d);if(i<0||i>288)return [];
+    var a=D.winters.filter(function(p){return p.curve[i]!=null&&p.curve[i]>0}).map(function(p){return [p,mx,y(p.curve[i])]});
+    if(d<=n.day+3){var k=Math.min(n.day,Math.max(0,Math.round(d)));if(n.curve[k]!=null)a.push(['now',mx,y(n.curve[k])])}return a},30);
+  keys(v,D.winters.concat(['now']));
+}
+document.querySelectorAll('.pick button').forEach(function(b){b.addEventListener('click',function(){
+  pick=b.dataset.k;sel=null;read();document.querySelectorAll('.pick button').forEach(function(o){o.setAttribute('aria-pressed',o===b)});redraw.forEach(function(f){f()})})});
+fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  D=d;read();var w=0;function all(){var c=$('dots').clientWidth;if(!c||w===c)return;w=c;dots();lines()}
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){all();
+    if(window.ResizeObserver)new ResizeObserver(all).observe($('dots'));else addEventListener('resize',all)});
+}).catch(function(){$('charts').hidden=true;document.querySelector('.all').open=true});
+
+/* visit counts: same settings as the home page (see index.html) */
+if(location.hostname==='parkcitypow.com'){
+  window.dataLayer=window.dataLayer||[];var gtag=function(){window.dataLayer.push(arguments)};
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  gtag('consent','default',{analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+  gtag('js',new Date());gtag('config','G-4XWETPEXDQ',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  addEventListener('load',function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-4XWETPEXDQ';document.head.appendChild(s)});
+}
+})();
+</script>
+</body>
+</html>
