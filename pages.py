@@ -143,7 +143,15 @@ def rush():
     return svg(f'<g style="fill:var(--link)">{out}</g>')
 
 
-PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush}
+def melt():
+    d = data('snow-melt'); h = 138 / len(d['years']); x = lambda n: (n - 74) / 112 * 320; out = ''
+    for i, (a, b) in enumerate(zip(d['low'], d['high'])):
+        y = (i + .5) * h
+        out += f'<path d="M{x(a):.0f} {y:.1f}H{x(b):.0f}" style="stroke:var(--link);stroke-width:2;opacity:.45"/><circle class="nino" cx="{x(a):.0f}" cy="{y:.1f}" r="2.6" style="stroke:none"/><circle class="nina" cx="{x(b):.0f}" cy="{y:.1f}" r="2.6" style="stroke:none"/>'
+    return svg(out)
+
+
+PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt}
 
 
 def hub(d):

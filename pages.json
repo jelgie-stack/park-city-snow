@@ -57,6 +57,14 @@
       "title": "When should you drive into Park City?",
       "about": "Cars an hour into and out of town, for every day of the week in ski season, and what a storm changes.",
       "related": ["best-time-to-ski", "30-day-forecast"]
+    },
+    {
+      "slug": "snow-melt",
+      "topic": "Plan your trip",
+      "label": "Snow melt",
+      "title": "When does the snow melt in Park City?",
+      "about": "Each line is one spring, from the day the snow was gone down low to the day it was gone up high.",
+      "related": ["best-time-to-ski", "snow-totals", "utah-snowpack"]
     }
   ]
 }
