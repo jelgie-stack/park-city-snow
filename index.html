@@ -39,7 +39,7 @@
 /* Hallmark · waive 26b · no control on the page is ever disabled and no aria-disabled exists · forecast toggles and section rows are always live */
 /* Hallmark · dismissed 41 · the card and storm-day surfaces take text from tokens that swap with the colour scheme at :root */
 /* Piste layer: the theme's tokens and rules are at the end of this stylesheet. Second hues kept as data, not decoration:
-   warm orange for rain, drier trends and the offline notice; violet for the 2022-23 snowpack figures. */
+   warm orange for rain, drier trends and the offline notice. */
 :root{
   color-scheme: light;
   --bg:#f4f6f8; --card:#ffffff; --text:#0f1720; --text2:#3f4a57; --muted:#5b6674; --line:#e1e6ec; --track:#e8edf2;
@@ -47,7 +47,7 @@
   --p1:#bdd8f7; --p3:#6fa8eb; --p6:#1765c8;
   --l0:#eef2f6; --l1:#d3e4f8; --l2:#8fbcf0; --l3:#1765c8; --l0t:#5b6674; --l1t:#0f1720; --l2t:#0f1720; --l3t:#ffffff;
   --warm:#9a4a12; --warm-fill:#d9792f; --warm-soft:#fbeee2;
-  --violet:#7d67b8; --median:#8b95a3; --bar:#9aa4b1;
+  --median:#8b95a3; --bar:#9aa4b1;
   --shadow:0 1px 2px rgba(15,23,32,.05),0 1px 8px rgba(15,23,32,.04);
   --hatch:rgba(255,255,255,.55);
   --shadow-seg:0 1px 3px rgba(0,0,0,.12); --shadow-tip:0 4px 16px rgba(0,0,0,.2);
@@ -60,7 +60,7 @@
     --p1:#2f5d93; --p3:#3a7cd0; --p6:#8cc2ff;
     --l0:#1d232c; --l1:#1f3756; --l2:#2f6cb8; --l3:#8cc2ff; --l0t:#a0abb8; --l1t:#e9eef4; --l2t:#ffffff; --l3t:#07111d;
     --warm:#f2ad6d; --warm-fill:#d9792f; --warm-soft:#33241a;
-    --violet:#ad9be6; --median:#7f8a99; --bar:#5d6876;
+    --median:#7f8a99; --bar:#5d6876;
     --shadow:none;
     --hatch:rgba(0,0,0,.28);
   }
@@ -238,7 +238,7 @@ h3.h3:first-child{margin-top:4px}
 .wsx{display:none}
 
 /* season */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
 .tile{border-top:1px solid var(--line);padding:8px 0 4px}
 .tile b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.01em}
 .tile span{display:block;font-size:13px;color:var(--text2)}
@@ -295,7 +295,6 @@ h3.h3:first-child{margin-top:4px}
   .odds{grid-template-columns:repeat(5,1fr);gap:10px}
   .odd{grid-template-columns:1fr;gap:4px;text-align:left}
   .odd .ov{text-align:left;font-size:20px;order:-1}
-  .tiles{grid-template-columns:repeat(4,1fr)}
   .wsx{display:inline}
 }
 @media (min-width:960px){
@@ -468,7 +467,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 .tile{border-top:1px solid var(--line)}
 .tile b{font-size:34px;line-height:1;color:var(--text)}
 /* figures take the colour of their line in the chart below */
-.tile.now b{color:var(--accent-ink)}.tile.y23 b{color:var(--violet)}
+.tile.now b{color:var(--accent-ink)}
 .callout,.offline{background:var(--paper2)}
 .rainnote{background:var(--warm-soft)}
 .offline{background:var(--warm-soft)}
@@ -1707,21 +1706,20 @@ function renderSeasonBody(){
   var s=D.season,t=s.today,isS=metric==='swe';
   $('seEyebrow').textContent='Winter '+s.water_year;
   var w=function(pct){return pct==null?'':pct>=115?'ahead of normal':pct>=90?'near normal':'behind normal'};
-  $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+(t.swe_2223?', '+Math.round(100*t.swe/t.swe_2223)+'% of 2022–23':'')+staleNote('season');
-  // mini: this vs normal vs 2022-23 today
+  $('seh').textContent=(t.swe_pct!=null?'Snowpack '+t.swe_pct+'% of normal':'Snowpack '+t.swe+'″ water')+staleNote('season');
+  // mini: normal and this winter today
   var vz=sv('svg',{width:'100%',height:30,viewBox:'0 0 84 30',preserveAspectRatio:'none'});
-  var mxv=Math.max(t.swe,t.swe_med,t.swe_2223)||1;
-  [['swe_med','var(--median)'],['swe','var(--accent)'],['swe_2223','var(--violet)']].forEach(function(k,i){var bh=Math.max(2,28*t[k[0]]/mxv);vz.appendChild(sv('rect',{x:6+i*27,y:30-bh,width:18,height:bh,rx:0,fill:k[1]}))});
+  var mxv=Math.max(t.swe,t.swe_med)||1;
+  [['swe_med','var(--median)'],['swe','var(--accent)']].forEach(function(k,i){var bh=Math.max(2,28*t[k[0]]/mxv);vz.appendChild(sv('rect',{x:19+i*27,y:30-bh,width:18,height:bh,rx:0,fill:k[1]}))});
   vz.appendChild(sv('line',{x1:0,x2:84,y1:29.5,y2:29.5,stroke:'var(--line)'}));
   setViz('season',vz);
-  var pct=isS?t.swe_pct:t.prec_pct,cur=isS?t.swe:t.prec,y23=isS?t.swe_2223:t.prec_2223;
-  $('seChartTitle').textContent=isS?'Snowpack: the water stored in the snow on the ground, the best single measure of the season so far.':'Precipitation since Oct 1 (rain + snow water): '+pct+'% of normal for '+t.label+', '+(cur>=y23?'ahead of':'behind')+' 2022–23.';
+  var pct=isS?t.swe_pct:t.prec_pct;
+  $('seChartTitle').textContent=isS?'Snowpack: the water stored in the snow on the ground, the best single measure of the season so far.':'Precipitation since Oct 1 (rain + snow water): '+pct+'% of normal for '+t.label+'.';
   var tl=$('tiles');clear(tl);
   function tile(big,lab,em,cls){var d=el('div','tile'+(cls?' '+cls:''));d.appendChild(el('b',null,big));d.appendChild(el('span',null,lab));if(em)d.appendChild(el('em',null,em));tl.appendChild(d)}
   tile(t.swe+'″','water in snowpack','normal '+t.swe_med+'″','now');
-  tile(t.swe_2223+'″','2022–23, same day',null,'y23');
-  tile(t.depth!=null?t.depth+'″':'–','snow depth',t.depth_2223!=null?'2022–23: '+t.depth_2223+'″':null,'now');
-  tile(s.peaks.median.swe+'″','normal peak','2022–23: '+s.peaks.y2223.swe+'″');
+  tile(t.depth!=null?t.depth+'″':'–','snow depth',null,'now');
+  tile(s.peaks.median.swe+'″','normal peak','of water');
   $('seNote').textContent=isS?'The shaded wedge is the 10-day forecast at this station (middle forecast dotted; 1-in-10 low and high at its edges), assuming no melt.':'Counts all water that fell (rain and snow). A wet October can run high even if little of it stuck as snow.';
   renderPack();
   renderSeasonChart();
