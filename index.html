@@ -626,8 +626,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
   </div>
   <nav class="jump wrap" id="jump" aria-label="Jump to a section" hidden>
     <a href="#sec-days" data-sec="days"><span>Day</span> <span>by day</span></a>
-    <a href="#sec-map" data-sec="map"><span>Snow</span> <span>map</span></a>
     <a href="#sec-storm" data-sec="storm"><span>Storm</span> <span>timing</span></a>
+    <a href="#sec-map" data-sec="map"><span>Snow</span> <span>map</span></a>
     <a href="#sec-plan" data-sec="plan"><span>Plan</span> <span>your trip</span></a>
     <a href="#sec-season" data-sec="season"><span>This</span> <span>season</span></a>
     <a href="#sec-past" data-sec="past"><span>Past</span> <span>winters</span></a>
@@ -708,6 +708,19 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
         </div>
       </section>
 
+      <section class="card acc strip full" id="sec-storm">
+        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-storm">
+          <span><span class="acc-k" id="sEyebrow">Storm timing</span><span class="acc-t" id="sh"></span></span>
+          <span class="acc-viz" id="vz-storm" aria-hidden="true"></span>
+          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
+        </button></h2>
+        <div class="acc-body" id="b-storm" hidden>
+          <p class="sub xp" id="sSub"></p>
+          <div id="stripBox"></div>
+          <div class="legend" id="sLegend" style="margin-top:8px"></div>
+          <div id="sCallouts" class="xp"></div>
+        </div>
+      </section>
       <section class="card acc full" id="sec-map" hidden>
         <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-map">
           <span><span class="acc-k">Snow map</span><span class="acc-t" id="wh"></span></span>
@@ -729,19 +742,6 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
         </div>
       </section>
 
-      <section class="card acc strip full" id="sec-storm">
-        <h2><button type="button" class="acc-btn" aria-expanded="false" aria-controls="b-storm">
-          <span><span class="acc-k" id="sEyebrow">Storm timing</span><span class="acc-t" id="sh"></span></span>
-          <span class="acc-viz" id="vz-storm" aria-hidden="true"></span>
-          <svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg>
-        </button></h2>
-        <div class="acc-body" id="b-storm" hidden>
-          <p class="sub xp" id="sSub"></p>
-          <div id="stripBox"></div>
-          <div class="legend" id="sLegend" style="margin-top:8px"></div>
-          <div id="sCallouts" class="xp"></div>
-        </div>
-      </section>
     </div>
 
     <!-- SCAN: pages for planning a trip -->
