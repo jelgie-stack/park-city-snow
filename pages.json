@@ -1,6 +1,6 @@
 {
   "topics": ["Past winters", "Plan your trip", "Forecast accuracy"],
-  "featured": ["utah-snowpack", "snow-totals", "el-nino", "30-day-forecast", "best-time-to-ski", "deer-valley", "park-city-traffic"],
+  "featured": ["utah-snowpack", "snow-totals", "el-nino", "park-city-traffic", "30-day-forecast", "best-time-to-ski", "deer-valley"],
   "pages": [
     {
       "slug": "snow-totals",
@@ -56,7 +56,15 @@
       "label": "Traffic",
       "title": "When should you drive into Park City?",
       "about": "Cars an hour into and out of town, for every day of the week in ski season, and what a storm changes.",
-      "related": ["best-time-to-ski", "30-day-forecast"]
+      "related": ["slc-flight-delays", "best-time-to-ski", "30-day-forecast"]
+    },
+    {
+      "slug": "slc-flight-delays",
+      "topic": "Plan your trip",
+      "label": "Flights",
+      "title": "How often are winter flights to Salt Lake City delayed?",
+      "about": "Canceled and very late flights by week, time of day, snowfall and the city you fly from.",
+      "related": ["park-city-traffic", "best-time-to-ski", "30-day-forecast"]
     },
     {
       "slug": "snow-melt",

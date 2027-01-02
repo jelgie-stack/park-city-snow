@@ -524,6 +524,14 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 .stack .sdlinks .card:first-child{border-top:1px solid var(--line)}
 @media (min-width:960px){.sdplot{height:240px}.sdlinks{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}.stack .sdlinks .card:nth-child(2){border-top:1px solid var(--line)}}
 
+/* live drive times and airport status, above the trip links */
+.live{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;padding:14px 0 16px}.live[hidden]{display:none}
+.live h3{margin:0;font:600 14px/1.3 var(--font-body);color:var(--muted)}
+.live b{display:block;font:800 40px/1 var(--font-display);margin:4px 0 3px;color:var(--text)}.live b.say{font-size:26px;line-height:1.05}
+.live p{margin:0;font-size:14px;line-height:1.35;color:var(--text2)}.live .src{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.live .wide{grid-column:1/-1}.live a{display:inline-block;padding:6px 0;font-size:14px}
+@media (min-width:700px){.live.n3{grid-template-columns:repeat(3,1fr)}.live .wide{grid-column:auto}}
+
 /* share */
 .ground[hidden]+.sharerow{margin-top:16px}
 .sharerow{display:flex;padding-top:14px;border-top:1px solid var(--line)}
@@ -765,7 +773,8 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 <div class="ghead">
 <h2 id="g-plan" tabindex="-1">Plan your trip <small>When to come and where the snow is</small></h2>
 </div>
-<div class="stack sdata"><div class="sdlinks"><div class="card"><a class="sdrow" href="30-day-forecast/"><span><span class="acc-k">Next 4 weeks</span><span class="acc-t" id="lh">What’s the 30-day snow forecast for Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="best-time-to-ski/"><span><span class="acc-k">Best time to ski</span><span class="acc-t">When’s the best time to ski Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="deer-valley/"><span><span class="acc-k">Deer Valley</span><span class="acc-t">How much snow is Deer Valley getting?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="park-city-traffic/"><span><span class="acc-k">Traffic</span><span class="acc-t">When should you drive into Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div></div></div>
+<div class="live" id="live" hidden></div>
+<div class="stack sdata"><div class="sdlinks"><div class="card"><a class="sdrow" href="park-city-traffic/"><span><span class="acc-k">Traffic</span><span class="acc-t">When should you drive into Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="30-day-forecast/"><span><span class="acc-k">Next 4 weeks</span><span class="acc-t" id="lh">What’s the 30-day snow forecast for Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="best-time-to-ski/"><span><span class="acc-k">Best time to ski</span><span class="acc-t">When’s the best time to ski Park City?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div><div class="card"><a class="sdrow" href="deer-valley/"><span><span class="acc-k">Deer Valley</span><span class="acc-t">How much snow is Deer Valley getting?</span></span><svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></a></div></div></div>
 </section>
 <!-- trip:end -->
 
@@ -1700,6 +1709,31 @@ function renderLong(){
   var lead=(D.longrange||{}).lead;if(!lead||!$('lh'))return;
   $('lh').textContent=lead.replace(/(\w) (\d+)–/g,'$1\u00a0$2\u2060–\u2060')+staleNote('weeks');
 }
+
+/* ---------- live drive times and airport status (live/worker.js) ----------
+   Any part that's missing is left out. With nothing to show, or numbers over 20 minutes old, the strip stays hidden. */
+var LIVE_URL='https://live.parkcitypow.com/',liveAt=0,liveAsked=0;
+function renderLive(d){
+  var box=$('live'),at=d?Date.parse(d.at):0;if(!box)return;clear(box);box.hidden=true;liveAt=0;
+  if(!(Math.abs(Date.now()-at)<12e5))return;
+  function cell(h,v,note,cls,wide){var c=el('div',wide?'wide':null);c.appendChild(el('h3',null,h));c.appendChild(el('b',cls,v));c.appendChild(el('p',null,note));box.appendChild(c)}
+  var r=d.drive||{},a=d.airport,n=(r['in']?1:0)+(r.out?1:0),from=[];
+  if(r['in'])cell('Drive to Park City',r['in']+' min','from the mouth of Parleys Canyon');
+  if(r.out)cell('Drive to the airport',r.out+' min','from Jeremy Ranch');
+  if(a&&a.text)cell('SLC airport',a.text,a.state==='clear'?'One flight can still be late, so check yours.':'Check with your airline.','say',n===2);
+  if(a&&a.text){var w=el('a',null,'How often winter flights are late');w.href='slc-flight-delays/';box.lastChild.appendChild(w)}
+  if(!box.firstChild)return;
+  if(n)from.push('UDOT road signs');if(a)from.push('the FAA');
+  box.appendChild(el('p','src','As of '+new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Denver'}).toLowerCase()+' in Park City, from '+from.join(' and ')+'.'));
+  box.className='live n'+(n+(a?1:0));box.hidden=false;liveAt=at;
+}
+function loadLive(){
+  if(liveAt&&Date.now()-liveAt>12e5)renderLive(null);
+  if(!LIVE_URL||!window.fetch||document.hidden||Date.now()-liveAsked<3e5||/[?&]card\b/.test(location.search))return;
+  liveAsked=Date.now();
+  fetch(LIVE_URL).then(function(r){if(!r.ok)throw 0;return r.json()}).then(renderLive).catch(function(){});
+}
+loadLive();setInterval(loadLive,6e4);document.addEventListener('visibilitychange',loadLive);
 
 /* ---------- season ---------- */
 function renderSeasonBody(){

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SLC Flight Delays in Winter: How Often, and When</title>
+<meta name="description" content="How often do winter flights to Salt Lake City get canceled or delayed? See it by week, time of day, snowfall and departure city, from nine winters of federal flight records.">
+<link rel="canonical" href="https://parkcitypow.com/slc-flight-delays/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="How often are winter flights to Salt Lake City delayed?">
+<meta property="og:description" content="Canceled and very late flights by week, time of day, snowfall and departure city.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the other data pages. --d0 to --d4 are the share of flights in trouble, small to large, and --t0 to --t4 the text on them. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#dde1e8;--link:#1f50f5;--focus:#df2321;
+  --d0:#e3e9f8;--d1:#a9bdfb;--d2:#6087f9;--d3:#1d49dc;--d4:#0b1a55;--snow:#e0430a;--t0:#0a0d12;--t1:#0a0d12;--t2:#0a0d12;--t3:#fff;--t4:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#262b33;--link:#86acff;--focus:#ff4a3d;
+  --d0:#141b2e;--d1:#24409c;--d2:#4470f5;--d3:#8fadff;--d4:#e2eaff;--snow:#ff7a40;--t0:#f4f6fa;--t1:#f4f6fa;--t2:#07090d;--t3:#07090d;--t4:#07090d}}
+*{box-sizing:border-box}
+html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul{list-style:none;padding:0;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;margin-bottom:8px}
+.tiles li{border-top:4px solid var(--link);padding-top:8px;display:flex;flex-direction:column}
+.tiles h2{font:600 15px/1.25 var(--body);margin:0}
+.tiles small{font-size:13px;color:var(--muted)}
+.tiles b{font:800 42px/1 var(--display);margin:8px 0 2px}
+.tiles span{font-size:15px;line-height:1.35;color:var(--text2)}
+:focus-visible{outline:2px solid var(--focus)}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg)}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+.tipjar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;padding:2px 0 16px;border-bottom:1px solid var(--line)}
+.tipjar h2{font-size:22px;line-height:1.05;margin:0;color:var(--text)}.tipjar p{margin:4px 0 0;color:var(--text2)}
+.tiplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--text);color:var(--text);font:800 18px/1 var(--display);text-decoration:none;white-space:nowrap}
+.tiplink:hover{background:var(--text);color:var(--bg)}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:20px}.tiles b{font-size:44px}}
+@media (min-width:960px){h1{font-size:84px}.tiles b{font-size:64px}}
+.ways{display:grid;gap:28px 40px;margin-bottom:12px}
+.way h3,figcaption{font:800 23px/1.1 var(--display);margin:0 0 4px;color:var(--text)}.way p{margin:0 0 10px;color:var(--text2);max-width:52ch;text-wrap:pretty}
+.heat{border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:13px}
+.heat th,.heat td{border:0;padding:0;text-align:center;height:27px}
+.heat th{position:static;color:var(--muted);font-weight:400;font-size:13px}.heat th:first-child{width:44px;text-align:left}
+.heat abbr{text-decoration:none}
+.c0{background:var(--d0);color:var(--t0)}.c1{background:var(--d1);color:var(--t1)}.c2{background:var(--d2);color:var(--t2)}.c3{background:var(--d3);color:var(--t3)}.c4{background:var(--d4);color:var(--t4)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--text2);margin:0 0 14px}.key li{display:flex;align-items:center;gap:6px}
+.key i{width:18px;height:14px}.key .k-snow,.key .k-dry{height:4px}.k-snow{background:var(--snow)}.k-dry{background:var(--link)}
+.bars{max-width:720px;margin:0 0 16px}.bars caption{text-align:left;color:var(--muted);font-size:14px;padding-bottom:6px}
+.bars th,.bars td{padding:7px 0;white-space:normal;vertical-align:middle}.bars tbody th{position:static;width:9.5em;padding-right:12px;line-height:1.25}
+.bars td+td{width:7em;padding-left:12px;line-height:1.2}.bars i{display:block;height:20px;background:var(--link)}.bars small{display:block;white-space:nowrap;font-size:13px;font-weight:400;color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:599px){.bars tbody th{width:7.6em}}
+@media (min-width:860px){.ways{grid-template-columns:1fr 1fr}.way p{min-height:4.5em}.heat{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the snow forecast</a></div></header>
+<main class="wrap">
+<h1>How often are winter flights to Salt Lake City delayed?</h1>
+<!-- answer:start (written by flights.py, do not edit) -->
+<p class="lede"><strong>About 1 winter flight in 100 to Salt Lake City is canceled, and 1 in 16 has serious trouble.</strong> Heavy snow at the airport makes flights late far more often than it cancels them. Land before 11 am for the best odds.</p>
+<ul class="tiles"><li><h2>Canceled</h2><small>any winter day</small><b>1%</b><span>of flights to Salt Lake City</span></li><li><h2>Canceled</h2><small>6″ or more of snow there</small><b>3%</b><span>on 9 days in 9 winters</span></li><li><h2>Serious trouble</h2><small>landing before 11 am</small><b>5%</b><span>an hour late or worse</span></li><li><h2>Serious trouble</h2><small>landing after 10 pm</small><b>10%</b><span>an hour late or worse</span></li></ul>
+<!-- answer:end -->
+<p class="note">Serious trouble means the flight was an hour or more late, canceled, or sent to another airport.</p>
+
+<section>
+<h2>Does snow shut the airport down?</h2>
+<!-- snow:start (written by flights.py, do not edit) -->
+<p class="sub">With 6″ or more of snow at the airport, 22% of arriving flights were an hour late or worse, against 6% on days with none. But only 3% were canceled.</p>
+<table class="bars"><caption>Flights an hour late or worse, by that day’s snow at the airport</caption><thead class="vh"><tr><th scope="col">Snow</th><th></th><th scope="col">Share of flights</th></tr></thead><tbody><tr><th scope="row">None<small>868 days</small></th><td><i style="width:25.3%"></i></td><td><b>6%</b><small>0.8% canceled</small></td></tr><tr><th scope="row">Under 1″<small>126 days</small></th><td><i style="width:35.9%"></i></td><td><b>8%</b><small>1.2% canceled</small></td></tr><tr><th scope="row">1–3″<small>63 days</small></th><td><i style="width:46.5%"></i></td><td><b>10%</b><small>1.6% canceled</small></td></tr><tr><th scope="row">3–6″<small>24 days</small></th><td><i style="width:74.7%"></i></td><td><b>16%</b><small>2.7% canceled</small></td></tr><tr><th scope="row">6″ or more<small>9 days</small></th><td><i style="width:100.0%"></i></td><td><b>22%</b><small>3.3% canceled</small></td></tr></tbody></table>
+<p class="sub">Most cancellations had little to do with snow in Salt Lake City. 82% of canceled flights were on days with less than an inch there. Weather in the city you’re leaving, and airline problems, count too.</p>
+<!-- snow:end -->
+</section>
+
+<section>
+<h2>The best weeks and times to fly</h2>
+<p class="sub">Each number is the share of flights with serious trouble. Rows are weeks, and columns are the time of day starting then.</p>
+<ul class="key" aria-label="Share of flights with serious trouble"><li><i class="c0"></i>Under 4%</li><li><i class="c1"></i>4–5%</li><li><i class="c2"></i>6–7%</li><li><i class="c3"></i>8–10%</li><li><i class="c4"></i>11% or more</li></ul>
+<!-- when:start (written by flights.py, do not edit) -->
+<div class="ways"><div class="way"><h3>Flying in</h3><p>By scheduled landing time. 5% of flights due before 11 am had serious trouble, and 10% of those due after 10 pm.</p><table class="heat"><thead><tr><th scope="col"><span class="vh">Week starting</span></th><th scope="col">5 am</th><th scope="col">9 am</th><th scope="col">11 am</th><th scope="col">2 pm</th><th scope="col">5 pm</th><th scope="col">8 pm</th><th scope="col">10 pm</th></tr></thead><tbody><tr><th scope="row">Dec 1</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">6%</td></tr><tr><th scope="row">Dec 8</th><td class="c1">4%</td><td class="c0">3%</td><td class="c1">4%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c2">6%</td></tr><tr><th scope="row">Dec 15</th><td class="c2">7%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c3">8%</td><td class="c3">8%</td><td class="c3">8%</td><td class="c3">10%</td></tr><tr><th scope="row">Dec 22</th><td class="c3">9%</td><td class="c3">9%</td><td class="c4">11%</td><td class="c4">13%</td><td class="c4">13%</td><td class="c4">15%</td><td class="c4">17%</td></tr><tr><th scope="row">Dec 29</th><td class="c3">8%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c3">9%</td><td class="c4">11%</td><td class="c4">11%</td><td class="c4">15%</td></tr><tr><th scope="row">Jan 5</th><td class="c2">7%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c3">8%</td><td class="c3">9%</td><td class="c3">8%</td><td class="c4">11%</td></tr><tr><th scope="row">Jan 12</th><td class="c2">7%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c3">8%</td></tr><tr><th scope="row">Jan 19</th><td class="c2">6%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c3">8%</td></tr><tr><th scope="row">Jan 26</th><td class="c1">4%</td><td class="c1">5%</td><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">6%</td></tr><tr><th scope="row">Feb 2</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">7%</td></tr><tr><th scope="row">Feb 9</th><td class="c1">4%</td><td class="c0">3%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c3">10%</td></tr><tr><th scope="row">Feb 16</th><td class="c1">4%</td><td class="c1">5%</td><td class="c3">8%</td><td class="c3">9%</td><td class="c3">9%</td><td class="c3">10%</td><td class="c4">14%</td></tr><tr><th scope="row">Feb 23</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c3">8%</td></tr><tr><th scope="row">Mar 2</th><td class="c1">4%</td><td class="c0">3%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c3">8%</td><td class="c3">9%</td></tr><tr><th scope="row">Mar 9</th><td class="c1">4%</td><td class="c1">4%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c3">8%</td><td class="c4">14%</td></tr><tr><th scope="row">Mar 16</th><td class="c0">2%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c3">9%</td></tr><tr><th scope="row">Mar 23</th><td class="c0">3%</td><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c3">9%</td></tr></tbody></table></div><div class="way"><h3>Flying home</h3><p>By scheduled takeoff time. 5% of flights before 11 am had serious trouble, and 8% of those from 5 pm to 8 pm.</p><table class="heat"><thead><tr><th scope="col"><span class="vh">Week starting</span></th><th scope="col">5 am</th><th scope="col">9 am</th><th scope="col">11 am</th><th scope="col">2 pm</th><th scope="col">5 pm</th><th scope="col">8 pm</th><th scope="col">10 pm</th></tr></thead><tbody><tr><th scope="row">Dec 1</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">4%</td><td class="c1">5%</td></tr><tr><th scope="row">Dec 8</th><td class="c0">3%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">7%</td><td class="c2">6%</td><td class="c2">7%</td></tr><tr><th scope="row">Dec 15</th><td class="c2">6%</td><td class="c2">7%</td><td class="c3">9%</td><td class="c3">8%</td><td class="c3">10%</td><td class="c3">8%</td><td class="c3">8%</td></tr><tr><th scope="row">Dec 22</th><td class="c3">9%</td><td class="c3">10%</td><td class="c4">12%</td><td class="c4">14%</td><td class="c4">16%</td><td class="c4">12%</td><td class="c4">13%</td></tr><tr><th scope="row">Dec 29</th><td class="c2">7%</td><td class="c2">7%</td><td class="c3">10%</td><td class="c3">10%</td><td class="c4">11%</td><td class="c3">9%</td><td class="c4">11%</td></tr><tr><th scope="row">Jan 5</th><td class="c2">7%</td><td class="c2">6%</td><td class="c3">9%</td><td class="c3">9%</td><td class="c3">9%</td><td class="c3">8%</td><td class="c3">8%</td></tr><tr><th scope="row">Jan 12</th><td class="c1">5%</td><td class="c1">5%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c2">7%</td><td class="c1">5%</td></tr><tr><th scope="row">Jan 19</th><td class="c2">6%</td><td class="c2">6%</td><td class="c3">8%</td><td class="c2">7%</td><td class="c3">9%</td><td class="c2">6%</td><td class="c2">6%</td></tr><tr><th scope="row">Jan 26</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c1">4%</td><td class="c1">5%</td></tr><tr><th scope="row">Feb 2</th><td class="c1">4%</td><td class="c1">4%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c3">8%</td><td class="c1">5%</td><td class="c1">4%</td></tr><tr><th scope="row">Feb 9</th><td class="c1">4%</td><td class="c1">4%</td><td class="c2">6%</td><td class="c1">5%</td><td class="c2">7%</td><td class="c1">4%</td><td class="c1">5%</td></tr><tr><th scope="row">Feb 16</th><td class="c1">5%</td><td class="c1">5%</td><td class="c3">9%</td><td class="c3">10%</td><td class="c3">10%</td><td class="c3">8%</td><td class="c3">10%</td></tr><tr><th scope="row">Feb 23</th><td class="c1">4%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c1">5%</td><td class="c2">7%</td></tr><tr><th scope="row">Mar 2</th><td class="c1">5%</td><td class="c1">5%</td><td class="c2">7%</td><td class="c3">8%</td><td class="c3">9%</td><td class="c2">6%</td><td class="c2">6%</td></tr><tr><th scope="row">Mar 9</th><td class="c2">6%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c3">8%</td><td class="c3">9%</td><td class="c1">5%</td><td class="c2">7%</td></tr><tr><th scope="row">Mar 16</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">6%</td><td class="c1">5%</td><td class="c1">5%</td></tr><tr><th scope="row">Mar 23</th><td class="c1">4%</td><td class="c1">4%</td><td class="c1">5%</td><td class="c2">6%</td><td class="c2">7%</td><td class="c1">4%</td><td class="c2">6%</td></tr></tbody></table></div></div>
+<p class="sub">Christmas is the worst stretch. From December 20 to January 3, 10% of flights in had serious trouble, against 6% the rest of the winter. Southwest’s breakdown in 2022 isn’t the reason. Leaving it out only moves the number from 10.2% to 9.8%.</p>
+<!-- when:end -->
+</section>
+
+<section>
+<h2>Where you’re flying from</h2>
+<!-- from:start (written by flights.py, do not edit) -->
+<table class="bars"><caption>Flights to Salt Lake City an hour late or worse</caption><thead class="vh"><tr><th scope="col">From</th><th></th><th scope="col">Share of flights</th></tr></thead><tbody><tr><th scope="row">San Francisco</th><td><i style="width:100.0%"></i></td><td><b>11.0%</b></td></tr><tr><th scope="row">Newark</th><td><i style="width:99.0%"></i></td><td><b>10.8%</b></td></tr><tr><th scope="row">Boston</th><td><i style="width:94.5%"></i></td><td><b>10.3%</b></td></tr><tr><th scope="row">Chicago (O’Hare)</th><td><i style="width:88.1%"></i></td><td><b>9.7%</b></td></tr><tr><th scope="row">New York (JFK)</th><td><i style="width:77.0%"></i></td><td><b>8.4%</b></td></tr><tr><th scope="row">Dallas–Fort Worth</th><td><i style="width:76.4%"></i></td><td><b>8.4%</b></td></tr><tr><th scope="row">Denver</th><td><i style="width:73.6%"></i></td><td><b>8.1%</b></td></tr><tr><th scope="row">Houston (IAH)</th><td><i style="width:70.2%"></i></td><td><b>7.7%</b></td></tr><tr><th scope="row">Orlando</th><td><i style="width:63.2%"></i></td><td><b>6.9%</b></td></tr><tr><th scope="row">Los Angeles (LAX)</th><td><i style="width:55.7%"></i></td><td><b>6.1%</b></td></tr><tr><th scope="row">Las Vegas</th><td><i style="width:53.6%"></i></td><td><b>5.9%</b></td></tr><tr><th scope="row">Detroit</th><td><i style="width:49.8%"></i></td><td><b>5.5%</b></td></tr><tr><th scope="row">San Diego</th><td><i style="width:47.7%"></i></td><td><b>5.2%</b></td></tr><tr><th scope="row">Seattle</th><td><i style="width:46.5%"></i></td><td><b>5.1%</b></td></tr><tr><th scope="row">Phoenix</th><td><i style="width:44.8%"></i></td><td><b>4.9%</b></td></tr><tr><th scope="row">Portland, OR</th><td><i style="width:42.6%"></i></td><td><b>4.7%</b></td></tr><tr><th scope="row">Atlanta</th><td><i style="width:41.1%"></i></td><td><b>4.5%</b></td></tr><tr><th scope="row">Minneapolis</th><td><i style="width:38.5%"></i></td><td><b>4.2%</b></td></tr></tbody></table>
+<!-- from:end -->
+<p class="note">These are nonstop flights. A connection gives you a second chance to be late, and a missed one isn’t counted here.</p>
+</section>
+
+<section>
+<h2>After you land</h2>
+<p class="sub">The drive to Park City takes about 40 minutes in good conditions. It climbs over Parleys Summit, so check the roads even when it’s dry at the airport.</p>
+<a class="next" href="../park-city-traffic/">See the best times to drive into Park City</a>
+</section>
+
+<!-- snow data:start (written by pages.py, do not edit) -->
+<section>
+<h2>More snow data</h2>
+<ul style="list-style:none;padding:0;margin:0 0 14px"><li><a class="next" href="../park-city-traffic/">When should you drive into Park City?</a></li><li><a class="next" href="../best-time-to-ski/">When’s the best time to ski Park City?</a></li><li><a class="next" href="../30-day-forecast/">What’s the 30-day snow forecast for Park City?</a></li><li><a class="next" href="../snow-data/">See all snow data</a></li></ul>
+</section>
+<!-- snow data:end -->
+
+<footer>
+<!-- tip jar:start (written by pages.py, do not edit) -->
+<div class="tipjar">
+<div><h2>Find this useful?</h2><p>This site is free and has no ads. Tips are optional.</p></div>
+<a class="tiplink" id="tipLink" href="https://ko-fi.com/parkcitypow" target="_blank" rel="noopener">Leave a tip</a>
+</div>
+<!-- tip jar:end -->
+<p>Flights: the US Bureau of Transportation Statistics’ on-time records, December to March, for nine winters from 2015–16 to 2025–26. The two pandemic winters are left out. They cover flights within the US by the larger airlines. International flights and the smallest airlines aren’t included. Flights in are timed at arrival, and flights home at departure.</p>
+<p>Snow: the day’s total at the Salt Lake City airport, from NOAA. A storm can arrive after most of that day’s flights, so these numbers may understate what snow does while it’s falling.</p>
+<p>These are past winters, not a forecast. Check with your airline before you leave.</p>
+</footer>
+</main>
+<script src="../count.js" defer></script>
+</body>
+</html>

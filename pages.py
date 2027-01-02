@@ -111,7 +111,9 @@ def home(d, topic, sec, about, hub=False, top=''):
     links = ''.join(row(p['slug'], f'<span class="acc-k">{esc(p["label"])}</span>', p['title'], hook=' id="lh"' if p['slug'] == '30-day-forecast' else '')
                     for s in d['featured'] for p in d['pages'] if p['slug'] == s and p['topic'] == topic)
     if hub: links += row(HUB, '', 'See all snow data', ' all')
+    live = '<div class="live" id="live" hidden></div>\n' if topic == TRIP else ''      # filled in by index.html, from live/worker.js
     return (f'<section id="sec-{sec}" aria-labelledby="g-{sec}">\n<div class="ghead">\n<h2 id="g-{sec}" tabindex="-1">{esc(topic)} <small>{esc(about)}</small></h2>\n</div>\n'
+            f'{live}'
             f'<div class="stack sdata">{top}<div class="sdlinks">{links}</div></div>\n</section>')
 
 
@@ -197,7 +199,15 @@ def melt():
     return svg(out)
 
 
-PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt}
+def planes():
+    d = data('slc-flight-delays')['snow']; top = max(s['bad'] for s in d); out = ''
+    for i, s in enumerate(d):
+        h = 132 * s['bad'] / top
+        out += f'<rect x="{i * 64 + 4}" y="{138 - h:.1f}" width="52" height="{h:.1f}"/>'
+    return svg(f'<g style="fill:var(--link)">{out}</g>')
+
+
+PICTURES = {'utah-snowpack': lines, '30-day-forecast': weeks, 'el-nino': dots, 'snow-totals': columns, 'best-time-to-ski': calendar, 'deer-valley': mountain, 'park-city-traffic': rush, 'snow-melt': melt, 'slc-flight-delays': planes}
 
 
 def hub(d):
