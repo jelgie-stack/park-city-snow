@@ -23,16 +23,27 @@ TH = [1, 3, 6, 12]
 S = requests.Session()
 
 
-def get(url, **kw):
+DOWN = set()   # optional sources that stopped answering during this run
+
+
+def get(url, optional=False, **kw):
+    """Fetch with retries. optional: a source we can do without, so give up within about two minutes, and at once after that.
+    GitHub stops the whole refresh at 20 minutes, which once cost us the forecast while we waited for the snow station's site."""
     import time
-    for i in range(5):
+    host = url.split('/')[2]
+    if host in DOWN: raise RuntimeError(f'{host} is not answering')
+    tries, wait = (2, (10, 45)) if optional else (5, 120)
+    for i in range(tries):
+        silent = False
         try:
-            r = S.get(url, timeout=120, **kw)
+            r = S.get(url, timeout=wait, **kw)
             if r.ok: return r
             print(f'fetch {url} -> HTTP {r.status_code}: {r.text[:200]}', file=sys.stderr)
         except Exception as e:
+            silent = True
             print(f'fetch {url} -> {e}', file=sys.stderr)
-        time.sleep(5 * 2 ** i)  # back off: 5, 10, 20, 40, 80 s
+        if i < tries - 1: time.sleep(5 * 2 ** i)  # back off: 5, 10, 20, 40 s
+    if optional and silent: DOWN.add(host)
     raise RuntimeError('fetch failed: ' + url)
 
 
@@ -132,7 +143,7 @@ def storm_blocks(snow, water, temp, day):
 def snotel(start, end, elems):
     u = ('https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/start_of_period/'
          f'814:UT:SNTL%7Cid=%22%22%7Cname/{start},{end}/{elems}')
-    txt = '\n'.join(l for l in get(u).text.splitlines() if not l.startswith('#'))
+    txt = '\n'.join(l for l in get(u, optional=True).text.splitlines() if not l.startswith('#'))
     return pd.read_csv(io.StringIO(txt), parse_dates=['Date'])
 
 
@@ -281,7 +292,7 @@ def cpc_outlooks():
         d = os.path.join(tmp, name)
         if not os.path.isdir(d):
             zp = os.path.join(tmp, name + '.zip')
-            with open(zp, 'wb') as f: f.write(get(CPC + name + '_latest.zip').content)
+            with open(zp, 'wb') as f: f.write(get(CPC + name + '_latest.zip', optional=True).content)
             zipfile.ZipFile(zp).extractall(d)
         return d
 

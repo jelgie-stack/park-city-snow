@@ -20,12 +20,12 @@ SEASONS = {'DJF': 'Dec–Feb', 'JFM': 'Jan–Mar', 'FMA': 'Feb–Apr', 'MAM': 'M
 
 
 def get(url):
-    for n in range(3):
+    for n in range(2):      # give up quickly: a slow site must not use up the refresh's 20 minutes
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'snow-page'}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'snow-page'}), timeout=20) as r:
                 return r.read().decode('utf-8')
         except OSError:
-            if n == 2: raise
+            if n == 1: raise
             time.sleep(5)
 
 
