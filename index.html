@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="How much snow Park City, Utah will get in the next 10 days, at the summit and in town, day by day. Plus storm timing, a snow map and snowpack vs normal. Free, no ads.">
+<meta name="description" content="Park City, Utah snow forecast for the next 10 and 15 days at the summit and in town. Storm timing, a snow map and snowpack vs normal. Free, no ads.">
 <script>document.documentElement.className='js'</script>
-<title>Park City Snow Forecast and Snowpack | Park City Pow</title>
+<title>Park City Snow Forecast: 10 and 15 Day Totals | Park City Pow</title>
 <link rel="canonical" href="https://parkcitypow.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Park City Pow: 10-Day Snow Forecast">
@@ -95,14 +95,15 @@ button:focus-visible,.dayrow:focus-visible{outline:3px solid var(--accent);outli
 .eyebrow{font-size:14px;font-weight:600;color:var(--muted);margin:0}
 .sub{color:var(--text2);margin:0 0 12px;font-size:14px}
 .note{color:var(--muted);font-size:13px;margin:10px 0 0}
-h1,h2,h3,.acc-t{text-wrap:balance}
+h1,h2,h3,.lead,.acc-t{text-wrap:balance}
 h3.h3{font-size:15px;margin:18px 0 8px;letter-spacing:-.01em}
 h3.h3:first-child{margin-top:4px}
 
 /* ---------- GLANCE ---------- */
 .glance{padding:14px 14px 12px;margin-top:10px}
+.glance .eyebrow h1{font:inherit;letter-spacing:inherit;margin:0}
 .glance .eyebrow{display:flex;justify-content:space-between;align-items:center;gap:0 8px;flex-wrap:wrap;font-weight:400}
-.glance h1{font-size:22px;line-height:1.22;margin:6px 0 2px;letter-spacing:-.02em}
+.glance .lead{font-size:22px;line-height:1.22;margin:6px 0 2px;letter-spacing:-.02em}
 .gsub{margin:0;color:var(--text2);font-size:14px}
 .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
 .tot{min-width:0;border-radius:12px;padding:8px 11px;background:var(--track);border:2px solid transparent}
@@ -301,7 +302,7 @@ h3.h3:first-child{margin-top:4px}
 @media (prefers-reduced-motion: reduce){.spinner{animation:none}.tip,.chev{transition:none}}
 
 @media (max-width:370px){
-  .glance h1{font-size:20px}
+  .glance .lead{font-size:20px}
   .tot .tv{font-size:26px}
 
   .acc-viz{display:none}
@@ -311,7 +312,7 @@ h3.h3:first-child{margin-top:4px}
 @media (min-width:600px){
   .wrap{padding-left:16px;padding-right:16px}
   .glance{padding:18px 20px 14px}
-  .glance h1{font-size:26px}
+  .glance .lead{font-size:26px}
 
   .acc-btn{padding:12px 18px 12px 20px}
   .acc-body{padding:2px 20px 20px}
@@ -336,7 +337,7 @@ h3.h3:first-child{margin-top:4px}
   .glance .gl>*{grid-column:1}
   .glance .gl>.totals{grid-area:1/2/5/3;align-self:end;margin:0}
   .glance .gr{grid-column:1/3;margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
-  .glance h1{font-size:28px}
+  .glance .lead{font-size:28px}
 
   .stack.two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
   .stack.two .full{grid-column:1/-1}
@@ -406,9 +407,9 @@ body{font-family:var(--font-body);font-size:15px;line-height:1.45}
 .stack .card:first-child,.stack .card[hidden]:first-child+.card{border-top:0}
 
 /* display: condensed capitals for heads and figures */
-.glance h1,.acc-t,.ghead h2,.tot .tv,.tile b,.wkrow .wp,.odd .ov,.mval,.dcol .ptop,.h3,.chartttl,.retry{font-family:var(--font-display);font-weight:800;letter-spacing:-.005em}
-.glance h1{text-transform:uppercase}
-.glance h1{font-size:34px;line-height:1}
+.glance .lead,.acc-t,.ghead h2,.tot .tv,.tile b,.wkrow .wp,.odd .ov,.mval,.dcol .ptop,.h3,.chartttl,.retry{font-family:var(--font-display);font-weight:800;letter-spacing:-.005em}
+.glance .lead{text-transform:uppercase}
+.glance .lead{font-size:34px;line-height:1}
 .acc-t{font-size:22px;line-height:1.02;margin-top:3px}
 .ghead{margin:28px 0 10px}
 .ghead h2{font-size:28px;line-height:1}
@@ -599,7 +600,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 @media (max-width:370px){
   .acc-btn>span:empty{display:none}
   .cl .pc{font-size:12px;letter-spacing:-.05em}
-  .glance h1{font-size:28px}
+  .glance .lead{font-size:28px}
   .tot .tv{font-size:44px}
   .tot{align-content:flex-start}.tot .tk{flex-basis:100%} /* both labels under their number, so the pair lines up */
 
@@ -608,12 +609,12 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
   .glance{padding-left:0;padding-right:0}
   .acc-btn{padding-left:0;padding-right:8px}
   .acc-body{padding-left:0;padding-right:0}
-  .glance h1{font-size:40px}
+  .glance .lead{font-size:40px}
 
 }
 @media (min-width:960px){
   .glance{padding-left:0;padding-right:0}
-  .glance h1{font-size:52px}
+  .glance .lead{font-size:52px}
   .tot .tv{font-size:84px}
   .tot .tk{font-size:18px}.tot .tr{font-size:16px}
 
@@ -682,9 +683,9 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
     <!-- GLANCE -->
     <section class="card glance" aria-labelledby="vh">
       <div class="gl">
-        <div class="eyebrow"><span id="gDates"></span><button type="button" class="conf-tog" id="confTog" aria-expanded="false" aria-controls="confWhy"></button></div>
+        <div class="eyebrow"><h1 id="gDates"></h1><button type="button" class="conf-tog" id="confTog" aria-expanded="false" aria-controls="confWhy"></button></div>
         <p class="conf-why" id="confWhy" hidden></p>
-        <h1 id="vh"></h1>
+        <p class="lead" id="vh"></p>
         <p class="gsub" id="vSub" hidden></p>
         <div class="totals" id="totals" role="group" aria-label="Most likely 10-day snow totals"></div>
         <div class="upd" id="updated" hidden></div>
@@ -1226,7 +1227,7 @@ function renderGlance(f){
   var sd=f.days[st.si];
   $('vSub').textContent=nb((st.likeliest?'Likeliest':'Biggest')+' day: '+DOW[sd.dow]+', '+sd.label.split(' ').slice(1).join(' ')+' ('+sd.p['1']+'% chance of 1″+ at '+(site==='summit'?'the summit':'town')+').');
   var d0=fmtRangeDate(f.total.start),d1=fmtRangeDate(f.total.end),m=d0.split(' ')[0]+' ';
-  $('gDates').textContent='Next 10 days, '+d0+'–'+(d1.indexOf(m)===0?d1.slice(m.length):d1);
+  $('gDates').textContent='Park City snow forecast, '+d0+'–'+(d1.indexOf(m)===0?d1.slice(m.length):d1);
   // totals: both sites
   var tb=$('totals');clear(tb);
   ['summit','town'].forEach(function(s){
