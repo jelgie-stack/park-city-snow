@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Deer Valley Snow Forecast: 10 Days, Top to Bottom | Park City Pow</title>
+<meta name="description" content="How much snow is Deer Valley getting? A free 10-day snow forecast with the likely range, the next storm, and how much falls from Empire down to East Village.">
+<link rel="canonical" href="https://parkcitypow.com/deer-valley/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Park City Pow">
+<meta property="og:title" content="Deer Valley snow forecast">
+<meta property="og:description" content="The next 10 days, and how much falls from Empire down to East Village. An independent forecast.">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=3">
+<link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same look as the home page and the other data pages: white paper, cold ink, square corners, 2px rules. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format("woff2")}
+:root{color-scheme:light;
+  --display:"Barlow Condensed",-apple-system,BlinkMacSystemFont,"Arial Narrow",sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg:#f8fafe;--text:#0a0d12;--text2:#2a2e35;--muted:#585e67;--line:#d4d8de;--ghost:#dde1e8;--link:#1f50f5;--focus:#df2321;
+  --snow:#1f50f5;--rock:#0a0d12;--pale:#b9c9fc;--other:#8b929d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#262b33;--link:#86acff;--focus:#ff4a3d;
+  --snow:#9db8ff;--rock:#2b313b;--pale:#2c4590;--other:#747c88}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:var(--link)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 12px}
+header{border-bottom:2px solid var(--text)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
+.back{font-size:15px;padding:12px 0}
+h1{font:800 42px/.98 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:28px 0 12px;max-width:20ch;text-wrap:balance}
+.lede{font-size:18px;line-height:1.45;color:var(--text2);max-width:60ch;margin:0 0 20px;text-wrap:pretty}
+h2{font:800 28px/1.02 var(--display);margin:0 0 6px;text-wrap:balance}
+section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
+.sub{color:var(--text2);margin:0 0 14px;max-width:64ch;text-wrap:pretty}
+.note{max-width:64ch;color:var(--muted);margin:0 0 14px;text-wrap:pretty}
+ul{list-style:none;padding:0;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;margin-bottom:16px}
+.tiles li{border-top:4px solid var(--text);padding-top:8px;display:flex;flex-direction:column}
+.tiles h2{font:600 15px/1.25 var(--body);margin:0}
+.tiles small{font-size:13px;color:var(--muted)}
+.tiles b{font:800 46px/1 var(--display);margin:8px 0 2px}
+.tiles span{font-size:15px;line-height:1.35;color:var(--text2)}
+.pick{display:grid;grid-template-columns:1.15fr repeat(var(--n,7),1fr);border:2px solid var(--text);max-width:620px}
+.pick button{font:600 13px/1.15 var(--body);min-height:48px;padding:0;border:0;background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
+.pick button b{display:block;font:800 19px/1 var(--display)}
+.pick button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.read{min-height:48px;margin:12px 0 0;font-size:15px;line-height:1.4;color:var(--text2)}
+.read b{font:800 21px/1.1 var(--display);color:var(--text);margin-right:8px}
+.chart svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;outline-offset:3px}
+:focus-visible{outline:2px solid var(--focus)}
+svg text{font-family:var(--body);font-size:13px;fill:var(--muted)}
+svg .name{fill:var(--text);font-weight:600}
+svg .big{font:800 28px var(--display);fill:var(--text)}
+svg .ft{fill:#f4f6fa;font-size:12px}
+.cap{font-size:14px;color:var(--muted);margin:10px 0 6px;max-width:64ch;text-wrap:pretty}
+.dhead{display:flex;justify-content:flex-end;max-width:760px;font-size:13px;color:var(--muted);margin:0}
+ol{list-style:none;padding:0;margin:0}
+.days{max-width:760px;margin-bottom:14px}
+.days li{display:grid;grid-template-columns:3.9em 1fr 4.3em 2.7em;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.days h3{font:600 16px/1.2 var(--body);margin:0}.days small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.days div{position:relative;height:24px}
+.days u{position:absolute;top:0;bottom:0;background:var(--pale)}.days i{position:absolute;left:0;top:7px;height:10px;background:var(--snow)}
+.days p{margin:0;line-height:1.2}.days b{display:block;font-weight:600;font-size:17px}.days p span{font-size:14px;color:var(--muted);white-space:nowrap}
+.days em{font-style:normal;text-align:right;font-size:15px;color:var(--text2)}
+.pairs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;max-width:760px;margin-bottom:16px}
+.pairs li{display:flex;flex-direction:column;text-align:center;font-size:14px;color:var(--muted)}
+.pairs h3{order:1;font:600 14px/1.3 var(--body);color:var(--text);margin:5px 0 2px}
+.pairs div{height:160px;border-bottom:2px solid var(--text);display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.pairs i{flex:0 1 26px}.pc{background:var(--other)}.dv{background:var(--snow)}
+.pairs li>span,.pairs li>b{order:2;line-height:1.35}.pairs li>b{font-weight:600;color:var(--text)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted);margin:0 0 12px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px}.key b{font-weight:600;color:var(--text)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.old{border:2px solid var(--text);padding:10px 12px;margin:16px 0 0;max-width:64ch}
+.next{display:inline-block;padding:10px 24px 10px 0;font-weight:600}
+.all summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--link)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg);white-space:normal;min-width:8.5em}
+tbody th{font-weight:600}thead th{font-weight:600;color:var(--muted);font-size:14px}
+footer{border-top:2px solid var(--text);margin-top:32px;padding:14px 0 40px;font-size:14px;color:var(--muted)}
+footer p{max-width:74ch;margin:0 0 10px}
+html:not(.js) .needs-js{display:none}
+@media (max-width:359px){.days li{grid-template-columns:3.7em 1fr 4em 2.5em;gap:7px}.pairs{gap:3px}.pairs li{font-size:13px}svg .ft{font-size:11px}svg text{font-size:12px}}
+@media (min-width:600px){.wrap{padding:0 16px}h1{font-size:60px}.lede{font-size:20px}h2{font-size:34px}
+  .tiles{gap:20px;max-width:760px}.tiles b{font-size:64px}.pairs{gap:12px}svg .big{font-size:42px}svg text{font-size:15px}svg .ft{font-size:14px}
+  .days li{grid-template-columns:7em 1fr 4.6em 3em;gap:16px}.days small{display:inline;margin-left:4px}}
+@media (min-width:960px){h1{font-size:84px}.tiles b{font-size:76px}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../">Park City Pow</a><a class="back" href="../">See the Park City forecast</a></div></header>
+<main class="wrap">
+<h1>Deer Valley snow forecast</h1>
+<!-- now:start (written by deervalley.py, do not edit) -->
+<p class="lede">Expect about 29″ of snow near the top of Deer Valley by Jan 11, and less lower down. The next storm starts Saturday.</p>
+<ul class="tiles"><li><h2>Next 10 days</h2><small>Jan 2–11</small><b>29″</b><span>near the top, likely 17–43″</span></li><li><h2>Next storm</h2><small>Jan 2–4</small><b>Sat–Mon</b><span>about 7.5″ on Saturday, the biggest day</span></li></ul>
+<!-- now:end -->
+<p class="note">This is an independent forecast, not Deer Valley Resort’s snow report. For open lifts, runs and today’s snow depth, see <a href="https://www.deervalley.com/">the resort’s own site</a>.</p>
+<p class="old" id="old" role="status" hidden></p>
+
+<section>
+<!-- slice:start (written by deervalley.py, do not edit) -->
+<h2>Empire gets about 3 times the snow of East Village</h2>
+<p class="sub">A slice through the mountain from west to east, with the National Weather Service’s snow forecast lying on it. Empire gets about 20″ through Jan 8 and East Village about 7″.</p>
+<!-- slice:end -->
+<div class="needs-js" id="charts">
+<div class="pick" id="pick" role="group" aria-label="Show the snow for"></div>
+<p class="read" id="read" aria-live="polite"></p>
+<div class="chart" id="slice"></div>
+<p class="cap">The snow is drawn much thicker than life, and single days thicker than the total. Each amount is the average for a 1.5-mile square, so the very tops can get more.</p>
+</div>
+<!-- table:start (written by deervalley.py, do not edit) -->
+<details class="all"><summary>See every area and day as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Snow by area and day"><table><thead><tr><th scope="col">Area</th><th scope="col">Average height</th><th scope="col">Total</th><th scope="col">Sat 2</th><th scope="col">Sun 3</th><th scope="col">Mon 4</th><th scope="col">Tue 5</th><th scope="col">Wed 6</th><th scope="col">Thu 7</th><th scope="col">Fri 8</th></tr></thead><tbody><tr><th scope="row">Jupiter, on the Park City side</th><td>9,826 ft</td><td><b>23″</b></td><td>10″</td><td>1.5″</td><td>3″</td><td>1″</td><td>0.5″</td><td>4.5″</td><td>2″</td></tr><tr><th scope="row">Empire</th><td>9,406 ft</td><td><b>20″</b></td><td>9″</td><td>1″</td><td>3″</td><td>0.8″</td><td>0.5″</td><td>3.5″</td><td>2″</td></tr><tr><th scope="row">Flagstaff and Silver Lake</th><td>8,796 ft</td><td><b>16″</b></td><td>7″</td><td>1″</td><td>2.5″</td><td>0.7″</td><td>0.4″</td><td>3″</td><td>1.5″</td></tr><tr><th scope="row">Bald Mountain</th><td>8,258 ft</td><td><b>12″</b></td><td>5″</td><td>0.8″</td><td>2″</td><td>0.4″</td><td>0.2″</td><td>2.5″</td><td>1″</td></tr><tr><th scope="row">Snow Park</th><td>7,454 ft</td><td><b>12″</b></td><td>5″</td><td>0.8″</td><td>2″</td><td>0.7″</td><td>0.1″</td><td>2″</td><td>1.5″</td></tr><tr><th scope="row">East Village</th><td>6,398 ft</td><td><b>7″</b></td><td>2.5″</td><td>0.7″</td><td>2″</td><td>0.3″</td><td>0.1″</td><td>0.7″</td><td>0.9″</td></tr></tbody></table></div></details>
+<!-- table:end -->
+</section>
+
+<!-- days:start (written by deervalley.py, do not edit) -->
+<section>
+<h2>Day by day near the top</h2>
+<p class="sub">The likely amount each day at the top of Empire, 9,553 ft. The pale bar is the likely range.</p>
+<p class="dhead" aria-hidden="true"><span>Chance of 1″+</span></p>
+<ol class="days"><li><h3>Sat <small>Jan 2</small></h3><div aria-hidden="true"><u style="left:42.7%;right:0.0%"></u><i style="width:64.1%"></i></div><p><b>7.5″</b><span>5–12″</span></p><em><span class="vh">Chance of 1″ or more: </span>100%</em></li><li><h3>Sun <small>Jan 3</small></h3><div aria-hidden="true"><u style="left:1.7%;right:65.0%"></u><i style="width:14.5%"></i></div><p><b>1.5″</b><span>0.2–4″</span></p><em><span class="vh">Chance of 1″ or more: </span>65%</em></li><li><h3>Mon <small>Jan 4</small></h3><div aria-hidden="true"><u style="left:6.8%;right:53.0%"></u><i style="width:24.8%"></i></div><p><b>3″</b><span>0.8–5.5″</span></p><em><span class="vh">Chance of 1″ or more: </span>89%</em></li><li><h3>Tue <small>Jan 5</small></h3><div aria-hidden="true"><u style="left:0.0%;right:76.1%"></u><i style="width:1.7%"></i></div><p><b>0.2″</b><span>0–3″</span></p><em><span class="vh">Chance of 1″ or more: </span>29%</em></li><li><h3>Wed <small>Jan 6</small></h3><div aria-hidden="true"><u style="left:0.0%;right:76.1%"></u><i style="width:0.9%"></i></div><p><b>0.1″</b><span>0–3″</span></p><em><span class="vh">Chance of 1″ or more: </span>26%</em></li><li><h3>Thu <small>Jan 7</small></h3><div aria-hidden="true"><u style="left:0.0%;right:18.8%"></u><i style="width:30.8%"></i></div><p><b>3.5″</b><span>0–9.5″</span></p><em><span class="vh">Chance of 1″ or more: </span>75%</em></li><li><h3>Fri <small>Jan 8</small></h3><div aria-hidden="true"><u style="left:0.0%;right:40.2%"></u><i style="width:17.9%"></i></div><p><b>2″</b><span>0–7″</span></p><em><span class="vh">Chance of 1″ or more: </span>68%</em></li><li><h3>Sat <small>Jan 9</small></h3><div aria-hidden="true"><u style="left:0.0%;right:69.2%"></u><i style="width:0.9%"></i></div><p><b>0.1″</b><span>0–3.5″</span></p><em><span class="vh">Chance of 1″ or more: </span>28%</em></li><li><h3>Sun <small>Jan 10</small></h3><div aria-hidden="true"><u style="left:0.0%;right:38.5%"></u><i style="width:14.5%"></i></div><p><b>1.5″</b><span>0–7″</span></p><em><span class="vh">Chance of 1″ or more: </span>62%</em></li><li><h3>Mon <small>Jan 11</small></h3><div aria-hidden="true"><u style="left:0.0%;right:20.5%"></u><i style="width:11.1%"></i></div><p><b>1.5″</b><span>0–9.5″</span></p><em><span class="vh">Chance of 1″ or more: </span>53%</em></li></ol>
+<p class="note">Most days’ amounts are far from certain, above all after the first five or so. Daily amounts don’t add up to the 10-day total, because the storms could land on different days.</p>
+</section>
+<section>
+<h2>Park City is forecast to get more than Deer Valley</h2>
+<p class="sub">Averaged over all the ground at each resort, Park City Mountain gets about 18″ through Jan 8 and Deer Valley about 12″. Deer Valley’s ground is lower, about 7,800 ft on average against 8,500 ft, and farther east. Storms here mostly come from the west.</p>
+<p class="key"><span><i class="pc"></i>Park City Mountain</span><span><i class="dv"></i><b>Deer Valley</b></span></p>
+<ul class="pairs" style="--n:7"><li><h3>Sat</h3><div aria-hidden="true"><i class="pc" style="height:100.0%"></i><i class="dv" style="height:61.3%"></i></div><span><span class="vh">Park City Mountain </span>8.5″</span><b><span class="vh">Deer Valley </span>5.5″</b></li><li><h3>Sun</h3><div aria-hidden="true"><i class="pc" style="height:16.5%"></i><i class="dv" style="height:10.0%"></i></div><span><span class="vh">Park City Mountain </span>1.5″</span><b><span class="vh">Deer Valley </span>0.9″</b></li><li><h3>Mon</h3><div aria-hidden="true"><i class="pc" style="height:29.6%"></i><i class="dv" style="height:23.5%"></i></div><span><span class="vh">Park City Mountain </span>2.5″</span><b><span class="vh">Deer Valley </span>2″</b></li><li><h3>Tue</h3><div aria-hidden="true"><i class="pc" style="height:9.2%"></i><i class="dv" style="height:5.8%"></i></div><span><span class="vh">Park City Mountain </span>0.8″</span><b><span class="vh">Deer Valley </span>0.5″</b></li><li><h3>Wed</h3><div aria-hidden="true"><i class="pc" style="height:3.7%"></i><i class="dv" style="height:2.4%"></i></div><span><span class="vh">Park City Mountain </span>0.3″</span><b><span class="vh">Deer Valley </span>0.2″</b></li><li><h3>Thu</h3><div aria-hidden="true"><i class="pc" style="height:32.7%"></i><i class="dv" style="height:24.1%"></i></div><span><span class="vh">Park City Mountain </span>3″</span><b><span class="vh">Deer Valley </span>2″</b></li><li><h3>Fri</h3><div aria-hidden="true"><i class="pc" style="height:19.8%"></i><i class="dv" style="height:14.1%"></i></div><span><span class="vh">Park City Mountain </span>1.5″</span><b><span class="vh">Deer Valley </span>1″</b></li></ul>
+</section>
+<!-- days:end -->
+
+<section>
+<h2>What about the rest of Park City?</h2>
+<p class="note"><a class="next" href="../">See Park City’s 10-day snow forecast and map</a></p>
+</section>
+
+<!-- snow data:start (written by pages.py, do not edit) -->
+<section>
+<h2>More snow data</h2>
+<ul style="list-style:none;padding:0;margin:0 0 14px"><li><a class="next" href="../snow-totals/">How much snow has Park City had?</a></li><li><a class="next" href="../snow-data/">See all snow data</a></li></ul>
+</section>
+<!-- snow data:end -->
+
+<footer>
+<!-- updated:start (written by deervalley.py, do not edit) -->
+<p>Updated Fri Jan 1, 8:35 PM MT. The National Weather Service forecast is from Fri Jan 1, 7:26 PM MT.</p>
+<!-- updated:end -->
+<p>The 10-day range blends 154 forecasts from four weather models (ECMWF, ECMWF AI, GFS and Canada’s GEM) through <a href="https://open-meteo.com/">Open-Meteo</a>, for the top of Empire Express. “Likely” means 8 chances in 10. Those models see Deer Valley and Park City Mountain as one place, so the 10-day number here is close to the one on our Park City page.</p>
+<p>The slice and the two-resort comparison use the <a href="https://www.weather.gov/slc/">National Weather Service</a>’s finer forecast, which covers about a week. The two sources can disagree by a few inches. Both are forecasts, not measured snow. Ground height is from the US Geological Survey, and lift positions and resort edges are © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+<p>Park City Pow isn’t connected to Deer Valley Resort or Park City Mountain. Not an avalanche or travel forecast.</p>
+</footer>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,day=-1,sel=null,px=null,raf=0,late=0,paint=function(){},target=function(){return []};
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],LONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function inch(v){return (v<.05?'0':v<.95?v.toFixed(1):v<10?String(Math.floor(v*2+.5)/2):String(Math.floor(v+.5)))+'″'} /* same as inches() in prerender.py */
+function when(i){return new Date(D.days[i]+'T12:00:00Z')}
+function nice(i){var d=when(i);return MON[d.getUTCMonth()]+' '+d.getUTCDate()}
+function sum(a){return a.reduce(function(x,y){return x+y},0)}
+function amount(s){return day<0?sum(s.snow):s.snow[day]}
+function span(){return day<0?'through '+nice(D.days.length-1):'on '+LONG[when(day).getUTCDay()]}
+function read(){
+  var r=$('read'),b=document.createElement('b');r.textContent='';
+  if(!sel){r.append('Snow '+span()+'. Touch or hover over the mountain for each area.');return}
+  b.textContent=sel.full;r.append(b,inch(amount(sel))+' '+span()+'. This area averages '+sel.ft.toLocaleString('en-US')+' ft.');
+}
+function choose(s){if(s===sel)return;sel=s;read();paint()}
+/* how thick to draw the snow at each point: level across a square, easing into the next one */
+function thick(H){
+  var top=day<0?Math.max.apply(null,D.stops.map(amount)):Math.max.apply(null,D.stops.map(function(s){return Math.max.apply(null,s.snow)}));
+  var v=D.stops.map(function(s){return amount(s)/Math.max(top,1)*H}),R=6;
+  return D.ground.map(function(_,i){var k=0;while(k<D.edges.length&&i>=D.edges[k])k++;
+    for(var e=Math.max(0,k-1);e<=Math.min(k,D.edges.length-1);e++){var d=i-D.edges[e];if(Math.abs(d)<R){var q=(d+R)/(2*R);q=q*q*(3-2*q);return v[e]+(v[e+1]-v[e])*q}}
+    return v[k]});
+}
+function draw(){
+  var box=$('slice'),W=Math.max(280,box.clientWidth),small=W<600,H=small?330:520,N=D.ground.length-1,lab=small?52:76,snowH=small?74:120;box.textContent='';
+  var v=S(box,'svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img',tabindex:0,'aria-label':'The mountain from Jupiter in the west, over Empire, Flagstaff and Bald Mountain, down to East Village in the east, with forecast snow lying on it. Use the left and right arrow keys to read each area. The table below has every value.'});
+  var foot=30,B=H-foot,T=lab+snowH,x=function(i){return i/N*W},y=function(f){return B-(f-5300)/(9978-5300)*(B-T)};
+  var rock='M0 '+B+D.ground.map(function(f,i){return 'L'+x(i).toFixed(1)+' '+y(f).toFixed(1)}).join('')+'L'+W+' '+B+'Z';
+  var cuts=[0].concat(D.edges,[N]);
+  var defs=S(v,'defs',{}),c=S(defs,'clipPath',{id:'pickArea'}),cr=S(c,'rect',{x:0,y:0,width:W,height:H});
+  var pale=S(v,'path',{fill:'var(--snow)'}),snow=S(v,'path',{fill:'var(--snow)','clip-path':'url(#pickArea)'});
+  S(v,'path',{d:rock,fill:'var(--rock)',stroke:'var(--bg)','stroke-width':1.5});
+  /* whose mountain: the resorts meet at the top of Empire */
+  var m=x(D.stops[1].at)-1,t;
+  S(v,'path',{d:'M1 '+(B+5)+'V'+(B+9)+'H'+(m-3)+'V'+(B+5)+'M'+(m+3)+' '+(B+5)+'V'+(B+9)+'H'+(W-1)+'V'+(B+5),fill:'none',stroke:'var(--muted)'});
+  t=S(v,'text',{x:0,y:B+25},small?'Park City':'Park City Mountain');
+  S(v,'text',{x:m+4,y:B+25},'Deer Valley');S(v,'text',{x:W,y:B+25,'text-anchor':'end'},'East');
+  D.stops.forEach(function(s){var e=S(v,'text',{x:x(s.at),y:0,'text-anchor':'middle','class':'ft'},D.ground[s.at].toLocaleString('en-US')+' ft');keep(e,x(s.at));e.setAttribute('y',Math.max.apply(null,under(e).map(function(i){return y(D.ground[i])}))+(small?15:18))});
+  var g=S(v,'g',{});
+  function keep(e,at){var w=e.getComputedTextLength()/2+1;e.setAttribute('x',Math.min(W-w,Math.max(w,at)))}
+  function under(e){var c=+e.getAttribute('x'),w=e.getComputedTextLength()/2+2,a=[];for(var i=Math.max(0,Math.floor((c-w)/W*N));i<=Math.min(N,Math.ceil((c+w)/W*N));i++)a.push(i);return a} /* the ground points a label spans */
+  target=function(){return thick(snowH)};px=target();
+  paint=function(){
+    var up=D.ground.map(function(f,i){return x(i).toFixed(1)+' '+(y(f)-px[i]).toFixed(1)}),dn=D.ground.map(function(f,i){return x(i).toFixed(1)+' '+(y(f)+1).toFixed(1)}).reverse();
+    var d='M'+up.join('L')+'L'+dn.join('L')+'Z';pale.setAttribute('d',d);snow.setAttribute('d',d);
+    var k=D.stops.indexOf(sel);pale.setAttribute('opacity',sel?.35:1);
+    cr.setAttribute('x',sel?x(cuts[k]):0);cr.setAttribute('width',sel?x(cuts[k+1])-x(cuts[k]):W);
+    g.textContent='';D.stops.forEach(function(s){
+      var o={'text-anchor':'middle',y:0,opacity:sel&&sel!==s?.45:1},n=S(g,'text',Object.assign({'class':'name'},o),s.name),b=S(g,'text',Object.assign({'class':'big'},o),inch(amount(s)));
+      keep(n,x(s.at));keep(b,x(s.at));
+      var near=Math.min.apply(null,under(n).map(function(i){return y(D.ground[i])-px[i]}));n.setAttribute('y',near-8);b.setAttribute('y',near-(small?24:28))});
+  };
+  paint();
+  function at(e){var r=v.getBoundingClientRect(),i=(e.clientX-r.left)/r.width*N,k=0;while(k<D.edges.length&&i>=D.edges[k])k++;choose(D.stops[k])}
+  v.addEventListener('pointermove',at);v.addEventListener('pointerdown',at);
+  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')choose(null)});
+  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,n=D.stops.length;if(e.key==='Escape')return choose(null);if(!d)return;e.preventDefault();
+    var i=D.stops.indexOf(sel);choose(D.stops[i<0?(d>0?0:n-1):(i+d+n)%n])});
+}
+function show(d){
+  if(d===day)return;cancelAnimationFrame(raf);clearTimeout(late);day=d;
+  [].forEach.call($('pick').children,function(b){b.setAttribute('aria-pressed',+b.dataset.d===d)});read();
+  var from=px.slice(),to=target(),t0=null,ms=450;function end(){px=to;paint()}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return end();
+  late=setTimeout(function(){cancelAnimationFrame(raf);end()},ms+300); // in case the browser pauses the animation
+  raf=requestAnimationFrame(function step(now){t0=t0||now;var q=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-q,3);
+    if(q===1){clearTimeout(late);return end()}px=from.map(function(a,i){return a+(to[i]-a)*e});paint();raf=requestAnimationFrame(step)});
+}
+function age(){
+  var h=(Date.now()-Date.parse(D.updated))/36e5,off=navigator.onLine===false,n=$('old');n.hidden=!(off||h>12);
+  if(!n.hidden)n.textContent=(off?'You’re offline. ':'Not updated lately. ')+'This forecast is from '+D.updated_label+'.';
+}
+fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  D=d;var p=$('pick');p.style.setProperty('--n',d.days.length);
+  for(var i=-1;i<d.days.length;i++){var b=document.createElement('button'),n=document.createElement('b');b.type='button';b.dataset.d=i;b.setAttribute('aria-pressed',i===day);
+    n.textContent=i<0?d.days.length:when(i).getUTCDate();if(i<0)b.append(n,'days');else b.append(DOW[when(i).getUTCDay()],n);p.appendChild(b)}
+  p.addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(+b.dataset.d)});
+  age();addEventListener('online',age);addEventListener('offline',age);read();
+  var w=0;function all(){var c=$('slice').clientWidth;if(!c||w===c)return;w=c;draw()}
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){all();
+    if(window.ResizeObserver)new ResizeObserver(all).observe($('slice'));else addEventListener('resize',all)});
+}).catch(function(){$('charts').hidden=true;document.querySelector('.all').open=true});
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){})});
+})();
+</script>
+<script src="../count.js" defer></script>
+</body>
+</html>

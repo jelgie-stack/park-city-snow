@@ -17,6 +17,14 @@
       "title": "Does El Niño bring Park City more snow?",
       "about": "Each dot is one winter, from strong La Niña on the left to strong El Niño on the right.",
       "related": ["snow-totals"]
+    },
+    {
+      "slug": "deer-valley",
+      "topic": "Places",
+      "label": "Deer Valley",
+      "title": "How much snow is Deer Valley getting?",
+      "about": "The next 10 days, and how much snow falls from the top of Empire down to East Village.",
+      "related": ["snow-totals"]
     }
   ]
 }

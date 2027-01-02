@@ -125,7 +125,16 @@ def columns():
     return svg(out + '<path class="base" d="M0 139H320"/>')
 
 
-PICTURES = {'el-nino': dots, 'snow-totals': columns}
+def mountain():
+    d = data('deer-valley'); g, s = d['ground'], [sum(p['snow']) for p in d['stops']]
+    x = lambda i: i / (len(g) - 1) * 320
+    y = lambda f: 138 - (f - 5300) / 4678 * 100
+    deep = lambda i: s[sum(i >= e for e in d['edges'])] / max(1, *s) * 30
+    up = 'L'.join(f'{x(i):.0f} {y(f) - deep(i):.1f}' for i, f in enumerate(g))
+    return svg(f'<path class="m2" d="M0 138L{up}L320 138Z"/><path class="now" d="M0 138L{"L".join(f"{x(i):.0f} {y(f):.1f}" for i, f in enumerate(g))}L320 138Z"/>')
+
+
+PICTURES = {'el-nino': dots, 'snow-totals': columns, 'deer-valley': mountain}
 
 
 def hub(d):
