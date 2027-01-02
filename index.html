@@ -506,6 +506,7 @@ html:not(.js) #loading,html:not(.js) #jump,html:not(.js) .seg{display:none}
 
 /* snow data: this winter against the others, then links to the data pages (pages.py writes the group) */
 #sec-plan,#sec-past{display:flow-root} /* keeps the space above the heading when the nav jumps here */
+#g-plan:focus-visible,#g-past:focus-visible{outline:none} /* the nav moves focus here for screen readers; the heading isn't a control, so no ring */
 .sdrow{display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:10px;align-items:center;min-height:64px;padding:11px 4px 11px 0;color:var(--text);text-decoration:none}
 .sdrow:hover{background:var(--paper2)}.sdrow .chev{transform:rotate(-90deg)}
 .sdrow .acc-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
