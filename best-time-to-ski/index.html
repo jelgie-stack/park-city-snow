@@ -51,6 +51,9 @@ ul{list-style:none;padding:0;margin:0}
 .tiles small{font-size:13px;color:var(--muted)}
 .tiles b{font:800 52px/1 var(--display);margin:8px 0 2px}
 .tiles span{font-size:15px;line-height:1.35;color:var(--text2)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.picks button{font:800 18px/1 var(--display);min-height:44px;padding:0 12px;border:2px solid var(--text);background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
+.picks button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .scale{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 6px}
 .scale li{display:flex;align-items:center;gap:6px}.scale i{width:16px;height:12px;background:var(--c)}
 .scale .p{width:4px;height:14px}
@@ -94,8 +97,9 @@ html:not(.js) .needs-js{display:none}
 
 <section>
 <h2>Every winter day since 1997</h2>
-<p class="sub">Each row is a winter and each step across is a day. The color shows how deep the snow was. The outlined weeks are the ones to book.</p>
+<p class="sub">Each row is a winter and each step across is a day. The color shows how deep the snow was. The outlined weeks are the ones to book. Press a button, or touch the chart, to see any other part of the season.</p>
 <div class="needs-js" id="charts">
+<div class="picks" id="picks" role="group" aria-label="Show a part of the season"></div>
 <ul class="scale" id="scale" aria-label="Snow depth colors"></ul>
 <p class="read" id="read" aria-live="polite"></p>
 <div class="chart" id="cal"></div>
@@ -135,7 +139,7 @@ html:not(.js) .needs-js{display:none}
 </main>
 <script>
 (function(){
-var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,sel=null,paint=function(){};
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},D,base=null,sel=null,paint=function(){}; // base: the button pressed, sel: what the chart shows, both [first week, last week]
 var STEPS=[[0,'Under 20″'],[20,'20–39″'],[40,'40–59″'],[60,'60–79″'],[80,'80″ or more']],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function S(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
 function day(k){return new Date(Date.UTC(2026,10,15+k))}
@@ -143,13 +147,15 @@ function nice(k){var d=day(k);return M[d.getUTCMonth()]+' '+d.getUTCDate()}
 function span(a,b){var x=day(a*7),y=day(b*7+6);return nice(a*7)+'–'+(x.getUTCMonth()===y.getUTCMonth()?y.getUTCDate():nice(b*7+6))}
 function pc(v){return Math.round(v*100)+'%'}
 function band(v){return v>=80?4:v>=60?3:v>=40?2:v>=20?1:0}
+function mean(k){var t=0;for(var w=sel[0];w<=sel[1];w++)t+=D.weeks[w][k];return t/(sel[1]-sel[0]+1)}
 function read(){
-  var r=$('read'),b=document.createElement('b'),w=sel;r.textContent='';
-  if(w==null){r.append('Touch or hover over the chart to see any week.');return}
-  var x=D.weeks[w],n=D.winters.length;b.textContent=span(w,w);r.append(b);
-  r.append('Typically '+x.depth+'″ deep with a high of '+x.hi+'°. '+Math.round(x.sure*n)+' of '+n+' winters had '+D.deep+'″, and '+Math.round(x.big*n)+' had a powder day.');
+  var r=$('read'),b=document.createElement('b'),n=D.winters.length;r.textContent='';b.textContent=span(sel[0],sel[1]);r.append(b);
+  r.append('Typically '+Math.round(mean('depth'))+'″ deep with a high of '+Math.round(mean('hi'))+'°. '+(sel[0]===sel[1]
+    ?Math.round(mean('sure')*n)+' of '+n+' winters had '+D.deep+'″, and '+Math.round(mean('big')*n)+' had a powder day.'
+    :'Chance of '+D.deep+'″ on the ground: '+pc(mean('sure'))+'. Chance of a powder day in a week: '+pc(mean('big'))+'.'));
 }
-function choose(w){if(w===sel)return;sel=w;read();paint()}
+function show(s){if(sel&&s[0]===sel[0]&&s[1]===sel[1])return;sel=s;read();paint()}
+function press(s){base=s;document.querySelectorAll('#picks button').forEach(function(b,i){var q=D.picks[i];b.setAttribute('aria-pressed',q[1]===s[0]&&q[2]===s[1])});show(s)}
 function draw(){
   var box=$('cal'),W=Math.max(280,box.clientWidth),small=W<600,L=small?32:56,N=D.weeks.length,dw=(W-L-2)/(N*7),ww=dw*7,rows=D.winters.concat([D.now]);box.textContent='';
   var rh=small?10:14,T=22,gap=8,bottom=T+(rows.length-1)*rh+gap+rh+4,bh=small?54:66,step=bh+62,H=bottom+4*step+30;
@@ -176,7 +182,7 @@ function draw(){
   var lo=Math.min.apply(null,D.weeks.map(function(q){return q.lo}))-2,hi=Math.max.apply(null,D.weeks.map(function(q){return q.hi}))+2,g=S(v,'g',{});
   function label(s,cx,y,t){var e=S(g,'text',{x:cx,y:y,'class':'big','text-anchor':'middle',stroke:'var(--bg)','stroke-width':4,'paint-order':'stroke'},t),h=e.getComputedTextLength()/2;e.setAttribute('x',Math.min(W-h,Math.max(L+h,cx)))}
   paint=function(){
-    g.textContent='';var one=sel!=null,p=one?sel:a,q=one?sel:b,mid=x((p+q+1)/2*7);
+    g.textContent='';var p=sel[0],q=sel[1],best=p===a&&q===b,mid=x((p+q+1)/2*7);
     st.forEach(function(s,i){
       if(i===2){var ty=function(t){return s.y0-(t-lo)/(hi-lo)*bh};
         D.weeks.forEach(function(r,w){S(g,'rect',{x:x(w*7)+1,y:ty(r.hi),width:ww-2,height:ty(r.lo)-ty(r.hi),fill:w>=p&&w<=q?'var(--link)':'var(--ghost)'})});
@@ -187,20 +193,21 @@ function draw(){
       label(s,mid,s.y0-mx-5,s.fmt(t/(q-p+1)))});
     S(g,'rect',{x:x(a*7)-1,y:T-3,width:(b-a+1)*ww+2,height:bottom-T+3,fill:'none',stroke:'var(--bg)','stroke-width':5});
     S(g,'rect',{x:x(a*7)-1,y:T-3,width:(b-a+1)*ww+2,height:bottom-T+3,fill:'none',stroke:'var(--win)','stroke-width':2.5});
-    if(one)S(g,'rect',{x:x(sel*7),y:T-3,width:ww,height:bottom-T+3,fill:'none',stroke:'var(--pow)','stroke-width':2.5});
+    if(!best)S(g,'rect',{x:x(p*7),y:T-3,width:(q-p+1)*ww,height:bottom-T+3,fill:'none',stroke:'var(--pow)','stroke-width':2.5});
   };
   paint();
   for(k=0;k<N*7;k++){d=day(k);if(d.getUTCDate()===1)S(v,'text',{x:x(k)+2,y:H-16},M[d.getUTCMonth()])}
-  function at(e){var r=v.getBoundingClientRect(),w=Math.floor(((e.clientX-r.left)*W/r.width-L)/ww);choose(Math.max(0,Math.min(N-1,w)))}
+  function at(e){var r=v.getBoundingClientRect(),w=Math.floor(((e.clientX-r.left)*W/r.width-L)/ww);w=Math.max(0,Math.min(N-1,w));e.pointerType==='mouse'&&e.type==='pointermove'?show([w,w]):press([w,w])}
   v.addEventListener('pointermove',at);v.addEventListener('pointerdown',at);
-  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')choose(null)});
-  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape')return choose(null);if(!d)return;e.preventDefault();
-    choose(sel==null?a:Math.max(0,Math.min(N-1,sel+d)))});
+  v.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')show(base)});
+  v.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Escape')return press([a,b]);if(!d)return;e.preventDefault();
+    var w=Math.max(0,Math.min(N-1,sel[0]===sel[1]?sel[0]+d:d>0?sel[0]:sel[1]));press([w,w])});
 }
 fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   D=d;STEPS.forEach(function(s,i){var l=document.createElement('li'),c=document.createElement('i');c.style.setProperty('--c','var(--d'+i+')');l.append(c,s[1]);$('scale').appendChild(l)});
   var l=document.createElement('li'),c=document.createElement('i');c.className='p';c.style.setProperty('--c','var(--pow)');l.append(c,'Powder day (6″ deeper)');$('scale').appendChild(l);
-  read();var w=0;function all(){var c=$('cal').clientWidth;if(!c||w===c)return;w=c;draw()}
+  d.picks.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[0];b.addEventListener('click',function(){press([q[1],q[2]])});$('picks').appendChild(b)});
+  press(d.window);var w=0;function all(){var c=$('cal').clientWidth;if(!c||w===c)return;w=c;draw()}
   (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){all();
     if(window.ResizeObserver)new ResizeObserver(all).observe($('cal'));else addEventListener('resize',all)});
 }).catch(function(){$('charts').hidden=true;document.querySelector('.all').open=true});

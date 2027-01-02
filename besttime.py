@@ -24,6 +24,9 @@ SHEETS = ['1uJrkkmtuF1iwhbDiCP31X4pGbTiv8yJ1Q7prXyTxya4', '1fY2-2js4qjY2PuEdy48x
           '1S3Ah2Qj7nObAQ3B5IT2Vi49CQDJkfj1jwO8-fBU3a2Y', '1SHGRaOZfBJmCjOMnbp0r2PaTxkwBo7iyUj3a1y9j7OM',
           '1YGtU_NlKSPI5jOl8kSIeQiqb5lh5xr6431xXVYk2fSI', '19SCDgp7Sh4boJbSSh4ONVqS9Zff8TVXjXxcgmYpLlhA',
           '1EWZkg9pg7Xrw9Cz1CyuWyNPbyruvNxuiLhiDYnITLU8', '15I8iy2_koM96rxy4ZZe5cRVUm8qgaOg39esyKvRpBtE']
+# the ones that get a button on the chart, with a shorter name
+BUTTONS = {'Early December': 'Early Dec', 'Christmas and New Year': 'Christmas', 'Mid to late January': 'Late Jan',
+           'Around Presidents’ Day': 'Presidents’ Day', 'Mid-March': 'Mid-March', 'Mid-April': 'Mid-April'}
 PANDEMIC = (2020, 2021)          # road counts from these winters say nothing about a normal one
 FIRST, WEEKS = 1998, 23          # first winter with depth; weeks run from Nov 15 to Apr 24
 DEEP, BIG, MILD = 40, 6, 35      # inches on the ground; inches deeper in a day; a typical high (F) that keeps snow wintry
@@ -126,7 +129,7 @@ def main():
         rows = old['winters']; weeks = [dict(x, cars=c) for x, c in zip(old['weeks'], road['weeks'])]
     now = season(this, r)
     a, b = window(weeks)
-    d = dict(this=this, window=[a, b], deep=DEEP, weeks=weeks, winters=rows, now=dict(name=now['name'], depth=now['depth'], big=now['big']))
+    d = dict(this=this, window=[a, b], deep=DEEP, picks=[['Best weeks', a, b]] + [[BUTTONS[n], t[0], t[-1]] for n, t in TRIPS if n in BUTTONS], weeks=weeks, winters=rows, now=dict(name=now['name'], depth=now['depth'], big=now['big']))
 
     page_path = os.path.join(ROOT, 'index.html')
     page = open(page_path, encoding='utf-8').read()
