@@ -31,11 +31,11 @@
   --bg:#07090d;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--land:#14181f;--link:#86acff;--focus:#ff4a3d;--past:#2b4287;
   --p0:#ff8a4c;--p1:#b8602f;--p2:#6b7380;--p3:#5d83f5;--p4:#b9cdff}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
 a{color:var(--link)}
 .wrap{max-width:1160px;margin:0 auto;padding:0 12px}
-header{border-bottom:2px solid var(--text)}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--text)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
 .brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
 .back{font-size:15px;padding:12px 0}

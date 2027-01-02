@@ -32,12 +32,12 @@
   --nina:#5f88ff;--neutral:#9aa1ab;
   --m0:#2f4fc0;--m1:#4a76ff;--m2:#7397ff;--m3:#98b4ff;--m4:#bccfff;--m5:#e2eaff}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
 a{color:var(--link)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .wrap{max-width:1160px;margin:0 auto;padding:0 12px}
-header{border-bottom:2px solid var(--text)}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--text)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
 .brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
 .back{font-size:15px;padding:12px 0}

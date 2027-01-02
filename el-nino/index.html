@@ -30,11 +30,11 @@
   --bg:#07090d;--paper2:#111419;--text:#f4f6fa;--text2:#c9ced6;--muted:#9aa1ab;--line:#262b33;--ghost:#3a414c;
   --nina:#5f88ff;--neutral:#9aa1ab;--link:#86acff;--focus:#ff4a3d}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
 a{color:var(--link)}
 .wrap{max-width:1160px;margin:0 auto;padding:0 12px}
-header{border-bottom:2px solid var(--text)}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--text)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
 .brand{font:800 23px/1 var(--display);color:var(--text);text-decoration:none;padding:12px 0}
 .back{font-size:15px;padding:12px 0}
@@ -47,7 +47,7 @@ section{border-top:2px solid var(--text);padding:18px 0 8px;margin-top:28px}
 .pick button{font:800 18px/1 var(--display);min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--text);cursor:pointer;touch-action:manipulation}
 .pick button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .pick i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c)}
-.read{position:sticky;top:0;z-index:1;background:var(--bg);min-height:56px;margin:4px 0 0;padding:6px 0;font-size:15px;color:var(--text2)}
+.read{position:sticky;top:57px;z-index:1;background:var(--bg);min-height:56px;margin:4px 0 0;padding:6px 0;font-size:15px;color:var(--text2)}
 .read b{font:800 21px/1.1 var(--display);color:var(--text);margin-right:8px}
 .chart{margin:0 0 4px}
 .chart svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair;outline-offset:3px}
